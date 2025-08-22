@@ -1,0 +1,379 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ========================================
+// AUTHENTIFICATION & UTILISATEURS
+// ========================================
+
+enum UserRole {
+  USER
+  CREATOR
+  ADMIN
+}
+
+enum UserStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  SUSPENDED
+  BANNED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  email           String     @unique
+  password        String
+  firstName       String?
+  lastName        String?
+  bio             String?
+  avatar          String?
+  role            UserRole   @default(USER)
+  status          UserStatus @default(PENDING_VERIFICATION)
+  
+  // Localisation et langues
+  country         String?
+  city            String?
+  timezone        String?
+  languagesKnown  Json        @default("[]") // Array JSON des langues connues
+  languagesLearning Json      @default("[]") // Array JSON des langues à apprendre
+  
+  // Relations
+  createdCourses  Course[]   @relation("CourseCreator")
+  enrollments     Enrollment[]
+  reviews         Review[]
+  comments        Comment[]
+  progress        LessonProgress[]
+  
+  // OTP et vérification
+  otpCode         String?
+  otpExpiresAt    DateTime?
+  emailVerified   Boolean    @default(false)
+  
+  // JWT refresh tokens
+  refreshTokens   RefreshToken[]
+  
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  token     String   @unique
+  expiresAt DateTime
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("refresh_tokens")
+}
+
+// ========================================
+// CATALOGUE DE COURS
+// ========================================
+
+enum CourseType {
+  LANGUAGE
+  CULTURE
+  OTHER
+}
+
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum CourseStatus {
+  DRAFT
+  PUBLISHED
+  UNPUBLISHED
+}
+
+model Course {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  title           String
+  slug            String      @unique
+  description     String      // Markdown
+  shortDescription String?
+  
+  // Métadonnées
+  type            CourseType
+  languageTaught  String      // Langue enseignée
+  level           CourseLevel
+  region          String?     // Région culturelle
+  tags            Json        @default("[]") // Array JSON des tags
+  
+  // Images et médias
+  coverImage      String?
+  thumbnail       String?
+  
+  // Statut et visibilité
+  status          CourseStatus @default(DRAFT)
+  isPublic        Boolean      @default(false)
+  isFree          Boolean      @default(false)
+  
+  // Métriques
+  rating          Float        @default(0)
+  totalRatings    Int          @default(0)
+  enrollmentsCount Int         @default(0)
+  
+  // Relations
+  creatorId       String
+  creator         User         @relation("CourseCreator", fields: [creatorId], references: [id])
+  modules         Module[]
+  enrollments     Enrollment[]
+  reviews         Review[]
+  comments        Comment[]
+  
+  // Preview gating
+  previewLessons  Json        @default("[]") // Array JSON des IDs des leçons en preview
+  
+  @@map("courses")
+}
+
+model Module {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  title           String
+  description     String?
+  order           Int         // Ordre dans le cours
+  
+  // Relations
+  courseId        String
+  course          Course      @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons         Lesson[]
+  
+  @@map("modules")
+}
+
+model Lesson {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  title           String
+  description     String?
+  content         String      // Markdown ou contenu
+  type            LessonType
+  order           Int         // Ordre dans le module
+  
+  // Médias
+  videoUrl        String?
+  audioUrl        String?
+  duration        Int?        // Durée en secondes
+  
+  // Ressources
+  resources       Resource[]
+  
+  // Quiz
+  quiz            Quiz?
+  
+  // Relations
+  moduleId        String
+  module          Module      @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  progress        LessonProgress[]
+  
+  @@map("lessons")
+}
+
+enum LessonType {
+  VIDEO
+  AUDIO
+  TEXT
+  INTERACTIVE
+}
+
+// ========================================
+// RESSOURCES ET MÉDIAS
+// ========================================
+
+model Resource {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  name            String
+  type            ResourceType
+  url             String
+  size            Int?        // Taille en bytes
+  mimeType        String?
+  
+  // Relations
+  lessonId        String
+  lesson          Lesson      @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  
+  @@map("resources")
+}
+
+enum ResourceType {
+  PDF
+  IMAGE
+  AUDIO
+  VIDEO
+  DOCUMENT
+  LINK
+}
+
+// ========================================
+// QUIZ ET ÉVALUATION
+// ========================================
+
+model Quiz {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  title           String
+  description     String?
+  passScore       Float?      // Score minimum pour passer
+  
+  // Relations
+  lessonId        String      @unique
+  lesson          Lesson      @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  questions       QuizQuestion[]
+  
+  @@map("quizzes")
+}
+
+model QuizQuestion {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  question        String
+  type            QuestionType
+  options         Json        @default("[]") // Array JSON des options pour QCM
+  correctAnswer   String      // Réponse correcte
+  explanation     String?     // Explication de la réponse
+  
+  // Relations
+  quizId          String
+  quiz            Quiz        @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  
+  @@map("quiz_questions")
+}
+
+enum QuestionType {
+  MULTIPLE_CHOICE
+  TRUE_FALSE
+  TEXT
+}
+
+// ========================================
+// APPRENTISSAGE ET PROGRESSION
+// ========================================
+
+model Enrollment {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  userId          String
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId        String
+  course          Course      @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  
+  // Progression
+  startedAt       DateTime    @default(now())
+  completedAt     DateTime?
+  progress        Float       @default(0) // Pourcentage de progression
+  
+  // Contrainte unique
+  @@unique([userId, courseId])
+  
+  @@map("enrollments")
+}
+
+model LessonProgress {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  userId          String
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId        String
+  lesson          Lesson      @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  
+  // Statut
+  isCompleted     Boolean     @default(false)
+  completedAt     DateTime?
+  
+  // Quiz
+  lastQuizScore   Float?
+  quizAttempts    Int         @default(0)
+  
+  // Contrainte unique
+  @@unique([userId, lessonId])
+  
+  @@map("lesson_progress")
+}
+
+// ========================================
+// COMMUNAUTÉ ET INTERACTIONS
+// ========================================
+
+model Review {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  rating          Int         // 1-5 étoiles
+  comment         String?
+  
+  // Relations
+  userId          String
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId        String
+  course          Course      @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  
+  // Contrainte unique
+  @@unique([userId, courseId])
+  
+  @@map("reviews")
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  content         String
+  isModerated     Boolean     @default(false)
+  
+  // Relations
+  userId          String
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId        String
+  course          Course      @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  parentCommentId String?     // Pour les réponses
+  parentComment   Comment?    @relation("CommentReplies", fields: [parentCommentId], references: [id])
+  replies         Comment[]   @relation("CommentReplies")
+  
+  @@map("comments")
+}
+
+// ========================================
+// INDEXES POUR LES PERFORMANCES POSTGRESQL
+// ========================================
+
+// Index et contraintes PostgreSQL optimisés
+// Ces contraintes seront ajoutées via des migrations personnalisées
