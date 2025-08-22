@@ -1,8 +1,9 @@
 export type SiteConfig = typeof siteConfig;
 
 export const siteConfig = {
-  name: "Next.js + HeroUI",
-  description: "Make beautiful websites regardless of your design experience.",
+  name: "OpenKola",
+  description: "Plateforme d'apprentissage des langues et cultures africaines",
+  url: "https://openkola.org",
   navItems: [
     {
       label: "Home",

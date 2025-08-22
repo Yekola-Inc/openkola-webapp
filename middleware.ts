@@ -1,21 +1,20 @@
-import createMiddleware from "next-intl/middleware";
-import { locales, defaultLocale } from "./i18n";
+// Middleware désactivé pour i18n sans URL
+// import createMiddleware from "next-intl/middleware";
+// import { locales, defaultLocale } from "./i18n";
 
-export default createMiddleware({
-  // Liste des locales supportées
-  locales: locales,
+// export default createMiddleware({
+//   locales: locales,
+//   defaultLocale: defaultLocale,
+//   localeDetection: false,
+//   localePrefix: "never",
+// });
 
-  // Locale par défaut
-  defaultLocale: defaultLocale,
-
-  // Désactiver la détection automatique de locale
-  localeDetection: false,
-
-  // Rediriger vers la locale par défaut si aucune locale n'est spécifiée
-  localePrefix: "always",
-});
+// Pas de middleware pour i18n sans URL
+export default function middleware() {
+  // Pas de redirection de locale
+}
 
 export const config = {
-  // Matcher pour toutes les routes sauf les assets statiques
-  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
+  // Pas de matcher pour les locales
+  matcher: [],
 };

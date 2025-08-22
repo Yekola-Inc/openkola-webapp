@@ -1,13 +1,16 @@
-import "@/styles/globals.css";
-import { Metadata, Viewport } from "next";
-import { Link } from "@heroui/link";
-import clsx from "clsx";
-
-import { Providers } from "./providers";
-
-import { siteConfig } from "@/config/site";
-import { fontSans } from "@/config/fonts";
+import type { Metadata } from "next";
+import { Providers } from "@/components/providers";
+import { I18nProvider } from "@/contexts/i18n-context";
+import { AuthProvider } from "@/contexts/auth-context";
+import { ProfileEditProvider } from "@/contexts/profile-edit-context";
+import { CourseDrawerProvider } from "@/contexts/course-drawer-context";
+import { GlobalProfileEditDrawer } from "@/shared/components/ui/global-profile-edit-drawer";
+import { GlobalCourseDrawer } from "@/shared/components/studio/global-course-drawer";
 import { Navbar } from "@/components/navbar";
+import { siteConfig } from "@/config/site";
+import { fontSans, fontMono } from "@/config/fonts";
+import { cn } from "@/shared/utils/cn";
+import "@/styles/globals.css";
 
 export const metadata: Metadata = {
   title: {
@@ -15,16 +18,41 @@ export const metadata: Metadata = {
     template: `%s - ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  keywords: [
+    "OpenKola",
+    "Langues africaines",
+    "Culture africaine",
+    "Apprentissage",
+    "Éducation",
+  ],
+  authors: [
+    {
+      name: "OpenKola Team",
+      url: "https://openkola.org",
+    },
+  ],
+  creator: "OpenKola",
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    url: siteConfig.url,
+    title: siteConfig.name,
+    description: siteConfig.description,
+    siteName: siteConfig.name,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteConfig.name,
+    description: siteConfig.description,
+    images: [`${siteConfig.url}/og.jpg`],
+    creator: "@openkola",
+  },
   icons: {
     icon: "/favicon.ico",
+    shortcut: "/favicon-16x16.png",
+    apple: "/apple-touch-icon.png",
   },
-};
-
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "white" },
-    { media: "(prefers-color-scheme: dark)", color: "black" },
-  ],
+  manifest: `${siteConfig.url}/site.webmanifest`,
 };
 
 export default function RootLayout({
@@ -33,33 +61,28 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html suppressHydrationWarning lang="en">
+    <html suppressHydrationWarning lang="en" className={cn(fontSans.variable, fontMono.variable)}>
       <head />
-      <body
-        className={clsx(
-          "min-h-screen text-foreground bg-background font-sans antialiased",
-          fontSans.variable,
-        )}
+      <body 
+        className="min-h-screen bg-white dark:bg-black text-black dark:text-white font-sans antialiased"
+        suppressHydrationWarning
       >
-        <Providers themeProps={{ attribute: "class", defaultTheme: "dark" }}>
-          <div className="relative flex flex-col h-screen">
-            <Navbar />
-            <main className="container mx-auto max-w-7xl pt-16 px-6 flex-grow">
-              {children}
-            </main>
-            <footer className="w-full flex items-center justify-center py-3">
-              <Link
-                isExternal
-                className="flex items-center gap-1 text-current"
-                href="https://heroui.com?utm_source=next-app-template"
-                title="heroui.com homepage"
-              >
-                <span className="text-default-600">Powered by</span>
-                <p className="text-primary">HeroUI</p>
-              </Link>
-            </footer>
-          </div>
-        </Providers>
+        <I18nProvider>
+          <Providers themeProps={{ attribute: "class", defaultTheme: "light" }}>
+            <AuthProvider>
+              <ProfileEditProvider>
+                <CourseDrawerProvider>
+                  <div className="relative flex min-h-screen flex-col">
+                    <Navbar />
+                    <main className="flex-1">{children}</main>
+                    <GlobalProfileEditDrawer />
+                    <GlobalCourseDrawer />
+                  </div>
+                </CourseDrawerProvider>
+              </ProfileEditProvider>
+            </AuthProvider>
+          </Providers>
+        </I18nProvider>
       </body>
     </html>
   );

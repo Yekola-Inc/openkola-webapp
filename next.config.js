@@ -1,12 +1,7 @@
-const withNextIntl = require("next-intl/plugin")("./i18n/request.ts");
-
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Configuration pour next-intl
-  // Désactivé temporairement pour compatibilité Turbopack
-  // experimental: {
-  //   typedRoutes: true,
-  // },
+  // Configuration pour next-intl sans URL
+  // Pas de plugin next-intl nécessaire
 };
 
-module.exports = withNextIntl(nextConfig);
+export default nextConfig;
