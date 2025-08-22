@@ -23,17 +23,16 @@ interface Course {
   title: string;
   description: string;
   shortDescription?: string;
-  courseType: string;
-  targetLanguage: string;
-  cefrLevel?: string;
-  region: string;
+  type: string;
+  languageTaught: string;
+  level: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+  region?: string;
   tags: string[];
-  difficulty: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
   status: "DRAFT" | "PUBLISHED";
-  estimatedDuration?: number;
-  price?: number;
-  isPremium: boolean;
-  imageUrl?: string;
+  coverImage?: string;
+  thumbnail?: string;
+  isPublic: boolean;
+  isFree: boolean;
   publishedAt?: string;
   creator: {
     id: string;
@@ -52,7 +51,7 @@ interface Module {
   id: string;
   title: string;
   description?: string;
-  orderIndex: number;
+  order: number;
   lessons: Lesson[];
 }
 
@@ -60,10 +59,10 @@ interface Lesson {
   id: string;
   title: string;
   description?: string;
-  contentType: string;
+  type: string;
   duration?: number;
-  orderIndex: number;
-  isPreview: boolean;
+  order: number;
+  isPreview?: boolean;
 }
 
 
@@ -106,13 +105,26 @@ export default function CourseEditPage() {
       setIsLoading(true);
       setError(null);
 
-      const response = await fetch(`/api/studio/courses/${courseId}`);
+      const response = await fetch(`/api/studio/courses/${courseId}`, {
+        credentials: "include" // Include cookies for authentication
+      });
+      
+      console.log("Course API response status:", response.status);
       
       if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        console.error("Course API error:", response.status, errorData);
+        
         if (response.status === 404) {
-          throw new Error("Cours non trouvé");
+          throw new Error(errorData.error || "Cours non trouvé");
         }
-        throw new Error("Erreur lors du chargement du cours");
+        if (response.status === 401) {
+          throw new Error("Non authentifié - veuillez vous reconnecter");
+        }
+        if (response.status === 403) {
+          throw new Error("Accès non autorisé à ce cours");
+        }
+        throw new Error(errorData.error || `Erreur ${response.status} lors du chargement du cours`);
       }
 
       const courseData = await response.json();
@@ -138,6 +150,7 @@ export default function CourseEditPage() {
 
       const response = await fetch(`/api/studio/courses/${courseId}/${endpoint}`, {
         method,
+        credentials: "include"
       });
 
       if (!response.ok) {
@@ -165,6 +178,7 @@ export default function CourseEditPage() {
     try {
       const response = await fetch(`/api/studio/courses/${courseId}`, {
         method: "DELETE",
+        credentials: "include"
       });
 
       if (!response.ok) {

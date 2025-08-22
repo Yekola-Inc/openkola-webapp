@@ -72,8 +72,8 @@ export default function StudioPage() {
 
       // Charger statistiques et cours en parallèle
       const [statsResponse, coursesResponse] = await Promise.all([
-        fetch("/api/studio/stats"),
-        fetch("/api/studio/courses?limit=6")
+        fetch("/api/studio/stats", { credentials: "include" }),
+        fetch("/api/studio/courses?limit=6", { credentials: "include" })
       ]);
 
       if (!statsResponse.ok || !coursesResponse.ok) {

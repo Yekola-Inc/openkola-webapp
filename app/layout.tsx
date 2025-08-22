@@ -4,8 +4,10 @@ import { I18nProvider } from "@/contexts/i18n-context";
 import { AuthProvider } from "@/contexts/auth-context";
 import { ProfileEditProvider } from "@/contexts/profile-edit-context";
 import { CourseDrawerProvider } from "@/contexts/course-drawer-context";
+import { ModuleLessonDrawerProvider } from "@/contexts/module-lesson-drawer-context";
 import { GlobalProfileEditDrawer } from "@/shared/components/ui/global-profile-edit-drawer";
 import { GlobalCourseDrawer } from "@/shared/components/studio/global-course-drawer";
+import { GlobalModuleLessonDrawer } from "@/shared/components/studio/global-module-lesson-drawer";
 import { Navbar } from "@/components/navbar";
 import { siteConfig } from "@/config/site";
 import { fontSans, fontMono } from "@/config/fonts";
@@ -72,12 +74,15 @@ export default function RootLayout({
             <AuthProvider>
               <ProfileEditProvider>
                 <CourseDrawerProvider>
-                  <div className="relative flex min-h-screen flex-col">
-                    <Navbar />
-                    <main className="flex-1">{children}</main>
-                    <GlobalProfileEditDrawer />
-                    <GlobalCourseDrawer />
-                  </div>
+                  <ModuleLessonDrawerProvider>
+                    <div className="relative flex min-h-screen flex-col">
+                      <Navbar />
+                      <main className="flex-1">{children}</main>
+                      <GlobalProfileEditDrawer />
+                      <GlobalCourseDrawer />
+                      <GlobalModuleLessonDrawer />
+                    </div>
+                  </ModuleLessonDrawerProvider>
                 </CourseDrawerProvider>
               </ProfileEditProvider>
             </AuthProvider>

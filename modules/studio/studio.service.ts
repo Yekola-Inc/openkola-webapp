@@ -28,7 +28,7 @@ export const CreateModuleSchema = z.object({
   courseId: z.string().uuid("ID de cours invalide"),
   title: z.string().min(1, "Titre requis").max(200, "Titre trop long"),
   description: z.string().max(1000, "Description trop longue").optional(),
-  orderIndex: z.number().nonnegative("Index d'ordre invalide"),
+  order: z.number().nonnegative("Index d'ordre invalide"),
 });
 
 export const CreateLessonSchema = z.object({
@@ -36,8 +36,8 @@ export const CreateLessonSchema = z.object({
   title: z.string().min(1, "Titre requis").max(200, "Titre trop long"),
   description: z.string().max(1000, "Description trop longue").optional(),
   content: z.string().min(1, "Contenu requis"),
-  contentType: z.enum(["TEXT", "VIDEO", "AUDIO", "QUIZ", "INTERACTIVE"]),
-  orderIndex: z.number().nonnegative("Index d'ordre invalide"),
+  type: z.enum(["TEXT", "VIDEO", "AUDIO", "QUIZ", "INTERACTIVE"]),
+  order: z.number().nonnegative("Index d'ordre invalide"),
   duration: z.number().positive("Durée doit être positive").optional(),
   isPreview: z.boolean().default(false),
 });
@@ -175,16 +175,16 @@ export class StudioService {
           }
         },
         modules: {
-          orderBy: { orderIndex: "asc" },
+          orderBy: { order: "asc" },
           include: {
             lessons: {
-              orderBy: { orderIndex: "asc" },
+              orderBy: { order: "asc" },
               select: {
                 id: true,
                 title: true,
-                contentType: true,
+                type: true,
                 duration: true,
-                orderIndex: true,
+                order: true,
               }
             }
           }
@@ -254,10 +254,10 @@ export class StudioService {
           }
         },
         modules: {
-          orderBy: { orderIndex: "asc" },
+          orderBy: { order: "asc" },
           include: {
             lessons: {
-              orderBy: { orderIndex: "asc" }
+              orderBy: { order: "asc" }
             }
           }
         },
@@ -401,7 +401,7 @@ export class StudioService {
       },
       include: {
         lessons: {
-          orderBy: { orderIndex: "asc" }
+          orderBy: { order: "asc" }
         }
       }
     });
