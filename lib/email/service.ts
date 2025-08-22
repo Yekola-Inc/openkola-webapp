@@ -106,8 +106,6 @@ class EmailService {
 
       const result = await this.transporter.sendMail(mailOptions);
       console.log('📧 Email envoyé:', result.messageId);
-      
-      return result;
     } catch (error) {
       console.error('❌ Erreur envoi email:', error);
       throw new Error(`Erreur lors de l'envoi de l'email: ${error instanceof Error ? error.message : 'Erreur inconnue'}`);

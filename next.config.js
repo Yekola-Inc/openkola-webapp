@@ -2,6 +2,47 @@
 const nextConfig = {
   // Configuration pour next-intl sans URL
   // Pas de plugin next-intl nécessaire
+  
+  // Configuration pour le déploiement
+  output: 'standalone',
+  
+  // Optimisations pour la production
+  // swcMinify est activé par défaut dans Next.js 15
+  
+  // Configuration des images (si nécessaire)
+  images: {
+    domains: ['staging-openkola.s3.amazonaws.com', 'staging-openkola.s3.us-east-1.amazonaws.com'],
+    dangerouslyAllowSVG: true,
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+  },
+  
+  // Configuration des headers de sécurité
+  async headers() {
+    return [
+      {
+        source: '/(.*)',
+        headers: [
+          {
+            key: 'X-Frame-Options',
+            value: 'DENY',
+          },
+          {
+            key: 'X-Content-Type-Options',
+            value: 'nosniff',
+          },
+          {
+            key: 'Referrer-Policy',
+            value: 'strict-origin-when-cross-origin',
+          },
+        ],
+      },
+    ];
+  },
+  
+  // Variables d'environnement exposées au frontend
+  env: {
+    CUSTOM_KEY: process.env.CUSTOM_KEY,
+  },
 };
 
 export default nextConfig;

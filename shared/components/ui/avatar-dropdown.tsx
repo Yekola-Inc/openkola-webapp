@@ -114,7 +114,7 @@ export function AvatarDropdown({ user, onLogout }: AvatarDropdownProps) {
           {t("profile.editProfile")}
         </DropdownItem>
         
-        {(user.role === 'CREATOR' || user.role === 'ADMIN') && (
+        {(user.role === 'CREATOR' || user.role === 'ADMIN') ? (
           <DropdownItem
             key="content-studio"
             className="font-ai-body text-black dark:text-white hover:bg-ai/10"
@@ -123,7 +123,7 @@ export function AvatarDropdown({ user, onLogout }: AvatarDropdownProps) {
           >
             {t("navigation.contentStudio")}
           </DropdownItem>
-        )}
+        ) : null}
         
         <DropdownItem
           key="settings"

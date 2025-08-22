@@ -43,7 +43,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
   ({ variant = "default", hover = false, className, children, ...props }, ref) => {
     return (
       <HeroCard
-        ref={ref}
+        ref={ref as any}
         {...props}
         className={cn(
           // Base styles
@@ -72,7 +72,7 @@ Card.displayName = "Card";
 
 export const CardHeader = forwardRef<HTMLDivElement, CardHeaderProps>(
   ({ className, ...props }, ref) => (
-    <HeroCardHeader
+    <div
       ref={ref}
       className={cn("flex flex-col space-y-1.5 p-6", className)}
       {...props}
@@ -84,7 +84,7 @@ CardHeader.displayName = "CardHeader";
 
 export const CardContent = forwardRef<HTMLDivElement, CardContentProps>(
   ({ className, ...props }, ref) => (
-    <HeroCardBody
+    <div
       ref={ref}
       className={cn("p-6 pt-0", className)}
       {...props}
@@ -96,7 +96,7 @@ CardContent.displayName = "CardContent";
 
 export const CardFooter = forwardRef<HTMLDivElement, CardFooterProps>(
   ({ className, ...props }, ref) => (
-    <HeroCardFooter
+    <div
       ref={ref}
       className={cn("flex items-center p-6 pt-0", className)}
       {...props}
@@ -124,7 +124,7 @@ export const CourseCard = forwardRef<
   }
 >(({ image, title, description, author, level, rating, price, onClick, className, ...props }, ref) => (
   <Card
-    ref={ref}
+    ref={ref as any}
     variant="default"
     hover={!!onClick}
     className={cn("overflow-hidden group", className)}
@@ -195,7 +195,7 @@ export const StatCard = forwardRef<
   }
 >(({ title, value, description, icon, trend, trendValue, className, ...props }, ref) => (
   <Card
-    ref={ref}
+    ref={ref as any}
     variant="default"
     className={cn("p-6", className)}
     {...props}

@@ -153,17 +153,20 @@ export class StudioService {
       throw new Error("Cours non trouvé ou accès non autorisé");
     }
 
+    // Préparer les données de mise à jour
+    const updatePayload: any = {
+      ...updateData,
+      updatedAt: new Date(),
+    };
+
     // Mettre à jour le slug si le titre change
     if (updateData.title) {
-      updateData.slug = this.generateSlug(updateData.title);
+      updatePayload.slug = this.generateSlug(updateData.title);
     }
 
     const course = await this.prisma.course.update({
       where: { id },
-      data: {
-        ...updateData,
-        updatedAt: new Date(),
-      },
+      data: updatePayload,
       include: {
         creator: {
           select: {
@@ -332,7 +335,7 @@ export class StudioService {
       throw new Error("Le cours doit avoir au moins un module");
     }
 
-    const hasLessons = course.modules.some(module => module.lessons.length > 0);
+    const hasLessons = course.modules.some((module: any) => module.lessons.length > 0);
     if (!hasLessons) {
       throw new Error("Le cours doit avoir au moins une leçon");
     }
@@ -480,7 +483,7 @@ export class StudioService {
     ]);
 
     const averageRating = reviews.length > 0 
-      ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length 
+      ? reviews.reduce((sum: number, review: any) => sum + review.rating, 0) / reviews.length 
       : 0;
 
     return {

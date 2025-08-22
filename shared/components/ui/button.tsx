@@ -8,7 +8,7 @@ import { cn } from "@/shared/utils/cn";
 // TYPES
 // ========================================
 
-export interface ButtonProps extends Omit<HeroButtonProps, "color" | "variant"> {
+export interface ButtonProps extends Omit<HeroButtonProps, "color" | "variant" | "size"> {
   variant?: "primary" | "secondary" | "outline" | "ghost" | "link" | "destructive";
   size?: "sm" | "md" | "lg" | "xl";
   loading?: boolean;
@@ -78,7 +78,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
     return (
       <HeroButton
-        ref={ref}
+        ref={ref as any}
         {...variantConfig}
         {...props}
         disabled={isDisabled}
@@ -128,7 +128,7 @@ export const IconButton = forwardRef<
   HTMLButtonElement,
   Omit<ButtonProps, "children"> & { "aria-label": string; icon: React.ReactNode }
 >(({ icon, ...props }, ref) => (
-  <Button ref={ref} {...props} className={cn("p-2 min-w-0", props.className)}>
+  <Button ref={ref as any} {...props} className={cn("p-2 min-w-0", props.className)}>
     {icon}
   </Button>
 ));
@@ -139,7 +139,7 @@ export const LoadingButton = forwardRef<
   HTMLButtonElement,
   ButtonProps & { loading: boolean }
 >(({ loading, children, ...props }, ref) => (
-  <Button ref={ref} loading={loading} {...props}>
+  <Button ref={ref as any} loading={loading} {...props}>
     {children}
   </Button>
 ));

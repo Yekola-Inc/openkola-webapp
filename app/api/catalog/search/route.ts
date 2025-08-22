@@ -35,13 +35,12 @@ export async function GET(request: NextRequest) {
 
     // Appeler le service de catalogue
     const result = await catalogService.searchCourses(
-      validatedParams as SearchFilters
+      validatedParams as SearchFilters,
     );
 
     // Retourner la réponse
     return NextResponse.json(result);
   } catch (error) {
-    console.error("Erreur lors de la recherche:", error);
 
     if (error instanceof z.ZodError) {
       return NextResponse.json(
@@ -53,7 +52,7 @@ export async function GET(request: NextRequest) {
             message: e.message,
           })),
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -62,7 +61,7 @@ export async function GET(request: NextRequest) {
         success: false,
         error: "Erreur interne du serveur",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

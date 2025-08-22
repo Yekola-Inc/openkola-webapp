@@ -11,17 +11,19 @@ export async function PUT(request: NextRequest) {
     if (!token) {
       return NextResponse.json(
         { success: false, error: "Non authentifié" },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
     let decoded;
     try {
-      decoded = jwt.verify(token, process.env.JWT_SECRET!) as { userId: string };
+      decoded = jwt.verify(token, process.env.JWT_SECRET!) as {
+        userId: string;
+      };
     } catch (error) {
       return NextResponse.json(
         { success: false, error: "Token invalide" },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -30,14 +32,14 @@ export async function PUT(request: NextRequest) {
     if (!firstName || !lastName || !email) {
       return NextResponse.json(
         { success: false, error: "Tous les champs sont requis" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (!/\S+@\S+\.\S+/.test(email)) {
       return NextResponse.json(
         { success: false, error: "Email invalide" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -48,7 +50,7 @@ export async function PUT(request: NextRequest) {
     if (!currentUser) {
       return NextResponse.json(
         { success: false, error: "Utilisateur non trouvé" },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -61,7 +63,7 @@ export async function PUT(request: NextRequest) {
       if (existingUser) {
         return NextResponse.json(
           { success: false, error: "Cet email est déjà utilisé" },
-          { status: 400 }
+          { status: 400 },
         );
       }
     }
@@ -74,7 +76,8 @@ export async function PUT(request: NextRequest) {
         lastName,
         email,
         // Si l'email change, marquer comme non vérifié
-        emailVerified: email === currentUser.email ? currentUser.emailVerified : false,
+        emailVerified:
+          email === currentUser.email ? currentUser.emailVerified : false,
       },
       select: {
         id: true,
@@ -91,12 +94,10 @@ export async function PUT(request: NextRequest) {
       success: true,
       user: updatedUser,
     });
-
   } catch (error) {
-    console.error("Profile update error:", error);
     return NextResponse.json(
       { success: false, error: "Erreur serveur" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

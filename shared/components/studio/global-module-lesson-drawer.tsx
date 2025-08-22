@@ -84,7 +84,7 @@ export function GlobalModuleLessonDrawer() {
           isOpen={isModuleDrawerOpen}
           onClose={closeModuleDrawer}
           onSubmit={handleModuleSubmit}
-          initialData={moduleDrawerData}
+          initialData={moduleDrawerData || undefined}
           mode={moduleDrawerMode}
           courseId={moduleDrawerCourseId}
         />
@@ -96,7 +96,7 @@ export function GlobalModuleLessonDrawer() {
           isOpen={isLessonDrawerOpen}
           onClose={closeLessonDrawer}
           onSubmit={handleLessonSubmit}
-          initialData={lessonDrawerData}
+          initialData={lessonDrawerData || undefined}
           mode={lessonDrawerMode}
           moduleId={lessonDrawerModuleId}
         />

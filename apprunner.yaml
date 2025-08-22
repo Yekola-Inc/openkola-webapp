@@ -1,0 +1,101 @@
+version: 1.0
+runtime: nodejs18
+build:
+  commands:
+    build:
+      - echo "🚀 Starting OpenKola Platform build..."
+      - npm ci
+      - npx prisma generate
+      - npm run build
+      - echo "✅ Build completed successfully"
+  env:
+    - name: NODE_ENV
+      value: production
+    - name: NEXT_TELEMETRY_DISABLED
+      value: "1"
+
+run:
+  runtime-version: nodejs18
+  command: npm start
+  network:
+    port: 3000
+    env: PORT
+  env:
+    - name: NODE_ENV
+      value: production
+    - name: PORT
+      value: "3000"
+    
+    # Base de données PostgreSQL
+    - name: DATABASE_URL
+      value: "postgresql://openkola_user:secure_password@your-db-host:5432/openkola_prod"
+    
+    # Redis pour sessions et cache
+    - name: REDIS_URL
+      value: "redis://your-redis-host:6379"
+    
+    # JWT Secrets (À CHANGER EN PRODUCTION)
+    - name: JWT_SECRET
+      value: "your-super-secure-jwt-secret-key-256-bits-minimum"
+    - name: JWT_REFRESH_SECRET
+      value: "your-super-secure-refresh-secret-key-256-bits-minimum"
+    - name: JWT_ACCESS_EXPIRES_IN
+      value: "7d"
+    
+    # Configuration Email AWS SES
+    - name: SMTP_HOST
+      value: "email-smtp.us-east-1.amazonaws.com"
+    - name: SMTP_PORT
+      value: "587"
+    - name: SMTP_USER
+      value: "your-ses-smtp-username"
+    - name: SMTP_PASS
+      value: "your-ses-smtp-password"
+    - name: SMTP_FROM_EMAIL
+      value: "noreply@openkola.com"
+    - name: SMTP_FROM_NAME
+      value: "OpenKola Platform"
+    
+    # AWS S3 Configuration
+    - name: AWS_ACCESS_KEY_ID
+      value: "***REMOVED-AWS-ACCESS-KEY***"
+    - name: AWS_SECRET_ACCESS_KEY
+      value: "***REMOVED-AWS-SECRET***"
+    - name: AWS_REGION
+      value: "us-east-1"
+    - name: AWS_S3_BUCKET
+      value: "staging-openkola"
+    
+    # URL de l'application
+    - name: NEXTAUTH_URL
+      value: "https://your-app-name.us-east-1.awsapprunner.com"
+    
+    # Domaine autorisé pour CORS
+    - name: ALLOWED_ORIGINS
+      value: "https://your-app-name.us-east-1.awsapprunner.com,https://openkola.com"
+
+# Configuration des ressources
+instance:
+  cpu: 1.0
+  memory: 2.0
+
+# Configuration de santé
+healthcheck:
+  protocol: http
+  path: /api/health
+  interval: 30
+  timeout: 5
+  healthy_threshold: 2
+  unhealthy_threshold: 5
+
+# Auto-scaling
+autoscaling:
+  min_size: 1
+  max_size: 10
+  target_cpu: 80
+  target_memory: 80
+
+# Configuration de logging
+logging:
+  level: info
+  format: json
