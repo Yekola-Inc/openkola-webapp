@@ -39,3 +39,37 @@ yarn.lock
 package-lock.json
 bun.lockb
 /app/generated/prisma
+
+# Documentation and dev files (exclude from production)
+*.md
+!README.md
+.docs/
+.cursorrules
+.vscode/
+.idea/
+*.log
+*.tmp
+*.temp
+
+# Development and testing files
+/test/
+/tests/
+/mock/
+/mocks/
+/__tests__/
+*.test.*
+*.spec.*
+*.mock.*
+
+# Environment and config files
+.env.example
+.env.template
+docker-compose.dev.yml
+docker-compose.test.yml
+
+# Temporary and backup files
+*.bak
+*.backup
+*.swp
+*.swo
+*~
