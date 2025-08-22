@@ -104,7 +104,12 @@ export function CourseDrawer({
   }, [isOpen, initialData]);
 
   const handleInputChange = (field: keyof CreateCourseInput, value: any) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    console.log(`CourseDrawer - handleInputChange: ${field} =`, value);
+    setFormData(prev => {
+      const newData = { ...prev, [field]: value };
+      console.log("CourseDrawer - formData updated:", newData);
+      return newData;
+    });
     // Effacer l'erreur du champ modifié
     if (errors[field as keyof FormErrors]) {
       setErrors(prev => ({ ...prev, [field]: undefined }));

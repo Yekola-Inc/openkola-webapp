@@ -71,11 +71,18 @@ export function ImageUpload({
 
       if (!response.ok) {
         const errorData = await response.json();
+        console.error("Upload response error:", errorData);
         throw new Error(errorData.error || "Erreur lors de l'upload");
       }
 
-      const { url } = await response.json();
-      onChange(url);
+      const result = await response.json();
+      console.log("Upload successful:", result);
+      
+      if (!result.url) {
+        throw new Error("URL d'image manquante dans la réponse");
+      }
+      
+      onChange(result.url);
     } catch (error: any) {
       console.error("Upload error:", error);
       setError(error.message || "Erreur lors de l'upload");
@@ -104,6 +111,11 @@ export function ImageUpload({
               src={value}
               alt={label}
               className="w-full h-full object-cover"
+              onLoad={() => console.log("Image loaded successfully:", value)}
+              onError={(e) => {
+                console.error("Image failed to load:", value, e);
+                setError("Erreur lors du chargement de l'image");
+              }}
             />
             <div className="absolute inset-0 bg-black/50 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
               <Button

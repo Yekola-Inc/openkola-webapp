@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import { Card, CardBody, CardHeader } from "@heroui/card";
-import { Input } from "@heroui/input";
-import { Select, SelectItem } from "@heroui/select";
 import { Button } from "@/shared/components/ui/button";
 import { Icons } from "@/shared/components/icons";
+import { useModuleLessonDrawer } from "@/contexts/module-lesson-drawer-context";
 
 // ========================================
 // TYPES
@@ -15,7 +14,7 @@ interface Module {
   id: string;
   title: string;
   description?: string;
-  orderIndex: number;
+  order: number;
   lessons: Lesson[];
 }
 
@@ -23,10 +22,10 @@ interface Lesson {
   id: string;
   title: string;
   description?: string;
-  contentType: "TEXT" | "VIDEO" | "AUDIO" | "QUIZ" | "INTERACTIVE";
+  type: "TEXT" | "VIDEO" | "AUDIO" | "QUIZ" | "INTERACTIVE";
   duration?: number;
-  orderIndex: number;
-  isPreview: boolean;
+  order: number;
+  isPreview?: boolean;
 }
 
 interface ModuleManagerProps {
@@ -59,90 +58,15 @@ export function ModuleManager({
   isEditable = true 
 }: ModuleManagerProps) {
   const [expandedModule, setExpandedModule] = useState<string | null>(null);
-  const [isAddingModule, setIsAddingModule] = useState(false);
-  const [isAddingLesson, setIsAddingLesson] = useState<string | null>(null);
-  const [newModule, setNewModule] = useState({ title: "", description: "" });
-  const [newLesson, setNewLesson] = useState({
-    title: "",
-    description: "",
-    contentType: "TEXT" as const,
-    duration: 0,
-    isPreview: false,
-  });
+  const { openModuleDrawer, openLessonDrawer } = useModuleLessonDrawer();
 
-  const handleAddModule = async () => {
-    if (!newModule.title.trim()) return;
-
-    try {
-      const response = await fetch("/api/studio/modules", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          courseId,
-          title: newModule.title,
-          description: newModule.description,
-          orderIndex: modules.length,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Erreur lors de la création du module");
-      }
-
-      const module = await response.json();
-      onModulesChange([...modules, module]);
-      setNewModule({ title: "", description: "" });
-      setIsAddingModule(false);
-    } catch (error) {
-      console.error("Erreur:", error);
-    }
+  const handleAddModule = () => {
+    openModuleDrawer("create", courseId, { order: modules.length });
   };
 
-  const handleAddLesson = async (moduleId: string) => {
-    if (!newLesson.title.trim()) return;
-
-    try {
-      const response = await fetch("/api/studio/lessons", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          moduleId,
-          title: newLesson.title,
-          description: newLesson.description,
-          contentType: newLesson.contentType,
-          duration: newLesson.duration || undefined,
-          isPreview: newLesson.isPreview,
-          orderIndex: modules.find(m => m.id === moduleId)?.lessons.length || 0,
-          content: "# " + newLesson.title + "\n\nContenu à définir...",
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Erreur lors de la création de la leçon");
-      }
-
-      const lesson = await response.json();
-      
-      // Mettre à jour les modules avec la nouvelle leçon
-      const updatedModules = modules.map(module => {
-        if (module.id === moduleId) {
-          return { ...module, lessons: [...module.lessons, lesson] };
-        }
-        return module;
-      });
-      
-      onModulesChange(updatedModules);
-      setNewLesson({
-        title: "",
-        description: "",
-        contentType: "TEXT",
-        duration: 0,
-        isPreview: false,
-      });
-      setIsAddingLesson(null);
-    } catch (error) {
-      console.error("Erreur:", error);
-    }
+  const handleAddLesson = (moduleId: string) => {
+    const module = modules.find(m => m.id === moduleId);
+    openLessonDrawer("create", moduleId, { order: module?.lessons.length || 0 });
   };
 
   const getContentTypeIcon = (type: string) => {
@@ -175,7 +99,7 @@ export function ModuleManager({
           <Button
             variant="outline"
             size="sm"
-            onClick={() => setIsAddingModule(true)}
+            onClick={handleAddModule}
             startContent={<Icons.plus className="w-4 h-4" />}
           >
             Ajouter un module
@@ -183,61 +107,6 @@ export function ModuleManager({
         )}
       </div>
 
-      {/* Formulaire d'ajout de module */}
-      {isAddingModule && (
-        <Card className="border border-ai/20 bg-ai/5">
-          <CardHeader className="pb-3">
-            <h4 className="font-ai-title font-medium text-black dark:text-white">
-              Nouveau module
-            </h4>
-          </CardHeader>
-          <CardBody className="pt-0 space-y-4">
-            <Input
-              label="Titre du module"
-              placeholder="Ex: Introduction aux salutations"
-              value={newModule.title}
-              onValueChange={(value) => setNewModule(prev => ({ ...prev, title: value }))}
-              autoFocus
-              classNames={{
-                inputWrapper: "border-gray-300 dark:border-gray-600"
-              }}
-            />
-            
-            <Input
-              label="Description (optionnelle)"
-              placeholder="Décrivez brièvement le contenu de ce module..."
-              value={newModule.description}
-              onValueChange={(value) => setNewModule(prev => ({ ...prev, description: value }))}
-              classNames={{
-                inputWrapper: "border-gray-300 dark:border-gray-600 min-h-[80px]",
-                input: "min-h-[60px]"
-              }}
-            />
-
-            <div className="flex justify-end space-x-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setIsAddingModule(false);
-                  setNewModule({ title: "", description: "" });
-                }}
-              >
-                Annuler
-              </Button>
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={handleAddModule}
-                disabled={!newModule.title.trim()}
-                startContent={<Icons.plus className="w-4 h-4" />}
-              >
-                Créer le module
-              </Button>
-            </div>
-          </CardBody>
-        </Card>
-      )}
 
       {/* Liste des modules */}
       {modules.length === 0 ? (
@@ -253,7 +122,7 @@ export function ModuleManager({
             {isEditable && (
               <Button
                 variant="primary"
-                onClick={() => setIsAddingModule(true)}
+                onClick={handleAddModule}
                 startContent={<Icons.plus className="w-4 h-4" />}
               >
                 Créer le premier module
@@ -323,7 +192,7 @@ export function ModuleManager({
                           </div>
                           
                           <div className="flex items-center space-x-2">
-                            {getContentTypeIcon(lesson.contentType)}
+                            {getContentTypeIcon(lesson.type)}
                             <span className="font-ai-body text-black dark:text-white">
                               {lesson.title}
                             </span>
@@ -337,7 +206,7 @@ export function ModuleManager({
                         </div>
                         
                         <div className="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-500 font-ai-body">
-                          <span>{getContentTypeLabel(lesson.contentType)}</span>
+                          <span>{getContentTypeLabel(lesson.type)}</span>
                           {lesson.duration && (
                             <>
                               <span>•</span>
@@ -360,113 +229,13 @@ export function ModuleManager({
                       </div>
                     ))}
 
-                    {/* Formulaire d'ajout de leçon */}
-                    {isAddingLesson === module.id ? (
-                      <Card className="border border-ai/20 bg-ai/5">
-                        <CardBody className="space-y-4">
-                          <Input
-                            label="Titre de la leçon"
-                            placeholder="Ex: Les salutations de base"
-                            value={newLesson.title}
-                            onValueChange={(value) => setNewLesson(prev => ({ ...prev, title: value }))}
-                            autoFocus
-                            size="sm"
-                            classNames={{
-                              inputWrapper: "border-gray-300 dark:border-gray-600"
-                            }}
-                          />
-
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            <Select
-                              label="Type de contenu"
-                              selectedKeys={[newLesson.contentType]}
-                              onSelectionChange={(keys) => setNewLesson(prev => ({ 
-                                ...prev, 
-                                contentType: Array.from(keys)[0] as any 
-                              }))}
-                              size="sm"
-                              classNames={{
-                                trigger: "border-gray-300 dark:border-gray-600"
-                              }}
-                            >
-                              {CONTENT_TYPES.map((type) => (
-                                <SelectItem key={type.key}>{type.label}</SelectItem>
-                              ))}
-                            </Select>
-
-                            <Input
-                              label="Durée (minutes)"
-                              type="number"
-                              min="0"
-                              placeholder="15"
-                              value={newLesson.duration?.toString() || ""}
-                              onValueChange={(value) => setNewLesson(prev => ({ 
-                                ...prev, 
-                                duration: value ? parseInt(value) : 0 
-                              }))}
-                              size="sm"
-                              classNames={{
-                                inputWrapper: "border-gray-300 dark:border-gray-600"
-                              }}
-                            />
-                          </div>
-
-                          <div className="flex justify-between items-center">
-                            <div className="flex items-center space-x-2">
-                              <input
-                                type="checkbox"
-                                id="isPreview"
-                                checked={newLesson.isPreview}
-                                onChange={(e) => setNewLesson(prev => ({ 
-                                  ...prev, 
-                                  isPreview: e.target.checked 
-                                }))}
-                                className="w-4 h-4 text-ai border-gray-300 rounded focus:ring-ai"
-                              />
-                              <label 
-                                htmlFor="isPreview" 
-                                className="text-sm font-ai-body text-gray-700 dark:text-gray-300"
-                              >
-                                Leçon d'aperçu gratuite
-                              </label>
-                            </div>
-
-                            <div className="flex space-x-2">
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => {
-                                  setIsAddingLesson(null);
-                                  setNewLesson({
-                                    title: "",
-                                    description: "",
-                                    contentType: "TEXT",
-                                    duration: 0,
-                                    isPreview: false,
-                                  });
-                                }}
-                              >
-                                Annuler
-                              </Button>
-                              <Button
-                                variant="primary"
-                                size="sm"
-                                onClick={() => handleAddLesson(module.id)}
-                                disabled={!newLesson.title.trim()}
-                                startContent={<Icons.plus className="w-4 h-4" />}
-                              >
-                                Ajouter
-                              </Button>
-                            </div>
-                          </div>
-                        </CardBody>
-                      </Card>
-                    ) : isEditable && (
+                    {/* Bouton d'ajout de leçon */}
+                    {isEditable && (
                       <Button
                         variant="outline"
                         size="sm"
                         className="w-full justify-center"
-                        onClick={() => setIsAddingLesson(module.id)}
+                        onClick={() => handleAddLesson(module.id)}
                         startContent={<Icons.plus className="w-4 h-4" />}
                       >
                         Ajouter une leçon à ce module
