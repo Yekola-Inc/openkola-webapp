@@ -1,0 +1,63 @@
+#!/bin/bash
+
+# Script sécurisé pour configurer les variables d'environnement sensibles
+# IMPORTANT: Ce script doit être exécuté MANUELLEMENT avec les vraies valeurs
+
+echo "🔐 Configuration sécurisée des variables d'environnement pour App Runner..."
+echo ""
+echo "⚠️  ATTENTION: Ce script montre la méthode à suivre."
+echo "    Vous devez exécuter ces commandes MANUELLEMENT avec les vraies valeurs."
+echo ""
+
+# ARN du service App Runner
+SERVICE_ARN="arn:aws:apprunner:us-east-1:905418299530:service/openkola-webapp/af1accddbcdd4006b0c34c62808baaf3"
+
+echo "🔧 Commandes à exécuter pour configurer les variables sensibles:"
+echo ""
+
+echo "# 1. Mettre à jour le service avec toutes les variables d'environnement"
+echo "aws apprunner update-service \\"
+echo "  --service-arn \"$SERVICE_ARN\" \\"
+echo "  --source-configuration '{"
+echo "    \"CodeRepository\": {"
+echo "      \"RepositoryUrl\": \"https://github.com/Yekola-Inc/openkola-webapp\","
+echo "      \"SourceCodeVersion\": {"
+echo "        \"Type\": \"BRANCH\","
+echo "        \"Value\": \"staging\""
+echo "      },"
+echo "      \"CodeConfiguration\": {"
+echo "        \"ConfigurationSource\": \"API\","
+echo "        \"CodeConfigurationValues\": {"
+echo "          \"Runtime\": \"NODEJS_18\","
+echo "          \"BuildCommand\": \"npm ci && npx prisma generate && npm run build\","
+echo "          \"StartCommand\": \"npm start\","
+echo "          \"RuntimeEnvironmentVariables\": {"
+echo "            \"NODE_ENV\": \"production\","
+echo "            \"PORT\": \"3000\","
+echo "            \"DATABASE_URL\": \"[REMPLACER_PAR_VRAIE_VALEUR]\","
+echo "            \"REDIS_URL\": \"[REMPLACER_PAR_VRAIE_VALEUR]\","
+echo "            \"JWT_SECRET\": \"[REMPLACER_PAR_VRAIE_VALEUR]\","
+echo "            \"JWT_REFRESH_SECRET\": \"[REMPLACER_PAR_VRAIE_VALEUR]\","
+echo "            \"NEXTAUTH_SECRET\": \"[REMPLACER_PAR_VRAIE_VALEUR]\","
+echo "            \"SMTP_USERNAME\": \"[REMPLACER_PAR_VRAIE_VALEUR]\","
+echo "            \"SMTP_PASSWORD\": \"[REMPLACER_PAR_VRAIE_VALEUR]\","
+echo "            \"S3_ENDPOINT\": \"[REMPLACER_PAR_VRAIE_VALEUR]\","
+echo "            \"S3_ACCESS_KEY_ID\": \"[REMPLACER_PAR_VRAIE_VALEUR]\","
+echo "            \"S3_SECRET_ACCESS_KEY\": \"[REMPLACER_PAR_VRAIE_VALEUR]\""
+echo "          }"
+echo "        }"
+echo "      }"
+echo "    }"
+echo "  }'"
+echo ""
+
+echo "🔐 ALTERNATIVE: Utiliser AWS Systems Manager Parameter Store"
+echo ""
+echo "# Stocker les secrets dans Parameter Store"
+echo "aws ssm put-parameter --name \"/openkola/DATABASE_URL\" --value \"[VRAIE_VALEUR]\" --type \"SecureString\""
+echo "aws ssm put-parameter --name \"/openkola/JWT_SECRET\" --value \"[VRAIE_VALEUR]\" --type \"SecureString\""
+echo "# ... etc pour chaque secret"
+echo ""
+
+echo "✅ Instructions affichées!"
+echo "⚠️  IMPORTANT: Remplacez [REMPLACER_PAR_VRAIE_VALEUR] par les vraies valeurs!"
