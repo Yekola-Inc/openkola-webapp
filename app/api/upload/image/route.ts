@@ -19,12 +19,11 @@ export async function POST(request: NextRequest) {
   try {
     // Verify authentication
     const authResult = await verifyAuth(request);
-    console.log("Auth result:", authResult); // Debug log
-    
+
     if (!authResult.success || !authResult.userId) {
       return NextResponse.json(
         { error: authResult.error || "Non autorisé" },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -32,7 +31,7 @@ export async function POST(request: NextRequest) {
     if (!["CREATOR", "ADMIN"].includes(authResult.role || "")) {
       return NextResponse.json(
         { error: "Permissions insuffisantes" },
-        { status: 403 }
+        { status: 403 },
       );
     }
 
@@ -42,7 +41,7 @@ export async function POST(request: NextRequest) {
     if (!file) {
       return NextResponse.json(
         { error: "Aucun fichier fourni" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -50,7 +49,7 @@ export async function POST(request: NextRequest) {
     if (!ALLOWED_TYPES.includes(file.type)) {
       return NextResponse.json(
         { error: "Type de fichier non supporté" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -58,12 +57,12 @@ export async function POST(request: NextRequest) {
     if (file.size > MAX_SIZE) {
       return NextResponse.json(
         { error: "Fichier trop volumineux (max 5MB)" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     // Generate unique filename in public folder for public access
-    const fileExtension = file.name.split('.').pop();
+    const fileExtension = file.name.split(".").pop();
     const fileName = `public/courses/${uuidv4()}.${fileExtension}`;
 
     // Convert file to buffer
@@ -87,12 +86,10 @@ export async function POST(request: NextRequest) {
       success: true,
       url: imageUrl,
     });
-
   } catch (error: any) {
-    console.error("Image upload error:", error);
     return NextResponse.json(
       { error: "Erreur lors de l'upload de l'image" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

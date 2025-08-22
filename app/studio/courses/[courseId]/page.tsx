@@ -59,7 +59,7 @@ interface Lesson {
   id: string;
   title: string;
   description?: string;
-  type: string;
+  type: "TEXT" | "VIDEO" | "AUDIO" | "QUIZ" | "INTERACTIVE";
   duration?: number;
   order: number;
   isPreview?: boolean;

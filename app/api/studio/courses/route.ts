@@ -10,10 +10,7 @@ export async function GET(request: NextRequest) {
   try {
     const authResult = await verifyAuth(request);
     if (!authResult.success || !authResult.userId) {
-      return NextResponse.json(
-        { error: "Non authentifié" },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
     }
 
     const { searchParams } = new URL(request.url);
@@ -23,15 +20,14 @@ export async function GET(request: NextRequest) {
     const result = await studioService.getCoursesByCreator(
       authResult.userId,
       page,
-      limit
+      limit,
     );
 
     return NextResponse.json(result);
   } catch (error: any) {
-    console.error("Erreur lors de la récupération des cours:", error);
     return NextResponse.json(
       { error: error.message || "Erreur serveur" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -44,10 +40,7 @@ export async function POST(request: NextRequest) {
   try {
     const authResult = await verifyAuth(request);
     if (!authResult.success || !authResult.userId) {
-      return NextResponse.json(
-        { error: "Non authentifié" },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
     }
 
     const data = await request.json();
@@ -56,28 +49,24 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(course, { status: 201 });
   } catch (error: any) {
-    console.error("Erreur lors de la création du cours:", error);
-    
+
     if (error.message.includes("Accès non autorisé")) {
-      return NextResponse.json(
-        { error: error.message },
-        { status: 403 }
-      );
+      return NextResponse.json({ error: error.message }, { status: 403 });
     }
 
     if (error.name === "ZodError") {
       return NextResponse.json(
-        { 
+        {
           error: "Données invalides",
-          details: error.errors
+          details: error.errors,
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     return NextResponse.json(
       { error: error.message || "Erreur lors de la création du cours" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

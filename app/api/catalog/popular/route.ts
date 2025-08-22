@@ -16,17 +16,13 @@ export async function GET() {
       data: courses,
     });
   } catch (error) {
-    console.error(
-      "Erreur lors de la récupération des cours populaires:",
-      error
-    );
 
     return NextResponse.json(
       {
         success: false,
         error: "Erreur interne du serveur",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
