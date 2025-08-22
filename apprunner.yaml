@@ -26,76 +26,58 @@ run:
     - name: PORT
       value: "3000"
     
-    # Base de données PostgreSQL
-    - name: DATABASE_URL
-      value: "postgresql://openkola_user:secure_password@your-db-host:5432/openkola_prod"
+    # VARIABLES NON-SENSIBLES SEULEMENT
+    # Les variables sensibles sont configurées via AWS CLI
     
-    # Redis pour sessions et cache
-    - name: REDIS_URL
-      value: "redis://your-redis-host:6379"
+    # Configuration publique
+    - name: NODE_ENV
+      value: production
+    - name: NEXT_TELEMETRY_DISABLED
+      value: "1"
     
-    # JWT Secrets (À CHANGER EN PRODUCTION)
-    - name: JWT_SECRET
-      value: "your-super-secure-jwt-secret-key-256-bits-minimum"
-    - name: JWT_REFRESH_SECRET
-      value: "your-super-secure-refresh-secret-key-256-bits-minimum"
-    - name: JWT_ACCESS_EXPIRES_IN
-      value: "7d"
+    # URLs publiques  
+    - name: APP_URL
+      value: "https://ekg4anjvdh.us-east-1.awsapprunner.com"
+    - name: NEXTAUTH_URL
+      value: "https://ekg4anjvdh.us-east-1.awsapprunner.com"
     
-    # Configuration Email AWS SES
+    # Configuration SMTP non-sensible
     - name: SMTP_HOST
       value: "email-smtp.us-east-1.amazonaws.com"
     - name: SMTP_PORT
       value: "587"
-    - name: SMTP_USER
-      value: "your-ses-smtp-username"
-    - name: SMTP_PASS
-      value: "your-ses-smtp-password"
+    - name: SMTP_SECURE
+      value: "false"
     - name: SMTP_FROM_EMAIL
       value: "noreply@openkola.com"
     - name: SMTP_FROM_NAME
-      value: "OpenKola Platform"
+      value: "OpenKola"
     
-    # AWS S3 Configuration
-    - name: AWS_ACCESS_KEY_ID
-      value: "***REMOVED-AWS-ACCESS-KEY***"
-    - name: AWS_SECRET_ACCESS_KEY
-      value: "***REMOVED-AWS-SECRET***"
-    - name: AWS_REGION
+    # Configuration S3 non-sensible
+    - name: S3_REGION
       value: "us-east-1"
-    - name: AWS_S3_BUCKET
-      value: "staging-openkola"
+    - name: S3_BUCKET
+      value: "openkola-uploads"
+    - name: S3_USE_PATH_STYLE
+      value: "true"
     
-    # URL de l'application
-    - name: NEXTAUTH_URL
-      value: "https://your-app-name.us-east-1.awsapprunner.com"
+    # Rate Limiting
+    - name: RATE_LIMIT_WINDOW_MS
+      value: "900000"
+    - name: RATE_LIMIT_MAX_REQUESTS
+      value: "100"
+    - name: RATE_LIMIT_OTP_MAX_ATTEMPTS
+      value: "3"
+    - name: RATE_LIMIT_LOGIN_MAX_ATTEMPTS
+      value: "5"
     
-    # Domaine autorisé pour CORS
+    # JWT timing non-sensible
+    - name: JWT_ACCESS_EXPIRES_IN
+      value: "7d"
+    - name: JWT_REFRESH_EXPIRES_IN
+      value: "30d"
+    
+    # Domaines autorisés pour CORS
     - name: ALLOWED_ORIGINS
-      value: "https://your-app-name.us-east-1.awsapprunner.com,https://openkola.com"
+      value: "https://ekg4anjvdh.us-east-1.awsapprunner.com,https://openkola.com"
 
-# Configuration des ressources
-instance:
-  cpu: 1.0
-  memory: 2.0
-
-# Configuration de santé
-healthcheck:
-  protocol: http
-  path: /api/health
-  interval: 30
-  timeout: 5
-  healthy_threshold: 2
-  unhealthy_threshold: 5
-
-# Auto-scaling
-autoscaling:
-  min_size: 1
-  max_size: 10
-  target_cpu: 80
-  target_memory: 80
-
-# Configuration de logging
-logging:
-  level: info
-  format: json
