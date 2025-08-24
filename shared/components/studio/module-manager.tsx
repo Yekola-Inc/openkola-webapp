@@ -66,7 +66,7 @@ export function ModuleManager({
 
   const handleAddLesson = (moduleId: string) => {
     const module = modules.find(m => m.id === moduleId);
-    openLessonDrawer("create", moduleId, { order: module?.lessons.length || 0 });
+    openLessonDrawer("create", moduleId, courseId, { order: module?.lessons.length || 0 });
   };
 
   const getContentTypeIcon = (type: string) => {

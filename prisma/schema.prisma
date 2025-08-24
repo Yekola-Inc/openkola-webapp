@@ -55,6 +55,10 @@ model User {
   reviews         Review[]
   comments        Comment[]
   progress        LessonProgress[]
+  certificates    Certificate[]
+  notifications   Notification[]
+  bookmarks       CourseBookmark[]
+  mediaFiles      MediaFile[]
   
   // OTP et vérification
   otpCode         String?
@@ -140,6 +144,10 @@ model Course {
   enrollments     Enrollment[]
   reviews         Review[]
   comments        Comment[]
+  certificates    Certificate[]
+  notifications   Notification[]
+  bookmarks       CourseBookmark[]
+  mediaFiles      MediaFile[]
   
   // Preview gating
   previewLessons  Json        @default("[]") // Array JSON des IDs des leçons en preview
@@ -190,6 +198,7 @@ model Lesson {
   moduleId        String
   module          Module      @relation(fields: [moduleId], references: [id], onDelete: Cascade)
   progress        LessonProgress[]
+  mediaFiles      MediaFile[]
   
   @@map("lessons")
 }
@@ -199,6 +208,7 @@ enum LessonType {
   AUDIO
   TEXT
   INTERACTIVE
+  QUIZ
 }
 
 // ========================================
@@ -221,6 +231,53 @@ model Resource {
   lesson          Lesson      @relation(fields: [lessonId], references: [id], onDelete: Cascade)
   
   @@map("resources")
+}
+
+// Modèle pour les médias uploadés via le système sécurisé
+model MediaFile {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Informations du fichier
+  originalName    String
+  fileName        String      @unique
+  mimeType        String
+  size            Int
+  url             String
+  thumbnailUrl    String?
+  
+  // Catégorisation
+  category        MediaCategory
+  contentHash     String      @unique  // Hash SHA256 pour déduplication
+  
+  // Relations
+  uploadedById    String
+  uploadedBy      User        @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
+  
+  // Associations optionnelles
+  courseId        String?
+  course          Course?     @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  lessonId        String?
+  lesson          Lesson?     @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  
+  // Métadonnées
+  metadata        Json        @default("{}")
+  
+  // Statut
+  isActive        Boolean     @default(true)
+  
+  @@index([uploadedById, category])
+  @@index([contentHash])
+  @@index([createdAt(sort: Desc)])
+  @@map("media_files")
+}
+
+enum MediaCategory {
+  IMAGE
+  VIDEO
+  AUDIO
+  DOCUMENT
 }
 
 enum ResourceType {
@@ -329,6 +386,79 @@ model LessonProgress {
 }
 
 // ========================================
+// CERTIFICATS
+// ========================================
+
+model Certificate {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Informations du certificat
+  certificateNumber String  @unique
+  issuedAt         DateTime @default(now())
+  
+  // Données de completion
+  completedAt      DateTime
+  finalScore       Float?   // Score final du cours (moyenne des quiz)
+  
+  // Relations
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId         String  
+  course           Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  
+  // Contrainte unique - un certificat par utilisateur par cours
+  @@unique([userId, courseId])
+  
+  @@map("certificates")
+}
+
+// ========================================
+// NOTIFICATIONS
+// ========================================
+
+model Notification {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Contenu
+  title       String
+  message     String
+  type        NotificationType
+  actionUrl   String?
+  
+  // Statut
+  isRead      Boolean   @default(false)
+  readAt      DateTime?
+  
+  // Relations
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId    String?
+  course      Course?   @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  
+  // Métadonnées
+  metadata    Json      @default("{}")
+  
+  @@index([userId, isRead])
+  @@index([createdAt(sort: Desc)])
+  @@map("notifications")
+}
+
+enum NotificationType {
+  COURSE_UPDATE
+  NEW_LESSON
+  ACHIEVEMENT
+  CERTIFICATE
+  REMINDER
+  COURSE_COMPLETED
+  QUIZ_FAILED
+  ENROLLMENT_CONFIRMED
+}
+
+// ========================================
 // COMMUNAUTÉ ET INTERACTIONS
 // ========================================
 
@@ -370,6 +500,26 @@ model Comment {
   replies         Comment[]   @relation("CommentReplies")
   
   @@map("comments")
+}
+
+// ========================================
+// BOOKMARKS/FAVORIS
+// ========================================
+
+model CourseBookmark {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  // Contrainte unique - un bookmark par utilisateur par cours
+  @@unique([userId, courseId])
+  @@map("course_bookmarks")
 }
 
 // ========================================

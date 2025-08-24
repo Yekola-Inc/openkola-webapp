@@ -38,6 +38,12 @@ import {
   CheckCircleIcon,
   XCircleIcon,
   ClockIcon,
+  LightBulbIcon,
+  ArrowsPointingOutIcon,
+  ArrowPathIcon,
+  BookmarkIcon,
+  ExclamationCircleIcon,
+  HomeIcon,
 
   // Social & Community
   ChatBubbleLeftIcon,
@@ -111,6 +117,7 @@ import {
   Award,
   Zap,
   Coffee,
+  Save,
   Lightbulb,
   Rocket,
   Sparkles,
@@ -123,6 +130,9 @@ import {
   LayoutDashboard,
   HelpCircle,
   LogOut,
+  Printer,
+  Flame,
+  Command,
 } from "lucide-react";
 
 // ========================================
@@ -199,6 +209,14 @@ export const Icons = {
   errorFilled: XCircleIconSolid,
   clock: ClockIcon,
   calendar: Calendar,
+  lightBulb: LightBulbIcon,
+  maximize: ArrowsPointingOutIcon,
+  repeat: ArrowPathIcon,
+  refresh: ArrowPathIcon,
+  bookmark: BookmarkIcon,
+  alertCircle: ExclamationCircleIcon,
+  home: HomeIcon,
+  save: Save,
 
   // Social & Community
   chat: ChatBubbleLeftIcon,
@@ -215,10 +233,12 @@ export const Icons = {
   settings: Cog6ToothIcon,
   settingsIcon: Settings,
   notification: BellIcon,
+  bell: BellIcon,
   sun: SunIcon,
   moon: MoonIcon,
   computer: ComputerDesktopIcon,
   globe: GlobeAltIcon,
+  command: Command,
   globeIcon: Globe,
   languages: Languages,
 
@@ -259,11 +279,13 @@ export const Icons = {
   rocket: Rocket,
   sparkles: Sparkles,
   triangle: Triangle,
+  fire: Flame,
 
   // User Actions
   dashboard: LayoutDashboard,
   help: HelpCircle,
   logout: LogOut,
+  printer: Printer,
 };
 
 // ========================================

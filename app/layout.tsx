@@ -5,6 +5,7 @@ import { AuthProvider } from "@/contexts/auth-context";
 import { ProfileEditProvider } from "@/contexts/profile-edit-context";
 import { CourseDrawerProvider } from "@/contexts/course-drawer-context";
 import { ModuleLessonDrawerProvider } from "@/contexts/module-lesson-drawer-context";
+import { OpenKolaAIProvider } from "@/contexts/openkola-ai-context";
 import { GlobalProfileEditDrawer } from "@/shared/components/ui/global-profile-edit-drawer";
 import { GlobalCourseDrawer } from "@/shared/components/studio/global-course-drawer";
 import { GlobalModuleLessonDrawer } from "@/shared/components/studio/global-module-lesson-drawer";
@@ -12,21 +13,16 @@ import { Navbar } from "@/components/navbar";
 import { siteConfig } from "@/config/site";
 import { fontSans, fontMono } from "@/config/fonts";
 import { cn } from "@/shared/utils/cn";
+import { getMetadataTranslation, getMetadataTranslationArray } from "@/lib/metadata-translations";
 import "@/styles/globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: siteConfig.name,
-    template: `%s - ${siteConfig.name}`,
+    default: getMetadataTranslation('layout.title') as string,
+    template: getMetadataTranslation('layout.titleTemplate') as string,
   },
-  description: siteConfig.description,
-  keywords: [
-    "OpenKola",
-    "Langues africaines",
-    "Culture africaine",
-    "Apprentissage",
-    "Éducation",
-  ],
+  description: getMetadataTranslation('layout.description') as string,
+  keywords: getMetadataTranslationArray('layout.keywords'),
   authors: [
     {
       name: "OpenKola Team",
@@ -38,14 +34,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "fr_FR",
     url: siteConfig.url,
-    title: siteConfig.name,
-    description: siteConfig.description,
-    siteName: siteConfig.name,
+    title: getMetadataTranslation('layout.title') as string,
+    description: getMetadataTranslation('layout.description') as string,
+    siteName: getMetadataTranslation('layout.title') as string,
   },
   twitter: {
     card: "summary_large_image",
-    title: siteConfig.name,
-    description: siteConfig.description,
+    title: getMetadataTranslation('layout.title') as string,
+    description: getMetadataTranslation('layout.description') as string,
     images: [`${siteConfig.url}/og.jpg`],
     creator: "@openkola",
   },
@@ -72,19 +68,21 @@ export default function RootLayout({
         <I18nProvider>
           <Providers themeProps={{ attribute: "class", defaultTheme: "light" }}>
             <AuthProvider>
-              <ProfileEditProvider>
-                <CourseDrawerProvider>
-                  <ModuleLessonDrawerProvider>
-                    <div className="relative flex min-h-screen flex-col">
-                      <Navbar />
-                      <main className="flex-1">{children}</main>
-                      <GlobalProfileEditDrawer />
-                      <GlobalCourseDrawer />
-                      <GlobalModuleLessonDrawer />
-                    </div>
-                  </ModuleLessonDrawerProvider>
-                </CourseDrawerProvider>
-              </ProfileEditProvider>
+              <OpenKolaAIProvider>
+                <ProfileEditProvider>
+                  <CourseDrawerProvider>
+                    <ModuleLessonDrawerProvider>
+                      <div className="relative flex min-h-screen flex-col">
+                        <Navbar />
+                        <main className="flex-1">{children}</main>
+                        <GlobalProfileEditDrawer />
+                        <GlobalCourseDrawer />
+                        <GlobalModuleLessonDrawer />
+                      </div>
+                    </ModuleLessonDrawerProvider>
+                  </CourseDrawerProvider>
+                </ProfileEditProvider>
+              </OpenKolaAIProvider>
             </AuthProvider>
           </Providers>
         </I18nProvider>

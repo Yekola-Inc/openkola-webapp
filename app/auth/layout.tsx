@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { getMetadataTranslation } from "@/lib/metadata-translations";
 
 export const metadata: Metadata = {
-  title: "Authentification - OpenKola",
-  description: "Connectez-vous ou créez votre compte OpenKola pour commencer votre apprentissage des langues africaines",
+  title: getMetadataTranslation('auth.layoutTitle'),
+  description: getMetadataTranslation('auth.layoutDescription'),
 };
 
 export default function AuthLayout({

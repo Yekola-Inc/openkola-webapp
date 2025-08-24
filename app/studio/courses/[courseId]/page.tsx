@@ -393,7 +393,7 @@ export default function CourseEditPage() {
                   </Chip>
                 </div>
 
-                {course.tags && course.tags.length > 0 && (
+                {course.tags && Array.isArray(course.tags) && course.tags.length > 0 && (
                   <div className="flex flex-wrap gap-1">
                     {course.tags.map((tag, index) => (
                       <span

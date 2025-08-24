@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Card, CardBody } from "@heroui/card";
 import { Input } from "@heroui/input";
 import { Select, SelectItem } from "@heroui/select";
@@ -9,6 +9,9 @@ import { Button } from "@/shared/components/ui/button";
 import { Icons, LoadingSpinner } from "@/shared/components/icons";
 import { useTranslations } from "next-intl";
 import { CreateLessonInput } from "@/modules/studio/studio.service";
+import { RichEditor } from "@/components/studio/rich-editor";
+import { useRichEditor } from "@/hooks/use-rich-editor";
+import { LessonMediaManager } from "@/components/studio/lesson-media-manager";
 
 // ========================================
 // TYPES
@@ -21,6 +24,7 @@ interface LessonDrawerProps {
   initialData?: Partial<CreateLessonInput>;
   mode: "create" | "edit";
   moduleId: string;
+  courseId?: string;
 }
 
 interface FormErrors {
@@ -55,11 +59,12 @@ export function LessonDrawer({
   onSubmit, 
   initialData, 
   mode,
-  moduleId 
+  moduleId,
+  courseId 
 }: LessonDrawerProps) {
   const [formData, setFormData] = useState<Partial<CreateLessonInput>>({
     moduleId,
-    type: "TEXT",
+    type: "TEXT" as const,
     order: 0,
     isPreview: false,
     ...initialData
@@ -69,21 +74,38 @@ export function LessonDrawer({
   
   const t = useTranslations();
 
+  // Hook pour l'éditeur riche
+  const richEditor = useRichEditor({
+    initialContent: formData.content || "",
+  });
+
   // Réinitialiser le formulaire quand on change de mode ou de données initiales
   useEffect(() => {
     if (isOpen) {
-      setFormData({
+      const newData = {
         moduleId,
-        type: "TEXT",
+        type: "TEXT" as const,
         order: 0,
         isPreview: false,
         ...initialData
-      });
+      };
+      setFormData(newData);
+      richEditor.setContent(newData.content || "");
       setErrors({});
     }
-  }, [isOpen, initialData, moduleId]);
+  }, [isOpen, initialData, moduleId]); // Retirer richEditor des dépendances
 
-  const handleInputChange = (field: keyof CreateLessonInput, value: any) => {
+  // Fonction stable pour mettre à jour le contenu
+  const updateContent = useCallback((content: string) => {
+    setFormData(prev => ({ ...prev, content }));
+  }, []);
+
+  // Synchroniser le contenu de l'éditeur avec le formData
+  useEffect(() => {
+    updateContent(richEditor.content);
+  }, [richEditor.content, updateContent]);
+
+  const handleInputChange = useCallback((field: keyof CreateLessonInput, value: any) => {
     console.log(`LessonDrawer - handleInputChange: ${field} =`, value);
     setFormData(prev => {
       const newData = { ...prev, [field]: value };
@@ -91,10 +113,13 @@ export function LessonDrawer({
       return newData;
     });
     // Effacer l'erreur du champ modifié
-    if (errors[field as keyof FormErrors]) {
-      setErrors(prev => ({ ...prev, [field]: undefined }));
-    }
-  };
+    setErrors(prev => {
+      if (prev[field as keyof FormErrors]) {
+        return { ...prev, [field]: undefined };
+      }
+      return prev;
+    });
+  }, []);
 
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
@@ -267,21 +292,49 @@ export function LessonDrawer({
 
             {/* Contenu */}
             <div className="space-y-4">
-              <h3 className="text-lg font-ai-title font-semibold text-black dark:text-white">
-                Contenu de la leçon
-              </h3>
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-ai-title font-semibold text-black dark:text-white">
+                  Contenu de la leçon
+                </h3>
+                {richEditor.hasChanges && (
+                  <span className="text-sm text-amber-600 dark:text-amber-400 font-ai-body">
+                    • Non sauvegardé
+                  </span>
+                )}
+              </div>
 
-              <Input
-                label="Contenu"
-                placeholder="Saisissez le contenu de la leçon (Markdown supporté)..."
-                value={formData.content || ""}
-                onValueChange={(value) => handleInputChange("content", value)}
-                isInvalid={!!errors.content}
-                errorMessage={errors.content}
-                isRequired
-                classNames={{
-                  inputWrapper: "border-gray-300 dark:border-gray-600 min-h-[150px]",
-                  input: "min-h-[130px]"
+              <div className={errors.content ? "border border-red-300 dark:border-red-600 rounded-lg" : ""}>
+                <RichEditor
+                  content={richEditor.content}
+                  onChange={richEditor.handleContentChange}
+                  placeholder="Rédigez le contenu de votre leçon avec notre éditeur avancé..."
+                  className="min-h-[300px]"
+                />
+              </div>
+              
+              {errors.content && (
+                <p className="text-sm text-red-600 dark:text-red-400 font-ai-body">
+                  {errors.content}
+                </p>
+              )}
+              
+              <p className="text-xs text-gray-500 dark:text-gray-400 font-ai-body">
+                Utilisez la barre d'outils pour formater votre contenu, insérer des images, vidéos et liens.
+              </p>
+            </div>
+
+            {/* Médias */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-ai-title font-semibold text-black dark:text-white">
+                Médias attachés
+              </h3>
+              
+              <LessonMediaManager
+                lessonId={mode === "edit" ? (initialData as any)?.id : undefined}
+                courseId={courseId}
+                onMediaSelect={(media) => {
+                  console.log("Média sélectionné:", media);
+                  // TODO: Gérer la sélection des médias
                 }}
               />
             </div>

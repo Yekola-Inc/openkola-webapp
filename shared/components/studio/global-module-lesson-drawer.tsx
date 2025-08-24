@@ -19,6 +19,7 @@ export function GlobalModuleLessonDrawer() {
     lessonDrawerMode,
     lessonDrawerData,
     lessonDrawerModuleId,
+    lessonDrawerCourseId,
     closeLessonDrawer,
   } = useModuleLessonDrawer();
 
@@ -99,6 +100,7 @@ export function GlobalModuleLessonDrawer() {
           initialData={lessonDrawerData || undefined}
           mode={lessonDrawerMode}
           moduleId={lessonDrawerModuleId}
+          courseId={lessonDrawerCourseId || undefined}
         />
       )}
     </>

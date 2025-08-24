@@ -15,7 +15,12 @@ const searchSchema = z.object({
   region: z.string().optional(),
   tags: z.array(z.string()).optional(),
   isFree: z.boolean().optional(),
-  sortBy: z.enum(["recent", "rating", "popular"]).optional(),
+  minRating: z.coerce.number().min(0).max(5).optional(),
+  maxDuration: z.coerce.number().optional(), // en heures
+  instructor: z.string().optional(),
+  hasQuiz: z.boolean().optional(),
+  hasCertificate: z.boolean().optional(),
+  sortBy: z.enum(["recent", "rating", "popular", "price_asc", "price_desc", "duration"]).optional(),
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(50).default(12),
 });

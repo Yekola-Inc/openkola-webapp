@@ -11,7 +11,13 @@ const nextConfig = {
   
   // Configuration des images (si nécessaire)
   images: {
-    domains: ['staging-openkola.s3.amazonaws.com', 'staging-openkola.s3.us-east-1.amazonaws.com'],
+    domains: [
+      'staging-openkola.s3.amazonaws.com', 
+      'staging-openkola.s3.us-east-1.amazonaws.com',
+      'images.unsplash.com',
+      'commondatastorage.googleapis.com',
+      'sample-videos.com'
+    ],
     dangerouslyAllowSVG: true,
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
