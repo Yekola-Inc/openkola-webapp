@@ -21,18 +21,18 @@ export const CreateCourseSchema = z.object({
 });
 
 export const UpdateCourseSchema = CreateCourseSchema.partial().extend({
-  id: z.string().uuid("ID de cours invalide"),
+  id: z.string().cuid("ID de cours invalide"),
 });
 
 export const CreateModuleSchema = z.object({
-  courseId: z.string().uuid("ID de cours invalide"),
+  courseId: z.string().cuid("ID de cours invalide"),
   title: z.string().min(1, "Titre requis").max(200, "Titre trop long"),
   description: z.string().max(1000, "Description trop longue").optional(),
   order: z.number().nonnegative("Index d'ordre invalide"),
 });
 
 export const CreateLessonSchema = z.object({
-  moduleId: z.string().uuid("ID de module invalide"),
+  moduleId: z.string().cuid("ID de module invalide"),
   title: z.string().min(1, "Titre requis").max(200, "Titre trop long"),
   description: z.string().max(1000, "Description trop longue").optional(),
   content: z.string().min(1, "Contenu requis"),
@@ -277,7 +277,16 @@ export class StudioService {
       throw new Error("Cours non trouvé ou accès non autorisé");
     }
 
-    return course;
+    // Transformer les données JSON
+    return {
+      ...course,
+      tags: course.tags 
+        ? (typeof course.tags === 'string' ? JSON.parse(course.tags) : course.tags)
+        : [],
+      previewLessons: course.previewLessons
+        ? (typeof course.previewLessons === 'string' ? JSON.parse(course.previewLessons) : course.previewLessons)
+        : [],
+    };
   }
 
   async deleteCourse(creatorId: string, courseId: string) {

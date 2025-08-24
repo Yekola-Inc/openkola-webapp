@@ -63,87 +63,102 @@ export function AvatarDropdown({ user, onLogout }: AvatarDropdownProps) {
   return (
     <Dropdown placement="bottom-end">
       <DropdownTrigger>
-        <Avatar
-          as="button"
-          className="transition-transform hover:scale-105"
-          src={user.avatar}
-          name={getInitials()}
-          size="sm"
-          classNames={{
-            base: "bg-ai text-black font-ai-title font-bold cursor-pointer",
-            name: "text-black font-ai-title"
-          }}
-        />
+        <button className="relative group">
+          <div className="w-8 h-8 bg-black dark:bg-white rounded-full flex items-center justify-center text-white dark:text-black text-sm font-semibold hover:scale-105 transition-transform">
+            {user.avatar ? (
+              <img 
+                src={user.avatar} 
+                alt={getDisplayName()}
+                className="w-full h-full rounded-full object-cover"
+              />
+            ) : (
+              getInitials()
+            )}
+          </div>
+        </button>
       </DropdownTrigger>
       
       <DropdownMenu 
         aria-label="Profile Actions" 
         variant="flat"
-        className="bg-white dark:bg-black border border-gray-200 dark:border-gray-800 rounded-lg shadow-lg"
+        className="bg-white dark:bg-black border border-gray-200 dark:border-gray-800 rounded-xl shadow-lg backdrop-blur-xl min-w-64"
       >
         <DropdownItem 
           key="profile" 
-          className="h-14 gap-2 opacity-100"
+          className="h-16 gap-3 opacity-100 cursor-default"
           textValue="Profile"
         >
-          <div className="flex flex-col">
-            <span className="font-ai-title font-semibold text-black dark:text-white">
-              {getDisplayName()}
-            </span>
-            <span className="text-sm font-ai-body text-gray-500 dark:text-gray-400">
-              {user.email}
-            </span>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-black dark:bg-white rounded-full flex items-center justify-center text-white dark:text-black text-sm font-semibold">
+              {user.avatar ? (
+                <img 
+                  src={user.avatar} 
+                  alt={getDisplayName()}
+                  className="w-full h-full rounded-full object-cover"
+                />
+              ) : (
+                getInitials()
+              )}
+            </div>
+            <div className="flex flex-col">
+              <span className="font-semibold text-black dark:text-white">
+                {getDisplayName()}
+              </span>
+              <span className="text-sm text-gray-500 dark:text-gray-400">
+                {user.email}
+              </span>
+            </div>
           </div>
         </DropdownItem>
         
         <DropdownItem
           key="profile-view"
-          className="font-ai-body text-black dark:text-white hover:bg-ai/10"
-          startContent={<Icons.user className="w-4 h-4" />}
+          className="text-black dark:text-white hover:bg-gray-50 dark:hover:bg-gray-900 py-2"
+          startContent={<Icons.user className="w-4 h-4 text-gray-600 dark:text-gray-400" />}
           onPress={() => router.push("/profile")}
         >
-          {t("navigation.profile")}
+          <span className="font-medium">{t("navigation.profile")}</span>
         </DropdownItem>
         
         <DropdownItem
           key="profile-edit"
-          className="font-ai-body text-black dark:text-white hover:bg-ai/10"
-          startContent={<Icons.edit className="w-4 h-4" />}
+          className="text-black dark:text-white hover:bg-gray-50 dark:hover:bg-gray-900 py-2"
+          startContent={<Icons.edit className="w-4 h-4 text-gray-600 dark:text-gray-400" />}
           onPress={openDrawer}
         >
-          {t("profile.editProfile")}
+          <span className="font-medium">{t("profile.editProfile")}</span>
         </DropdownItem>
         
         {(user.role === 'CREATOR' || user.role === 'ADMIN') ? (
           <DropdownItem
             key="content-studio"
-            className="font-ai-body text-black dark:text-white hover:bg-ai/10"
-            startContent={<Icons.videoFile className="w-4 h-4" />}
+            className="text-black dark:text-white hover:bg-gray-50 dark:hover:bg-gray-900 py-2"
+            startContent={<Icons.videoFile className="w-4 h-4 text-gray-600 dark:text-gray-400" />}
             onPress={() => router.push("/studio")}
           >
-            {t("navigation.contentStudio")}
+            <span className="font-medium">{t("navigation.contentStudio")}</span>
           </DropdownItem>
         ) : null}
         
         <DropdownItem
           key="settings"
-          className="font-ai-body text-black dark:text-white hover:bg-ai/10"
-          startContent={<Icons.settings className="w-4 h-4" />}
+          className="text-black dark:text-white hover:bg-gray-50 dark:hover:bg-gray-900 py-2"
+          startContent={<Icons.settings className="w-4 h-4 text-gray-600 dark:text-gray-400" />}
         >
-          {t("navigation.settings")}
+          <span className="font-medium">{t("navigation.settings")}</span>
         </DropdownItem>
         
         <DropdownItem
           key="help"
-          className="font-ai-body text-black dark:text-white hover:bg-ai/10"
-          startContent={<Icons.help className="w-4 h-4" />}
+          className="text-black dark:text-white hover:bg-gray-50 dark:hover:bg-gray-900 py-2"
+          startContent={<Icons.help className="w-4 h-4 text-gray-600 dark:text-gray-400" />}
         >
-          {t("navigation.help")}
+          <span className="font-medium">{t("navigation.help")}</span>
         </DropdownItem>
         
         <DropdownItem
           key="logout"
-          className="text-red-600 font-ai-title hover:bg-red-50 dark:hover:bg-red-950/20"
+          className="text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20 py-2 border-t border-gray-200 dark:border-gray-700 mt-1"
           startContent={
             isLoading ? (
               <div className="animate-spin h-4 w-4 border-2 border-red-600 border-t-transparent rounded-full" />
@@ -153,7 +168,7 @@ export function AvatarDropdown({ user, onLogout }: AvatarDropdownProps) {
           }
           onPress={handleLogout}
         >
-          {isLoading ? t("navigation.loggingOut") : t("navigation.logout")}
+          <span className="font-medium">{isLoading ? t("navigation.loggingOut") : t("navigation.logout")}</span>
         </DropdownItem>
       </DropdownMenu>
     </Dropdown>

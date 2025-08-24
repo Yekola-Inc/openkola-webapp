@@ -314,15 +314,17 @@ export class CatalogService {
   private transformCourse(course: any): Course {
     return {
       ...course,
-      tags: course.tags ? JSON.parse(course.tags) : [],
+      tags: course.tags 
+        ? (typeof course.tags === 'string' ? JSON.parse(course.tags) : course.tags)
+        : [],
       previewLessons: course.previewLessons
-        ? JSON.parse(course.previewLessons)
+        ? (typeof course.previewLessons === 'string' ? JSON.parse(course.previewLessons) : course.previewLessons)
         : [],
-      languagesKnown: course.creator.languagesKnown
-        ? JSON.parse(course.creator.languagesKnown)
+      languagesKnown: course.creator?.languagesKnown
+        ? (typeof course.creator.languagesKnown === 'string' ? JSON.parse(course.creator.languagesKnown) : course.creator.languagesKnown)
         : [],
-      languagesLearning: course.creator.languagesLearning
-        ? JSON.parse(course.creator.languagesLearning)
+      languagesLearning: course.creator?.languagesLearning
+        ? (typeof course.creator.languagesLearning === 'string' ? JSON.parse(course.creator.languagesLearning) : course.creator.languagesLearning)
         : [],
     };
   }

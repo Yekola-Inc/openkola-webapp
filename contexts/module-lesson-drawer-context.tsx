@@ -21,7 +21,8 @@ interface ModuleLessonDrawerContextType {
   lessonDrawerMode: "create" | "edit";
   lessonDrawerData: Partial<CreateLessonInput> | null;
   lessonDrawerModuleId: string | null;
-  openLessonDrawer: (mode: "create" | "edit", moduleId: string, data?: Partial<CreateLessonInput>) => void;
+  lessonDrawerCourseId: string | null;
+  openLessonDrawer: (mode: "create" | "edit", moduleId: string, courseId: string, data?: Partial<CreateLessonInput>) => void;
   closeLessonDrawer: () => void;
 }
 
@@ -51,6 +52,7 @@ export function ModuleLessonDrawerProvider({ children }: ModuleLessonDrawerProvi
   const [lessonDrawerMode, setLessonDrawerMode] = useState<"create" | "edit">("create");
   const [lessonDrawerData, setLessonDrawerData] = useState<Partial<CreateLessonInput> | null>(null);
   const [lessonDrawerModuleId, setLessonDrawerModuleId] = useState<string | null>(null);
+  const [lessonDrawerCourseId, setLessonDrawerCourseId] = useState<string | null>(null);
 
   // Module drawer functions
   const openModuleDrawer = (mode: "create" | "edit", courseId: string, data?: Partial<CreateModuleInput>) => {
@@ -67,9 +69,10 @@ export function ModuleLessonDrawerProvider({ children }: ModuleLessonDrawerProvi
   };
 
   // Lesson drawer functions
-  const openLessonDrawer = (mode: "create" | "edit", moduleId: string, data?: Partial<CreateLessonInput>) => {
+  const openLessonDrawer = (mode: "create" | "edit", moduleId: string, courseId: string, data?: Partial<CreateLessonInput>) => {
     setLessonDrawerMode(mode);
     setLessonDrawerModuleId(moduleId);
+    setLessonDrawerCourseId(courseId);
     setLessonDrawerData(data || null);
     setIsLessonDrawerOpen(true);
   };
@@ -78,6 +81,7 @@ export function ModuleLessonDrawerProvider({ children }: ModuleLessonDrawerProvi
     setIsLessonDrawerOpen(false);
     setLessonDrawerData(null);
     setLessonDrawerModuleId(null);
+    setLessonDrawerCourseId(null);
   };
 
   const value: ModuleLessonDrawerContextType = {
@@ -94,6 +98,7 @@ export function ModuleLessonDrawerProvider({ children }: ModuleLessonDrawerProvi
     lessonDrawerMode,
     lessonDrawerData,
     lessonDrawerModuleId,
+    lessonDrawerCourseId,
     openLessonDrawer,
     closeLessonDrawer,
   };

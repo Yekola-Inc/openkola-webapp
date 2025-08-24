@@ -1,15 +1,27 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card, CardBody, CardHeader } from "@heroui/card";
-import { Input } from "@heroui/input";
+import { Input, Textarea } from "@heroui/input";
 import { Select, SelectItem } from "@heroui/select";
 import { Switch } from "@heroui/switch";
+import { Tabs, Tab } from "@heroui/tabs";
 import { Button } from "@/shared/components/ui/button";
 import { Icons } from "@/shared/components/icons";
 import { ImageUpload } from "@/shared/components/ui/image-upload";
+import { RichEditor } from "@/components/studio/rich-editor";
 import { useTranslations } from "next-intl";
 import { CreateCourseInput } from "@/modules/studio/studio.service";
+import { ChevronLeft, ChevronRight, Eye, Edit, FileText, Image as ImageIcon, Save } from "lucide-react";
+
+// Import dynamique pour éviter les erreurs SSR
+import dynamic from "next/dynamic";
+
+// Markdown renderer avec import dynamique
+const ReactMarkdown = dynamic(() => import('react-markdown'), {
+  ssr: false,
+  loading: () => <div className="animate-pulse bg-gray-200 h-32 rounded"></div>
+});
 
 // ========================================
 // TYPES
@@ -34,6 +46,45 @@ interface FormErrors {
   level?: string;
   general?: string;
 }
+
+interface DrawerStep {
+  id: string;
+  title: string;
+  icon: React.ReactNode;
+  description: string;
+  required?: boolean;
+}
+
+const DRAWER_STEPS: DrawerStep[] = [
+  {
+    id: "basic",
+    title: "Informations de base",
+    icon: <FileText size={20} />,
+    description: "Titre, description et catégorisation",
+    required: true
+  },
+  {
+    id: "content",
+    title: "Contenu détaillé",
+    icon: <Edit size={20} />,
+    description: "Description riche avec Markdown",
+    required: false
+  },
+  {
+    id: "media",
+    title: "Images et médias",
+    icon: <ImageIcon size={20} />,
+    description: "Images de couverture et miniatures",
+    required: false
+  },
+  {
+    id: "settings",
+    title: "Paramètres",
+    icon: <Icons.settings className="w-5 h-5" />,
+    description: "Visibilité et tarification",
+    required: false
+  }
+];
 
 // ========================================
 // CONSTANTES
@@ -84,6 +135,10 @@ export function CourseDrawer({
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [tagsInput, setTagsInput] = useState("");
+  const [currentStep, setCurrentStep] = useState(0);
+  const [markdownContent, setMarkdownContent] = useState("");
+  const [contentMode, setContentMode] = useState<"write" | "preview">("write");
+  const drawerRef = useRef<HTMLDivElement>(null);
   
   const t = useTranslations();
 
@@ -99,6 +154,9 @@ export function CourseDrawer({
         ...initialData
       });
       setTagsInput(initialData?.tags?.join(", ") || "");
+      setMarkdownContent(initialData?.description || "");
+      setCurrentStep(0);
+      setContentMode("write");
       setErrors({});
     }
   }, [isOpen, initialData]);
@@ -174,7 +232,13 @@ export function CourseDrawer({
     setErrors({});
 
     try {
-      await onSubmit(formData as CreateCourseInput);
+      // Ajouter le contenu markdown à la description si disponible
+      const submitData = {
+        ...formData,
+        description: markdownContent || formData.description || "",
+      } as CreateCourseInput;
+      
+      await onSubmit(submitData);
       onClose();
     } catch (error: any) {
       console.error("Erreur:", error);
@@ -184,246 +248,404 @@ export function CourseDrawer({
     }
   };
 
+  const nextStep = () => {
+    if (currentStep < DRAWER_STEPS.length - 1) {
+      setCurrentStep(currentStep + 1);
+    }
+  };
+
+  const prevStep = () => {
+    if (currentStep > 0) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  const goToStep = (stepIndex: number) => {
+    setCurrentStep(stepIndex);
+  };
+
+  const canProceed = () => {
+    const step = DRAWER_STEPS[currentStep];
+    if (!step.required) return true;
+    
+    switch (step.id) {
+      case "basic":
+        return formData.title && formData.description && formData.type && formData.languageTaught && formData.level;
+      default:
+        return true;
+    }
+  };
+
+  const renderStepContent = () => {
+    const step = DRAWER_STEPS[currentStep];
+    
+    switch (step.id) {
+      case "basic":
+        return renderBasicInfo();
+      case "content":
+        return renderContentEditor();
+      case "media":
+        return renderMediaUpload();
+      case "settings":
+        return renderSettings();
+      default:
+        return null;
+    }
+  };
+
+  const renderBasicInfo = () => (
+    <div className="space-y-6">
+      <div className="space-y-4">
+        <Input
+          label="Titre du cours"
+          placeholder="Ex: Apprendre le Swahili pour débutants"
+          value={formData.title || ""}
+          onValueChange={(value) => handleInputChange("title", value)}
+          isInvalid={!!errors.title}
+          errorMessage={errors.title}
+          isRequired
+          size="lg"
+          classNames={{
+            inputWrapper: "border-gray-300 dark:border-gray-600"
+          }}
+        />
+
+        <Textarea
+          label="Description du cours"
+          placeholder="Décrivez votre cours, ses objectifs et ce que les apprenants vont découvrir..."
+          value={formData.description || ""}
+          onValueChange={(value) => handleInputChange("description", value)}
+          isInvalid={!!errors.description}
+          errorMessage={errors.description}
+          isRequired
+          minRows={4}
+          classNames={{
+            inputWrapper: "border-gray-300 dark:border-gray-600"
+          }}
+        />
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Select
+            label="Type de cours"
+            selectedKeys={formData.type ? [formData.type] : []}
+            onSelectionChange={(keys) => handleInputChange("type", Array.from(keys)[0])}
+            isInvalid={!!errors.type}
+            errorMessage={errors.type}
+            isRequired
+            size="lg"
+            classNames={{
+              trigger: "border-gray-300 dark:border-gray-600"
+            }}
+          >
+            {COURSE_TYPES.map((type) => (
+              <SelectItem key={type.key}>{type.label}</SelectItem>
+            ))}
+          </Select>
+
+          <Select
+            label="Langue enseignée"
+            selectedKeys={formData.languageTaught ? [formData.languageTaught] : []}
+            onSelectionChange={(keys) => handleInputChange("languageTaught", Array.from(keys)[0])}
+            isInvalid={!!errors.languageTaught}
+            errorMessage={errors.languageTaught}
+            isRequired
+            size="lg"
+            classNames={{
+              trigger: "border-gray-300 dark:border-gray-600"
+            }}
+          >
+            {AFRICAN_LANGUAGES.map((language) => (
+              <SelectItem key={language}>{language}</SelectItem>
+            ))}
+          </Select>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Select
+            label="Région africaine (optionnelle)"
+            selectedKeys={formData.region ? [formData.region] : []}
+            onSelectionChange={(keys) => handleInputChange("region", Array.from(keys)[0])}
+            size="lg"
+            classNames={{
+              trigger: "border-gray-300 dark:border-gray-600"
+            }}
+          >
+            {AFRICAN_REGIONS.map((region) => (
+              <SelectItem key={region}>{region}</SelectItem>
+            ))}
+          </Select>
+
+          <Select
+            label="Niveau"
+            selectedKeys={formData.level ? [formData.level] : []}
+            onSelectionChange={(keys) => handleInputChange("level", Array.from(keys)[0])}
+            isInvalid={!!errors.level}
+            errorMessage={errors.level}
+            isRequired
+            size="lg"
+            classNames={{
+              trigger: "border-gray-300 dark:border-gray-600"
+            }}
+          >
+            {DIFFICULTY_LEVELS.map((level) => (
+              <SelectItem key={level.key}>{level.label}</SelectItem>
+            ))}
+          </Select>
+        </div>
+
+        <Input
+          label="Tags (séparés par des virgules)"
+          placeholder="culture, tradition, débutant, interactif..."
+          value={tagsInput}
+          onValueChange={handleTagsChange}
+          isInvalid={!!errors.tags}
+          errorMessage={errors.tags}
+          description="Maximum 10 tags pour aider les utilisateurs à trouver votre cours"
+          size="lg"
+          classNames={{
+            inputWrapper: "border-gray-300 dark:border-gray-600"
+          }}
+        />
+      </div>
+    </div>
+  );
+
+  const renderContentEditor = () => (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h3 className="text-lg font-ai-title font-semibold text-black dark:text-white">
+          Description détaillée avec Markdown
+        </h3>
+        <div className="flex items-center space-x-2">
+          <Button
+            size="sm"
+            variant={contentMode === "write" ? "primary" : "ghost"}
+            onClick={() => setContentMode("write")}
+            startContent={<Edit size={16} />}
+          >
+            Écrire
+          </Button>
+          <Button
+            size="sm"
+            variant={contentMode === "preview" ? "primary" : "ghost"}
+            onClick={() => setContentMode("preview")}
+            startContent={<Eye size={16} />}
+          >
+            Aperçu
+          </Button>
+        </div>
+      </div>
+
+      {contentMode === "write" ? (
+        <div className="space-y-4">
+          <RichEditor
+            content={markdownContent}
+            onChange={setMarkdownContent}
+            placeholder="Utilisez l'éditeur riche ou écrivez en Markdown pour créer une description détaillée de votre cours..."
+            className="min-h-[400px]"
+          />
+          
+          <Textarea
+            label="Markdown brut (optionnel)"
+            placeholder="Ou écrivez directement en Markdown ici..."
+            value={markdownContent}
+            onValueChange={setMarkdownContent}
+            minRows={8}
+            classNames={{
+              inputWrapper: "border-gray-300 dark:border-gray-600 font-mono text-sm"
+            }}
+          />
+        </div>
+      ) : (
+        <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-6 bg-white dark:bg-gray-900 min-h-[400px]">
+          {markdownContent ? (
+            <div className="prose prose-sm max-w-none dark:prose-invert">
+              <ReactMarkdown>
+                {markdownContent}
+              </ReactMarkdown>
+            </div>
+          ) : (
+            <div className="text-gray-500 dark:text-gray-400 italic text-center py-16">
+              Aucun contenu à prévisualiser. Commencez à écrire dans l'onglet "Écrire".
+            </div>
+          )}
+        </div>
+      )}
+      
+      <Input
+        label="Description courte (optionnelle)"
+        placeholder="Un résumé court qui apparaîtra dans les listes de cours..."
+        value={formData.shortDescription || ""}
+        onValueChange={(value) => handleInputChange("shortDescription", value)}
+        isInvalid={!!errors.shortDescription}
+        errorMessage={errors.shortDescription}
+        size="lg"
+        classNames={{
+          inputWrapper: "border-gray-300 dark:border-gray-600"
+        }}
+      />
+    </div>
+  );
+
+  const renderMediaUpload = () => (
+    <div className="space-y-6">
+      <h3 className="text-lg font-ai-title font-semibold text-black dark:text-white">
+        Images du cours
+      </h3>
+      
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <ImageUpload
+          label="Image de couverture"
+          value={formData.coverImage || ""}
+          onChange={(url) => handleInputChange("coverImage", url)}
+          aspectRatio="video"
+          className="w-full"
+        />
+        
+        <ImageUpload
+          label="Miniature"
+          value={formData.thumbnail || ""}
+          onChange={(url) => handleInputChange("thumbnail", url)}
+          aspectRatio="square"
+          className="w-full"
+        />
+      </div>
+      
+      <p className="text-sm text-gray-600 dark:text-gray-400 font-ai-body">
+        L'image de couverture sera affichée en grand dans les détails du cours, 
+        tandis que la miniature apparaîtra dans les listes et catalogues.
+      </p>
+    </div>
+  );
+
+  const renderSettings = () => (
+    <div className="space-y-6">
+      <h3 className="text-lg font-ai-title font-semibold text-black dark:text-white">
+        Paramètres de visibilité
+      </h3>
+
+      <div className="space-y-4">
+        <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-900/50 rounded-lg">
+          <div>
+            <h4 className="font-ai-title font-medium text-black dark:text-white">
+              Cours gratuit
+            </h4>
+            <p className="text-sm text-gray-600 dark:text-gray-400 font-ai-body">
+              Accessible gratuitement à tous les utilisateurs
+            </p>
+          </div>
+          <Switch
+            isSelected={formData.isFree}
+            onValueChange={(value) => handleInputChange("isFree", value)}
+            classNames={{
+              wrapper: "group-data-[selected=true]:bg-ai"
+            }}
+          />
+        </div>
+
+        <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-900/50 rounded-lg">
+          <div>
+            <h4 className="font-ai-title font-medium text-black dark:text-white">
+              Cours public
+            </h4>
+            <p className="text-sm text-gray-600 dark:text-gray-400 font-ai-body">
+              Visible dans le catalogue après publication
+            </p>
+          </div>
+          <Switch
+            isSelected={formData.isPublic}
+            onValueChange={(value) => handleInputChange("isPublic", value)}
+            classNames={{
+              wrapper: "group-data-[selected=true]:bg-ai"
+            }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <>
-      {/* Overlay sans blur */}
+      {/* Overlay avec blur moderne */}
       {isOpen && (
         <div 
-          className="fixed inset-0 bg-black/50 z-40 transition-opacity duration-300"
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 transition-all duration-300"
           onClick={onClose}
         />
       )}
 
-      {/* Drawer */}
-      <div className={`fixed right-0 top-0 h-full w-full max-w-2xl bg-white dark:bg-black border-l border-gray-200 dark:border-gray-800 z-50 transform transition-transform duration-300 ease-in-out ${
-        isOpen ? 'translate-x-0' : 'translate-x-full'
-      }`}>
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-800">
-          <div>
-            <h2 className="text-2xl font-ai-title font-bold text-black dark:text-white">
-              {mode === "create" ? t("studio.createCourse") : t("studio.editCourse")}
-            </h2>
-            <p className="text-gray-600 dark:text-gray-400 font-ai-body mt-1">
-              {mode === "create" 
-                ? "Remplissez les informations pour votre nouveau cours"
-                : "Modifiez les informations de votre cours"
-              }
-            </p>
-          </div>
-          <Button
-            variant="ghost"
-            onClick={onClose}
-            startContent={<Icons.close className="w-5 h-5" />}
-          />
-        </div>
-
-        {/* Content avec scroll */}
-        <div className="flex-1 overflow-y-auto max-h-[calc(100vh-80px)]">
-          <form onSubmit={handleSubmit} className="p-6 space-y-6">
-            {/* Informations générales */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-ai-title font-semibold text-black dark:text-white">
-                Informations générales
-              </h3>
-              
-              <Input
-                label="Titre du cours"
-                placeholder="Ex: Apprendre le Swahili pour débutants"
-                value={formData.title || ""}
-                onValueChange={(value) => handleInputChange("title", value)}
-                isInvalid={!!errors.title}
-                errorMessage={errors.title}
-                isRequired
-                classNames={{
-                  inputWrapper: "border-gray-300 dark:border-gray-600"
-                }}
-              />
-
-              <Input
-                label="Description du cours"
-                placeholder="Décrivez votre cours, ses objectifs et ce que les apprenants vont découvrir..."
-                value={formData.description || ""}
-                onValueChange={(value) => handleInputChange("description", value)}
-                isInvalid={!!errors.description}
-                errorMessage={errors.description}
-                isRequired
-                classNames={{
-                  inputWrapper: "border-gray-300 dark:border-gray-600 min-h-[120px]",
-                  input: "min-h-[100px]"
-                }}
-              />
-
-              <Input
-                label="Description courte (optionnelle)"
-                placeholder="Un résumé court qui apparaîtra dans les listes de cours..."
-                value={formData.shortDescription || ""}
-                onValueChange={(value) => handleInputChange("shortDescription", value)}
-                isInvalid={!!errors.shortDescription}
-                errorMessage={errors.shortDescription}
-                classNames={{
-                  inputWrapper: "border-gray-300 dark:border-gray-600 min-h-[80px]",
-                  input: "min-h-[60px]"
-                }}
-              />
-            </div>
-
-            {/* Catégorisation */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-ai-title font-semibold text-black dark:text-white">
-                Catégorisation
-              </h3>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Select
-                  label="Type de cours"
-                  selectedKeys={formData.type ? [formData.type] : []}
-                  onSelectionChange={(keys) => handleInputChange("type", Array.from(keys)[0])}
-                  isInvalid={!!errors.type}
-                  errorMessage={errors.type}
-                  isRequired
-                  classNames={{
-                    trigger: "border-gray-300 dark:border-gray-600"
-                  }}
-                >
-                  {COURSE_TYPES.map((type) => (
-                    <SelectItem key={type.key}>{type.label}</SelectItem>
-                  ))}
-                </Select>
-
-                <Select
-                  label="Langue enseignée"
-                  selectedKeys={formData.languageTaught ? [formData.languageTaught] : []}
-                  onSelectionChange={(keys) => handleInputChange("languageTaught", Array.from(keys)[0])}
-                  isInvalid={!!errors.languageTaught}
-                  errorMessage={errors.languageTaught}
-                  isRequired
-                  classNames={{
-                    trigger: "border-gray-300 dark:border-gray-600"
-                  }}
-                >
-                  {AFRICAN_LANGUAGES.map((language) => (
-                    <SelectItem key={language}>{language}</SelectItem>
-                  ))}
-                </Select>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Select
-                  label="Région africaine (optionnelle)"
-                  selectedKeys={formData.region ? [formData.region] : []}
-                  onSelectionChange={(keys) => handleInputChange("region", Array.from(keys)[0])}
-                  classNames={{
-                    trigger: "border-gray-300 dark:border-gray-600"
-                  }}
-                >
-                  {AFRICAN_REGIONS.map((region) => (
-                    <SelectItem key={region}>{region}</SelectItem>
-                  ))}
-                </Select>
-
-                <Select
-                  label="Niveau"
-                  selectedKeys={formData.level ? [formData.level] : []}
-                  onSelectionChange={(keys) => handleInputChange("level", Array.from(keys)[0])}
-                  isInvalid={!!errors.level}
-                  errorMessage={errors.level}
-                  isRequired
-                  classNames={{
-                    trigger: "border-gray-300 dark:border-gray-600"
-                  }}
-                >
-                  {DIFFICULTY_LEVELS.map((level) => (
-                    <SelectItem key={level.key}>{level.label}</SelectItem>
-                  ))}
-                </Select>
-              </div>
-
-              <Input
-                label="Tags (séparés par des virgules)"
-                placeholder="culture, tradition, débutant, interactif..."
-                value={tagsInput}
-                onValueChange={handleTagsChange}
-                isInvalid={!!errors.tags}
-                errorMessage={errors.tags}
-                description="Maximum 10 tags pour aider les utilisateurs à trouver votre cours"
-                classNames={{
-                  inputWrapper: "border-gray-300 dark:border-gray-600"
-                }}
-              />
-            </div>
-
-            {/* Images du cours */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-ai-title font-semibold text-black dark:text-white">
-                Images du cours
-              </h3>
-              
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <ImageUpload
-                  label="Image de couverture"
-                  value={formData.coverImage || ""}
-                  onChange={(url) => handleInputChange("coverImage", url)}
-                  aspectRatio="video"
-                  className="w-full"
-                />
-                
-                <ImageUpload
-                  label="Miniature"
-                  value={formData.thumbnail || ""}
-                  onChange={(url) => handleInputChange("thumbnail", url)}
-                  aspectRatio="square"
-                  className="w-full"
-                />
-              </div>
-              
-              <p className="text-sm text-gray-600 dark:text-gray-400 font-ai-body">
-                L'image de couverture sera affichée en grand dans les détails du cours, 
-                tandis que la miniature apparaîtra dans les listes et catalogues.
+      {/* Drawer moderne avec animation fluide */}
+      <div 
+        ref={drawerRef}
+        className={`fixed right-0 top-0 h-full w-full max-w-4xl bg-white dark:bg-black border-l border-gray-200 dark:border-gray-800 z-50 transform transition-all duration-500 ease-out shadow-2xl ${
+          isOpen ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0'
+        }`}
+      >
+        {/* Header moderne avec navigation par étapes */}
+        <div className="border-b border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50">
+          <div className="flex items-center justify-between p-6">
+            <div>
+              <h2 className="text-2xl font-ai-title font-bold text-black dark:text-white">
+                {mode === "create" ? "Créer un nouveau cours" : "Modifier le cours"}
+              </h2>
+              <p className="text-gray-600 dark:text-gray-400 font-ai-body mt-1">
+                {DRAWER_STEPS[currentStep].description}
               </p>
             </div>
-
-            {/* Paramètres de visibilité */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-ai-title font-semibold text-black dark:text-white">
-                Paramètres de visibilité
-              </h3>
-
-              <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-900/50 rounded-lg">
-                <div>
-                  <h4 className="font-ai-title font-medium text-black dark:text-white">
-                    Cours gratuit
-                  </h4>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 font-ai-body">
-                    Accessible gratuitement à tous les utilisateurs
-                  </p>
+            <Button
+              variant="ghost"
+              onClick={onClose}
+              startContent={<Icons.close className="w-5 h-5" />}
+              className="min-w-unit-10 h-10"
+            />
+          </div>
+          
+          {/* Indicateur de progression */}
+          <div className="px-6 pb-4">
+            <div className="flex items-center space-x-4">
+              {DRAWER_STEPS.map((step, index) => (
+                <div key={step.id} className="flex items-center">
+                  <button
+                    onClick={() => goToStep(index)}
+                    className={`flex items-center space-x-2 px-3 py-2 rounded-lg transition-all duration-200 ${
+                      index === currentStep
+                        ? 'bg-primary-100 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400'
+                        : index < currentStep
+                        ? 'bg-green-100 dark:bg-green-900/20 text-green-600 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/30'
+                        : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
+                    }`}
+                  >
+                    <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                      index < currentStep 
+                        ? 'bg-green-500 text-white' 
+                        : index === currentStep
+                        ? 'bg-primary-500 text-white'
+                        : 'bg-gray-300 dark:bg-gray-600 text-gray-600 dark:text-gray-300'
+                    }`}>
+                      {index < currentStep ? '✓' : index + 1}
+                    </div>
+                    <div className="hidden sm:block">
+                      <div className="text-sm font-medium">{step.title}</div>
+                      {step.required && (
+                        <div className="text-xs text-red-500">Requis</div>
+                      )}
+                    </div>
+                  </button>
+                  {index < DRAWER_STEPS.length - 1 && (
+                    <ChevronRight className="w-4 h-4 text-gray-400 mx-2" />
+                  )}
                 </div>
-                <Switch
-                  isSelected={formData.isFree}
-                  onValueChange={(value) => handleInputChange("isFree", value)}
-                  classNames={{
-                    wrapper: "group-data-[selected=true]:bg-ai"
-                  }}
-                />
-              </div>
+              ))}
+            </div>
+          </div>
+        </div>
 
-              <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-900/50 rounded-lg">
-                <div>
-                  <h4 className="font-ai-title font-medium text-black dark:text-white">
-                    Cours public
-                  </h4>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 font-ai-body">
-                    Visible dans le catalogue après publication
-                  </p>
-                </div>
-                <Switch
-                  isSelected={formData.isPublic}
-                  onValueChange={(value) => handleInputChange("isPublic", value)}
-                  classNames={{
-                    wrapper: "group-data-[selected=true]:bg-ai"
-                  }}
-                />
-              </div>
+        {/* Contenu principal avec scroll */}
+        <div className="flex-1 overflow-y-auto">
+          <form onSubmit={handleSubmit} className="p-6 space-y-8">
+            {/* Contenu de l'étape courante */}
+            <div className="min-h-[500px]">
+              {renderStepContent()}
             </div>
 
             {/* Message d'erreur général */}
@@ -437,9 +659,24 @@ export function CourseDrawer({
                 </CardBody>
               </Card>
             )}
+          </form>
+        </div>
 
-            {/* Actions */}
-            <div className="flex justify-end space-x-4 pt-6 border-t border-gray-200 dark:border-gray-800">
+        {/* Footer avec navigation */}
+        <div className="border-t border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50 p-6">
+          <div className="flex items-center justify-between">
+            <div className="flex space-x-2">
+              <Button
+                variant="ghost"
+                onClick={prevStep}
+                disabled={currentStep === 0}
+                startContent={<ChevronLeft className="w-4 h-4" />}
+              >
+                Précédent
+              </Button>
+            </div>
+            
+            <div className="flex space-x-2">
               <Button
                 variant="outline"
                 onClick={onClose}
@@ -447,21 +684,33 @@ export function CourseDrawer({
               >
                 Annuler
               </Button>
-              <Button
-                variant="primary"
-                type="submit"
-                isLoading={isSubmitting}
-                startContent={!isSubmitting ? (
-                  mode === "create" ? <Icons.plus className="w-4 h-4" /> : <Icons.check className="w-4 h-4" />
-                ) : undefined}
-              >
-                {isSubmitting 
-                  ? mode === "create" ? "Création..." : "Sauvegarde..."
-                  : mode === "create" ? "Créer le cours" : "Sauvegarder"
-                }
-              </Button>
+              
+              {currentStep === DRAWER_STEPS.length - 1 ? (
+                <Button
+                  variant="primary"
+                  type="submit"
+                  isLoading={isSubmitting}
+                  startContent={!isSubmitting ? (
+                    mode === "create" ? <Icons.plus className="w-4 h-4" /> : <Save size={16} />
+                  ) : undefined}
+                >
+                  {isSubmitting 
+                    ? mode === "create" ? "Création..." : "Sauvegarde..."
+                    : mode === "create" ? "Créer le cours" : "Sauvegarder"
+                  }
+                </Button>
+              ) : (
+                <Button
+                  variant="primary"
+                  onClick={nextStep}
+                  disabled={!canProceed()}
+                  endContent={<ChevronRight className="w-4 h-4" />}
+                >
+                  Suivant
+                </Button>
+              )}
             </div>
-          </form>
+          </div>
         </div>
       </div>
     </>

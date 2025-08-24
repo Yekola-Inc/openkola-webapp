@@ -3,16 +3,18 @@ import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 import { v4 as uuidv4 } from "uuid";
 import { verifyAuth } from "@/lib/auth/auth-utils";
 
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
-const MAX_SIZE = 5 * 1024 * 1024; // 5MB
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"];
+const MAX_SIZE = 10 * 1024 * 1024; // Augmenté à 10MB
 
-// Configuration AWS S3 avec credentials yekola-infra
+// Configuration AWS S3 sécurisée avec variables d'environnement
 const s3Client = new S3Client({
-  region: "us-east-1",
+  region: process.env.S3_REGION || "us-east-1",
+  endpoint: process.env.S3_ENDPOINT,
   credentials: {
-    accessKeyId: "AKIA5FTZC3CFMIWBYSXP",
-    secretAccessKey: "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",
+    accessKeyId: process.env.S3_ACCESS_KEY_ID!,
+    secretAccessKey: process.env.S3_SECRET_ACCESS_KEY!,
   },
+  forcePathStyle: process.env.S3_USE_PATH_STYLE === "true",
 });
 
 export async function POST(request: NextRequest) {
@@ -69,18 +71,34 @@ export async function POST(request: NextRequest) {
     const buffer = Buffer.from(await file.arrayBuffer());
 
     // Upload to S3
+    const bucketName = process.env.S3_BUCKET || "openkola-uploads";
     const uploadCommand = new PutObjectCommand({
-      Bucket: "staging-openkola",
+      Bucket: bucketName,
       Key: fileName,
       Body: buffer,
       ContentType: file.type,
       CacheControl: "max-age=31536000", // 1 year cache
+      Metadata: {
+        'uploaded-by': authResult.userId,
+        'original-name': file.name,
+        'upload-date': new Date().toISOString(),
+      },
     });
 
     await s3Client.send(uploadCommand);
 
     // Generate the public URL
-    const imageUrl = `https://staging-openkola.s3.us-east-1.amazonaws.com/${fileName}`;
+    const region = process.env.S3_REGION || "us-east-1";
+    const endpoint = process.env.S3_ENDPOINT;
+    
+    let imageUrl: string;
+    if (endpoint) {
+      // MinIO ou custom endpoint
+      imageUrl = `${endpoint}/${bucketName}/${fileName}`;
+    } else {
+      // AWS S3 standard
+      imageUrl = `https://${bucketName}.s3.${region}.amazonaws.com/${fileName}`;
+    }
 
     return NextResponse.json({
       success: true,

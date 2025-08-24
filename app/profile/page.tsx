@@ -9,6 +9,7 @@ import { useProfileEdit } from "@/contexts/profile-edit-context";
 import { Button } from "@/shared/components/ui/button";
 import { Icons } from "@/shared/components/icons";
 import { ConfirmationModal } from "@/shared/components/ui/confirmation-modal";
+import { LearningStats } from "@/shared/components/profile/learning-stats";
 
 export default function ProfilePage() {
   const { user, isLoading, refreshUser } = useAuth();
@@ -139,41 +140,73 @@ export default function ProfilePage() {
 
   return (
     <div className="min-h-screen bg-white dark:bg-black">
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-ai-title font-bold text-black dark:text-white mb-2">
-            {t("profile.title")}
-          </h1>
-          <p className="text-lg font-ai-body text-gray-600 dark:text-gray-300">
-            {t("profile.subtitle")}
-          </p>
+      <div className="container mx-auto px-6 py-12 max-w-6xl">
+        {/* Header - Vercel flat style */}
+        <div className="mb-12">
+          <div className="flex items-center gap-4 mb-6">
+            <div className="w-12 h-12 bg-black dark:bg-white rounded-xl flex items-center justify-center">
+              <Icons.user className="w-6 h-6 text-white dark:text-black" />
+            </div>
+            <div>
+              <h1 className="text-4xl font-medium text-black dark:text-white mb-2">
+                {t("profile.title")}
+              </h1>
+              <p className="text-xl text-gray-600 dark:text-gray-400">
+                {t("profile.subtitle")}
+              </p>
+            </div>
+          </div>
         </div>
 
-        {/* Profile Card */}
-        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-8 mb-8">
-          <div className="flex items-start justify-between mb-8">
-            <div className="flex items-center gap-6">
-              {/* Avatar */}
-              <div className="w-20 h-20 bg-ai rounded-2xl flex items-center justify-center">
-                <span className="font-ai-title font-bold text-black text-2xl">
-                  {getInitials()}
-                </span>
+        {/* Profile Card - Modern flat design */}
+        <div className="bg-gray-50/50 dark:bg-gray-900/50 rounded-3xl border border-gray-200/50 dark:border-gray-800/50 p-8 mb-8 backdrop-blur-xl">
+          <div className="flex flex-col lg:flex-row items-start justify-between gap-8">
+            <div className="flex items-center gap-8">
+              {/* Avatar with status indicator */}
+              <div className="relative">
+                <div className="w-24 h-24 bg-black dark:bg-white rounded-2xl flex items-center justify-center shadow-lg">
+                  {user.avatar ? (
+                    <img 
+                      src={user.avatar} 
+                      alt={getDisplayName()}
+                      className="w-full h-full rounded-2xl object-cover"
+                    />
+                  ) : (
+                    <span className="text-white dark:text-black text-2xl font-medium">
+                      {getInitials()}
+                    </span>
+                  )}
+                </div>
+                <div className={`absolute -bottom-1 -right-1 w-6 h-6 rounded-full border-4 border-white dark:border-black ${user.status === 'ACTIVE' ? 'bg-green-500' : 'bg-yellow-500'}`} />
               </div>
               
               {/* User Info */}
-              <div>
-                <h2 className="text-2xl font-ai-title font-bold text-black dark:text-white mb-2">
-                  {getDisplayName()}
-                </h2>
-                <p className="text-gray-600 dark:text-gray-400 font-ai-body mb-1">
-                  {user.email}
-                </p>
-                <div className="flex items-center gap-2">
-                  <div className={`w-2 h-2 rounded-full ${user.emailVerified ? 'bg-ai' : 'bg-yellow-500'}`}></div>
-                  <span className="text-sm font-ai-body text-gray-500">
-                    {user.emailVerified ? t("profile.emailVerified") : t("profile.emailNotVerified")}
-                  </span>
+              <div className="space-y-3">
+                <div>
+                  <h2 className="text-3xl font-medium text-black dark:text-white mb-1">
+                    {getDisplayName()}
+                  </h2>
+                  <p className="text-gray-600 dark:text-gray-400 text-lg">
+                    {user.email}
+                  </p>
+                </div>
+                
+                <div className="flex items-center gap-6">
+                  <div className="flex items-center gap-2">
+                    <div className={`w-2 h-2 rounded-full ${user.emailVerified ? 'bg-green-500' : 'bg-yellow-500'}`} />
+                    <span className="text-sm text-gray-500 dark:text-gray-400 font-medium">
+                      {user.emailVerified ? t("profile.emailVerified") : t("profile.emailNotVerified")}
+                    </span>
+                  </div>
+                  
+                  {(user.role === 'CREATOR' || user.role === 'ADMIN') && (
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-blue-500" />
+                      <span className="text-sm text-gray-500 dark:text-gray-400 font-medium">
+                        {t("profile.isCreator")}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -181,51 +214,53 @@ export default function ProfilePage() {
             {/* Edit Button */}
             <Button
               variant="outline"
+              size="lg"
               icon={<Icons.edit className="w-4 h-4" />}
               onClick={openDrawer}
+              className="px-8 py-3 rounded-xl border-2 hover:shadow-lg transition-all duration-200"
             >
               {t("profile.modify")}
             </Button>
           </div>
         </div>
 
-        {/* Information Sections */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Information Grid - Modern flat cards */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 mb-8">
           {/* Personal Information */}
-          <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 bg-ai/20 rounded-lg flex items-center justify-center">
-                <Icons.user className="h-5 w-5 text-ai" />
+          <div className="bg-gray-50/50 dark:bg-gray-900/50 rounded-2xl border border-gray-200/50 dark:border-gray-800/50 p-6 backdrop-blur-xl hover:shadow-lg transition-all duration-200">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-12 h-12 bg-black dark:bg-white rounded-xl flex items-center justify-center">
+                <Icons.user className="h-5 w-5 text-white dark:text-black" />
               </div>
-              <h3 className="text-xl font-ai-title font-bold text-black dark:text-white">
+              <h3 className="text-xl font-medium text-black dark:text-white">
                 {t("profile.personalInfo")}
               </h3>
             </div>
             
-            <div className="space-y-4">
+            <div className="space-y-5">
               <div>
-                <label className="text-sm font-ai-title font-medium text-gray-500 dark:text-gray-400">
+                <label className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1 block">
                   {t("profile.firstName")}
                 </label>
-                <p className="font-ai-body text-black dark:text-white">
+                <p className="text-base text-black dark:text-white font-medium">
                   {user.firstName || t("profile.notSpecified")}
                 </p>
               </div>
               
               <div>
-                <label className="text-sm font-ai-title font-medium text-gray-500 dark:text-gray-400">
+                <label className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1 block">
                   {t("profile.lastName")}
                 </label>
-                <p className="font-ai-body text-black dark:text-white">
+                <p className="text-base text-black dark:text-white font-medium">
                   {user.lastName || t("profile.notSpecified")}
                 </p>
               </div>
               
               <div>
-                <label className="text-sm font-ai-title font-medium text-gray-500 dark:text-gray-400">
+                <label className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1 block">
                   {t("profile.email")}
                 </label>
-                <p className="font-ai-body text-black dark:text-white">
+                <p className="text-base text-black dark:text-white font-medium break-all">
                   {user.email}
                 </p>
               </div>
@@ -233,59 +268,91 @@ export default function ProfilePage() {
           </div>
 
           {/* Account Status */}
-          <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 bg-ai/20 rounded-lg flex items-center justify-center">
-                <Icons.shield className="h-5 w-5 text-ai" />
+          <div className="bg-gray-50/50 dark:bg-gray-900/50 rounded-2xl border border-gray-200/50 dark:border-gray-800/50 p-6 backdrop-blur-xl hover:shadow-lg transition-all duration-200">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-12 h-12 bg-black dark:bg-white rounded-xl flex items-center justify-center">
+                <Icons.shield className="h-5 w-5 text-white dark:text-black" />
               </div>
-              <h3 className="text-xl font-ai-title font-bold text-black dark:text-white">
+              <h3 className="text-xl font-medium text-black dark:text-white">
                 {t("profile.accountStatus")}
               </h3>
             </div>
             
-            <div className="space-y-4">
+            <div className="space-y-5">
               <div>
-                <label className="text-sm font-ai-title font-medium text-gray-500 dark:text-gray-400">
+                <label className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2 block">
                   {t("profile.status")}
                 </label>
-                <div className="flex items-center gap-2 mt-1">
-                  <div className={`w-2 h-2 rounded-full ${user.status === 'ACTIVE' ? 'bg-ai' : 'bg-yellow-500'}`}></div>
-                  <p className="font-ai-body text-black dark:text-white">
+                <div className="flex items-center gap-3">
+                  <div className={`w-3 h-3 rounded-full ${user.status === 'ACTIVE' ? 'bg-green-500' : 'bg-yellow-500'}`} />
+                  <p className="text-base text-black dark:text-white font-medium">
                     {user.status === 'ACTIVE' ? t("profile.active") : t("profile.inactive")}
                   </p>
                 </div>
               </div>
               
               <div>
-                <label className="text-sm font-ai-title font-medium text-gray-500 dark:text-gray-400">
+                <label className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2 block">
                   {t("profile.emailVerified")}
                 </label>
-                <div className="flex items-center gap-2 mt-1">
-                  <div className={`w-2 h-2 rounded-full ${user.emailVerified ? 'bg-ai' : 'bg-red-500'}`}></div>
-                  <p className="font-ai-body text-black dark:text-white">
+                <div className="flex items-center gap-3">
+                  <div className={`w-3 h-3 rounded-full ${user.emailVerified ? 'bg-green-500' : 'bg-red-500'}`} />
+                  <p className="text-base text-black dark:text-white font-medium">
                     {user.emailVerified ? t("profile.verified") : t("profile.notVerified")}
                   </p>
                 </div>
               </div>
               
               <div>
-                <label className="text-sm font-ai-title font-medium text-gray-500 dark:text-gray-400">
+                <label className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2 block">
                   {t("profile.creatorStatus")}
                 </label>
-                <div className="flex items-center gap-2 mt-1">
-                  <div className={`w-2 h-2 rounded-full ${user.role === 'CREATOR' || user.role === 'ADMIN' ? 'bg-ai' : 'bg-gray-400'}`}></div>
-                  <p className="font-ai-body text-black dark:text-white">
+                <div className="flex items-center gap-3">
+                  <div className={`w-3 h-3 rounded-full ${user.role === 'CREATOR' || user.role === 'ADMIN' ? 'bg-blue-500' : 'bg-gray-400'}`} />
+                  <p className="text-base text-black dark:text-white font-medium">
                     {user.role === 'CREATOR' || user.role === 'ADMIN' ? t("profile.isCreator") : t("profile.notCreator")}
                   </p>
                 </div>
               </div>
-              
+            </div>
+          </div>
+          
+          {/* Account Details */}
+          <div className="bg-gray-50/50 dark:bg-gray-900/50 rounded-2xl border border-gray-200/50 dark:border-gray-800/50 p-6 backdrop-blur-xl hover:shadow-lg transition-all duration-200">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-12 h-12 bg-black dark:bg-white rounded-xl flex items-center justify-center">
+                <Icons.calendar className="h-5 w-5 text-white dark:text-black" />
+              </div>
+              <h3 className="text-xl font-medium text-black dark:text-white">
+                {t("profile.accountDetails")}
+              </h3>
+            </div>
+            
+            <div className="space-y-5">
               <div>
-                <label className="text-sm font-ai-title font-medium text-gray-500 dark:text-gray-400">
+                <label className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1 block">
                   {t("profile.memberSince")}
                 </label>
-                <p className="font-ai-body text-black dark:text-white">
+                <p className="text-base text-black dark:text-white font-medium">
                   {user.createdAt ? formatDate(user.createdAt) : t("profile.infoNotAvailable")}
+                </p>
+              </div>
+              
+              <div>
+                <label className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1 block">
+                  {t("profile.accountType")}
+                </label>
+                <p className="text-base text-black dark:text-white font-medium">
+                  {user.role === 'ADMIN' ? 'Administrateur' : user.role === 'CREATOR' ? 'Créateur' : 'Utilisateur'}
+                </p>
+              </div>
+              
+              <div>
+                <label className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1 block">
+                  ID Utilisateur
+                </label>
+                <p className="text-sm text-gray-600 dark:text-gray-400 font-mono break-all">
+                  {user.id}
                 </p>
               </div>
             </div>
@@ -293,128 +360,129 @@ export default function ProfilePage() {
         </div>
 
         {/* Learning Statistics */}
-        <div className="mt-8 bg-gradient-to-r from-ai/10 to-ai/20 rounded-2xl p-6 border border-ai/20">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 bg-ai rounded-lg flex items-center justify-center">
-              <Icons.chartBar className="h-5 w-5 text-black" />
+        <div className="mb-8">
+          <div className="flex items-center gap-4 mb-6">
+            <div className="w-12 h-12 bg-black dark:bg-white rounded-xl flex items-center justify-center">
+              <Icons.chartBar className="h-5 w-5 text-white dark:text-black" />
             </div>
-            <h3 className="text-xl font-ai-title font-bold text-black dark:text-white">
+            <h3 className="text-2xl font-medium text-black dark:text-white">
               {t("profile.learningStats")}
             </h3>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="text-center">
-              <div className="text-3xl font-ai-title font-bold text-black dark:text-white mb-2">
-                0
-              </div>
-              <p className="font-ai-body text-gray-600 dark:text-gray-300">
-                {t("profile.coursesFollowed")}
-              </p>
-            </div>
-            
-            <div className="text-center">
-              <div className="text-3xl font-ai-title font-bold text-black dark:text-white mb-2">
-                0h
-              </div>
-              <p className="font-ai-body text-gray-600 dark:text-gray-300">
-                {t("profile.studyTime")}
-              </p>
-            </div>
-            
-            <div className="text-center">
-              <div className="text-3xl font-ai-title font-bold text-black dark:text-white mb-2">
-                0%
-              </div>
-              <p className="font-ai-body text-gray-600 dark:text-gray-300">
-                {t("profile.averageProgress")}
-              </p>
-            </div>
-          </div>
+          <LearningStats userId={user.id} />
         </div>
 
         {/* Creator Mode Section */}
         {user.role === 'USER' && (
-          <div className="mt-8 bg-gradient-to-r from-ai/10 to-ai/20 rounded-2xl p-6 border border-ai/20">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 bg-ai rounded-lg flex items-center justify-center">
-                <Icons.sparkles className="h-5 w-5 text-black" />
+          <div className="mb-8 bg-gradient-to-r from-blue-50/50 to-indigo-50/50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-3xl p-8 border border-blue-200/30 dark:border-blue-800/30 backdrop-blur-xl">
+            <div className="flex items-center gap-4 mb-6">
+              <div className="w-14 h-14 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-2xl flex items-center justify-center shadow-lg">
+                <Icons.sparkles className="h-6 w-6 text-white" />
               </div>
-              <h3 className="text-xl font-ai-title font-bold text-black dark:text-white">
-                {t("profile.becomeCreator")}
-              </h3>
+              <div>
+                <h3 className="text-2xl font-medium text-black dark:text-white mb-1">
+                  {t("profile.becomeCreator")}
+                </h3>
+                <p className="text-gray-600 dark:text-gray-400">
+                  Créez et partagez vos propres cours
+                </p>
+              </div>
             </div>
             
-            <p className="font-ai-body text-gray-600 dark:text-gray-300 mb-6">
+            <p className="text-gray-600 dark:text-gray-300 mb-8 text-lg leading-relaxed">
               {t("profile.creatorModeDescription")}
             </p>
 
             {/* Messages */}
             {creatorSuccess && (
-              <div className="bg-ai/10 border border-ai/20 rounded-2xl p-4 mb-4">
-                <p className="text-sm text-black dark:text-white font-medium">
-                  {creatorSuccess}
-                </p>
+              <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-2xl p-4 mb-6">
+                <div className="flex items-center gap-3">
+                  <Icons.checkCircle className="w-5 h-5 text-green-500" />
+                  <p className="text-sm text-green-700 dark:text-green-300 font-medium">
+                    {creatorSuccess}
+                  </p>
+                </div>
               </div>
             )}
 
             {creatorError && (
-              <div className="bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800 rounded-2xl p-4 mb-4">
-                <p className="text-sm text-red-600 dark:text-red-400 font-medium">
-                  {creatorError}
-                </p>
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl p-4 mb-6">
+                <div className="flex items-center gap-3">
+                  <Icons.error className="w-5 h-5 text-red-500" />
+                  <p className="text-sm text-red-600 dark:text-red-400 font-medium">
+                    {creatorError}
+                  </p>
+                </div>
               </div>
             )}
             
-            <Button
-              onClick={handleShowConfirmation}
-              disabled={!user.emailVerified || user.status !== 'ACTIVE' || isActivatingCreator}
-              variant="primary"
-              icon={<Icons.rocket className="w-4 h-4" />}
-            >
-              {t("profile.activateCreatorMode")}
-            </Button>
-
-            {(!user.emailVerified || user.status !== 'ACTIVE') && (
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                {!user.emailVerified 
-                  ? t("profile.verifyEmailFirst") 
-                  : t("profile.accountMustBeActive")}
-              </p>
-            )}
+            <div className="flex flex-col sm:flex-row items-start gap-4">
+              <Button
+                onClick={handleShowConfirmation}
+                disabled={!user.emailVerified || user.status !== 'ACTIVE' || isActivatingCreator}
+                size="lg"
+                className="bg-gradient-to-r from-blue-500 to-indigo-500 text-white border-0 px-8 py-4 rounded-xl hover:shadow-lg transition-all duration-200"
+                icon={<Icons.rocket className="w-4 h-4" />}
+              >
+                {t("profile.activateCreatorMode")}
+              </Button>
+              
+              {(!user.emailVerified || user.status !== 'ACTIVE') && (
+                <div className="flex items-center gap-2 px-4 py-2 bg-yellow-50 dark:bg-yellow-900/20 rounded-xl border border-yellow-200 dark:border-yellow-800">
+                  <Icons.warning className="w-4 h-4 text-yellow-600 dark:text-yellow-400" />
+                  <p className="text-sm text-yellow-700 dark:text-yellow-300">
+                    {!user.emailVerified 
+                      ? t("profile.verifyEmailFirst") 
+                      : t("profile.accountMustBeActive")}
+                  </p>
+                </div>
+              )}
+            </div>
           </div>
         )}
 
         {/* Deactivate Creator Mode Section */}
         {user.role === 'CREATOR' && (
-          <div className="mt-8 bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 rounded-2xl p-6 border border-gray-200 dark:border-gray-700">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 bg-gray-600 rounded-lg flex items-center justify-center">
-                <Icons.user className="h-5 w-5 text-white" />
+          <div className="mb-8 bg-gray-50/50 dark:bg-gray-900/50 rounded-3xl p-8 border border-gray-200/50 dark:border-gray-800/50 backdrop-blur-xl">
+            <div className="flex items-center gap-4 mb-6">
+              <div className="w-14 h-14 bg-gray-600 dark:bg-gray-400 rounded-2xl flex items-center justify-center">
+                <Icons.user className="h-6 w-6 text-white dark:text-black" />
               </div>
-              <h3 className="text-xl font-ai-title font-bold text-black dark:text-white">
-                {t("profile.deactivateCreatorMode")}
-              </h3>
+              <div>
+                <h3 className="text-2xl font-medium text-black dark:text-white mb-1">
+                  {t("profile.deactivateCreatorMode")}
+                </h3>
+                <p className="text-gray-600 dark:text-gray-400">
+                  Revenir au mode utilisateur standard
+                </p>
+              </div>
             </div>
             
-            <p className="font-ai-body text-gray-600 dark:text-gray-300 mb-6">
+            <p className="text-gray-600 dark:text-gray-300 mb-8 text-lg leading-relaxed">
               {t("profile.creatorDeactivationWarning")}
             </p>
 
             {/* Messages */}
             {creatorSuccess && (
-              <div className="bg-ai/10 border border-ai/20 rounded-2xl p-4 mb-4">
-                <p className="text-sm text-black dark:text-white font-medium">
-                  {creatorSuccess}
-                </p>
+              <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-2xl p-4 mb-6">
+                <div className="flex items-center gap-3">
+                  <Icons.checkCircle className="w-5 h-5 text-green-500" />
+                  <p className="text-sm text-green-700 dark:text-green-300 font-medium">
+                    {creatorSuccess}
+                  </p>
+                </div>
               </div>
             )}
 
             {creatorError && (
-              <div className="bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800 rounded-2xl p-4 mb-4">
-                <p className="text-sm text-red-600 dark:text-red-400 font-medium">
-                  {creatorError}
-                </p>
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl p-4 mb-6">
+                <div className="flex items-center gap-3">
+                  <Icons.error className="w-5 h-5 text-red-500" />
+                  <p className="text-sm text-red-600 dark:text-red-400 font-medium">
+                    {creatorError}
+                  </p>
+                </div>
               </div>
             )}
             
@@ -422,6 +490,8 @@ export default function ProfilePage() {
               onClick={handleShowDeactivationModal}
               disabled={isDeactivatingCreator}
               variant="outline"
+              size="lg"
+              className="px-8 py-4 rounded-xl border-2 hover:shadow-lg transition-all duration-200"
               icon={<Icons.user className="w-4 h-4" />}
             >
               {t("profile.deactivateCreatorMode")}
@@ -430,11 +500,12 @@ export default function ProfilePage() {
         )}
 
         {/* Actions */}
-        <div className="mt-8 flex flex-col sm:flex-row gap-4">
+        <div className="flex flex-col sm:flex-row gap-4">
           <Button
             as={Link}
             href="/catalog"
-            variant="primary"
+            size="lg"
+            className="bg-black dark:bg-white text-white dark:text-black border-0 px-8 py-4 rounded-xl hover:shadow-lg transition-all duration-200"
             icon={<Icons.book className="w-4 h-4" />}
           >
             {t("profile.backToCatalog")}
@@ -442,6 +513,8 @@ export default function ProfilePage() {
           
           <Button
             variant="outline"
+            size="lg"
+            className="px-8 py-4 rounded-xl border-2 hover:shadow-lg transition-all duration-200"
             icon={<Icons.edit className="w-4 h-4" />}
             onClick={openDrawer}
           >
