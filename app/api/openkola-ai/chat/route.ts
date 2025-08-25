@@ -1,9 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import OpenAI from "openai";
-
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
 
 const SYSTEM_PROMPT = `Tu es OpenKola AI, un assistant virtuel spécialisé dans l'apprentissage des langues. Tu fais partie de la plateforme OpenKola, une plateforme éducative moderne et innovante.
 
@@ -23,10 +18,7 @@ Ton style :
 
 Réponds toujours en français sauf si l'utilisateur te demande explicitement de parler dans une autre langue pour pratiquer.`;
 
-// Mode démo - Pour utiliser l'API OpenAI réelle :
-// 1. Changez DEMO_MODE à false
-// 2. Ajoutez du crédit à votre compte OpenAI
-// 3. Vérifiez que OPENAI_API_KEY est correctement configuré
+// Mode démo permanent - L'API utilise uniquement des réponses simulées
 const DEMO_MODE = true;
 
 const DEMO_RESPONSES = [
@@ -70,64 +62,23 @@ export async function POST(request: NextRequest) {
 
     const lastMessage = messages[messages.length - 1];
     
-    if (DEMO_MODE) {
-      // Mode démo - simulation de l'AI
-      console.log("🎭 Mode démo activé - simulation de réponse AI");
-      
-      // Simulation d'un délai de réponse
-      await new Promise(resolve => setTimeout(resolve, 1000 + Math.random() * 2000));
-      
-      const demoResponse = getRandomDemoResponse(lastMessage.content);
-      
-      return NextResponse.json({
-        message: demoResponse,
-        usage: { prompt_tokens: 50, completion_tokens: 100, total_tokens: 150 },
-        demo: true
-      });
-    }
-
-    // Mode API OpenAI réelle
-    console.log("🤖 OpenAI API Key:", process.env.OPENAI_API_KEY ? "Present" : "Missing");
-    console.log("🚀 Calling OpenAI API...");
+    // Mode démo - simulation de l'AI
+    console.log("🎭 Mode démo activé - simulation de réponse AI");
     
-    const completion = await openai.chat.completions.create({
-      model: "gpt-3.5-turbo",
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT },
-        ...messages
-      ],
-      max_tokens: 500,
-      temperature: 0.7,
-      stream: false,
-    });
-
-    const assistantMessage = completion.choices[0]?.message?.content;
-
-    if (!assistantMessage) {
-      throw new Error("Pas de réponse de l'AI");
-    }
-
+    // Simulation d'un délai de réponse
+    await new Promise(resolve => setTimeout(resolve, 1000 + Math.random() * 2000));
+    
+    const demoResponse = getRandomDemoResponse(lastMessage.content);
+    
     return NextResponse.json({
-      message: assistantMessage,
-      usage: completion.usage
+      message: demoResponse,
+      usage: { prompt_tokens: 50, completion_tokens: 100, total_tokens: 150 },
+      demo: true
     });
 
   } catch (error) {
-    console.error("❌ Erreur OpenAI complète:", error);
+    console.error("❌ Erreur dans l'API chat:", error);
     
-    if (error instanceof OpenAI.APIError) {
-      console.error("🔑 OpenAI API Error:", {
-        status: error.status,
-        message: error.message,
-        code: error.code,
-        type: error.type
-      });
-      return NextResponse.json(
-        { error: `Erreur de l'API OpenAI: ${error.message}` },
-        { status: 500 }
-      );
-    }
-
     return NextResponse.json(
       { error: `Erreur interne du serveur: ${error}` },
       { status: 500 }
