@@ -9,6 +9,7 @@ import { Icons } from "@/shared/components/icons";
 import { Chip } from "@heroui/chip";
 import { Progress } from "@heroui/progress";
 import { Spinner } from "@heroui/spinner";
+import { useTranslations } from "next-intl";
 
 // ========================================
 // TYPES
@@ -33,6 +34,7 @@ export default function ExportPage() {
   const [exportingType, setExportingType] = useState<string | null>(null);
 
   const { user } = useAuth();
+  const t = useTranslations();
   const router = useRouter();
 
   useEffect(() => {
@@ -61,7 +63,7 @@ export default function ExportPage() {
         setStats(data.stats);
       }
     } catch (error) {
-      console.error("Erreur chargement stats:", error);
+      console.error(t("export.errorLoadingData"), error);
     } finally {
       setIsLoading(false);
     }
@@ -99,11 +101,11 @@ export default function ExportPage() {
         window.URL.revokeObjectURL(url);
       } else {
         const data = await response.json();
-        alert(data.error || "Erreur lors de l'export");
+        alert(data.error || t("errors.networkError"));
       }
     } catch (error: any) {
-      console.error("Erreur export:", error);
-      alert("Erreur lors de l'export");
+      console.error(t("export.errorLoadingData"), error);
+      alert(t("errors.networkError"));
     } finally {
       setExportingType(null);
     }
@@ -131,7 +133,7 @@ export default function ExportPage() {
         <div className="flex flex-col items-center gap-4">
           <Spinner size="lg" color="primary" />
           <p className="text-gray-600 dark:text-gray-400">
-            Chargement des informations d'export...
+            {t("export.loadingExportData")}
           </p>
         </div>
       </div>
@@ -144,10 +146,10 @@ export default function ExportPage() {
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-ai-title font-bold text-black dark:text-white mb-2">
-            Exporter mes données
+            {t("export.title")}
           </h1>
           <p className="text-gray-600 dark:text-gray-400 font-ai-body">
-            Téléchargez toutes vos données d'apprentissage dans différents formats
+            {t("export.description")}
           </p>
         </div>
 
@@ -158,7 +160,7 @@ export default function ExportPage() {
               <div className="flex items-center gap-2">
                 <Icons.chartBar className="w-5 h-5 text-ai" />
                 <h2 className="text-xl font-ai-title font-semibold text-black dark:text-white">
-                  Aperçu de vos données
+                  {t("export.dataOverview")}
                 </h2>
               </div>
             </CardHeader>
@@ -169,7 +171,7 @@ export default function ExportPage() {
                     {stats.enrollments}
                   </div>
                   <div className="text-sm text-gray-600 dark:text-gray-400">
-                    Inscriptions aux cours
+                    {t("export.enrollments")}
                   </div>
                 </div>
                 
@@ -178,7 +180,7 @@ export default function ExportPage() {
                     {stats.lessonProgress}
                   </div>
                   <div className="text-sm text-gray-600 dark:text-gray-400">
-                    Progressions de leçons
+                    {t("export.lessonProgress")}
                   </div>
                 </div>
                 
@@ -187,7 +189,7 @@ export default function ExportPage() {
                     {stats.certificates}
                   </div>
                   <div className="text-sm text-gray-600 dark:text-gray-400">
-                    Certificats obtenus
+                    {t("export.certificates")}
                   </div>
                 </div>
                 
@@ -196,7 +198,7 @@ export default function ExportPage() {
                     {stats.bookmarks}
                   </div>
                   <div className="text-sm text-gray-600 dark:text-gray-400">
-                    Cours favoris
+                    {t("export.bookmarks")}
                   </div>
                 </div>
                 
@@ -205,7 +207,7 @@ export default function ExportPage() {
                     {stats.reviews}
                   </div>
                   <div className="text-sm text-gray-600 dark:text-gray-400">
-                    Avis donnés
+                    {t("export.reviews")}
                   </div>
                 </div>
                 
@@ -214,7 +216,7 @@ export default function ExportPage() {
                     {stats.totalDataPoints}
                   </div>
                   <div className="text-sm text-gray-600 dark:text-gray-400">
-                    Points de données totaux
+                    {t("export.totalDataPoints")}
                   </div>
                 </div>
               </div>
@@ -222,7 +224,7 @@ export default function ExportPage() {
               <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm text-gray-600 dark:text-gray-400">
-                    Taille estimée des données
+                    {t("export.estimatedSize")}
                   </span>
                   <span className="font-medium text-black dark:text-white">
                     {formatFileSize(stats.totalDataPoints)}
@@ -245,13 +247,13 @@ export default function ExportPage() {
               <div className="flex items-center gap-2">
                 <Icons.downloadIcon className="w-5 h-5 text-ai" />
                 <h3 className="text-lg font-ai-title font-semibold text-black dark:text-white">
-                  Export complet des données
+                  {t("export.completeExport")}
                 </h3>
               </div>
             </CardHeader>
             <CardBody>
               <p className="text-gray-600 dark:text-gray-400 mb-6">
-                Téléchargez toutes vos données d'apprentissage incluant les cours, progression, certificats, favoris et statistiques.
+                {t("export.completeExportDescription")}
               </p>
               
               <div className="flex flex-wrap gap-3">
@@ -261,7 +263,7 @@ export default function ExportPage() {
                   isLoading={exportingType === "complete-json"}
                   startContent={!exportingType && <Icons.fileText className="w-4 h-4" />}
                 >
-                  {exportingType === "complete-json" ? "Export..." : "Télécharger JSON"}
+                  {exportingType === "complete-json" ? t("export.exporting") : t("export.downloadJSON")}
                 </Button>
                 
                 <Button
@@ -270,7 +272,7 @@ export default function ExportPage() {
                   isLoading={exportingType === "complete-xml"}
                   startContent={!exportingType && <Icons.fileText className="w-4 h-4" />}
                 >
-                  {exportingType === "complete-xml" ? "Export..." : "Télécharger XML"}
+                  {exportingType === "complete-xml" ? t("export.exporting") : t("export.downloadXML")}
                 </Button>
               </div>
             </CardBody>
@@ -282,13 +284,13 @@ export default function ExportPage() {
               <div className="flex items-center gap-2">
                 <Icons.bookOpen className="w-5 h-5 text-blue-600" />
                 <h3 className="text-lg font-ai-title font-semibold text-black dark:text-white">
-                  Export des cours
+                  {t("export.coursesExport")}
                 </h3>
               </div>
             </CardHeader>
             <CardBody>
               <p className="text-gray-600 dark:text-gray-400 mb-6">
-                Exportez uniquement vos données de cours et progression au format CSV pour une analyse facile.
+                {t("export.coursesExportDescription")}
               </p>
               
               <Button
@@ -297,7 +299,7 @@ export default function ExportPage() {
                 isLoading={exportingType === "courses-csv"}
                 startContent={!exportingType && <Icons.downloadIcon className="w-4 h-4" />}
               >
-                {exportingType === "courses-csv" ? "Export..." : "Télécharger CSV"}
+                {exportingType === "courses-csv" ? t("export.exporting") : t("export.downloadCSV")}
               </Button>
             </CardBody>
           </Card>
@@ -309,14 +311,14 @@ export default function ExportPage() {
                 <Icons.info className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
                 <div>
                   <h4 className="font-ai-title font-semibold text-black dark:text-white mb-2">
-                    À propos de l'export des données
+                    {t("export.aboutExport")}
                   </h4>
                   <div className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
-                    <p>• Les données exportées incluent toutes vos informations d'apprentissage</p>
-                    <p>• Les formats JSON et XML contiennent des données structurées complètes</p>
-                    <p>• Le format CSV est optimisé pour l'analyse dans Excel ou Google Sheets</p>
-                    <p>• Vos données personnelles sont protégées et exportées de manière sécurisée</p>
-                    <p>• Les fichiers sont générés à la demande et ne sont pas stockés sur nos serveurs</p>
+                    <p>• {t("export.dataIncluded")}</p>
+                    <p>• {t("export.structuredFormats")}</p>
+                    <p>• {t("export.csvOptimized")}</p>
+                    <p>• {t("export.dataProtected")}</p>
+                    <p>• {t("export.filesGenerated")}</p>
                   </div>
                 </div>
               </div>
@@ -330,11 +332,11 @@ export default function ExportPage() {
                 <Icons.shield className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
                 <div>
                   <h4 className="font-ai-title font-semibold text-black dark:text-white mb-2">
-                    Protection et confidentialité
+                    {t("export.privacyProtection")}
                   </h4>
                   <div className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
-                    <p>Conformément au RGPD, vous avez le droit d'accéder et de télécharger toutes vos données personnelles.</p>
-                    <p>Si vous souhaitez supprimer votre compte et toutes vos données, contactez notre support.</p>
+                    <p>{t("export.gdprCompliance")}</p>
+                    <p>{t("export.accountDeletion")}</p>
                   </div>
                   <div className="flex items-center gap-3 mt-4">
                     <Button

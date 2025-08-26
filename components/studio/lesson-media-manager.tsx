@@ -5,6 +5,7 @@ import { Button } from "@heroui/button";
 import { Input } from "@heroui/input";
 import { Select, SelectItem } from "@heroui/select";
 import { Card, CardBody, CardHeader } from "@heroui/card";
+import { useTranslations } from "next-intl";
 // Simple Modal Component
 interface SimpleModalProps {
   isOpen: boolean;
@@ -123,6 +124,7 @@ export function LessonMediaManager({
   onMediaSelect,
   selectedMediaIds = []
 }: LessonMediaManagerProps) {
+  const t = useTranslations();
   const [mediaFiles, setMediaFiles] = useState<MediaFile[]>([]);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -402,7 +404,7 @@ export function LessonMediaManager({
             {/* Filtres dans le modal */}
             <div className="flex items-center gap-4 mb-6">
               <Input
-                placeholder="Rechercher..."
+                placeholder={t("common.searchPlaceholder")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 startContent={<Search className="w-4 h-4" />}
@@ -410,13 +412,13 @@ export function LessonMediaManager({
               />
               
               <Select
-                placeholder="Catégorie"
+                placeholder={t("common.category")}
                 selectedKeys={categoryFilter ? [categoryFilter] : []}
                 onSelectionChange={(keys) => setCategoryFilter(Array.from(keys)[0] as string || "all")}
                 className="w-48"
               >
-                <SelectItem key="all">Toutes les catégories</SelectItem>
-                <SelectItem key="image">Images</SelectItem>
+                <SelectItem key="all">{t("common.allCategories")}</SelectItem>
+                <SelectItem key="image">{t("common.images")}</SelectItem>
                 <SelectItem key="video">Vidéos</SelectItem>
                 <SelectItem key="audio">Audio</SelectItem>
                 <SelectItem key="document">Documents</SelectItem>

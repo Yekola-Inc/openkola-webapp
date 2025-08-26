@@ -23,7 +23,18 @@
     "download": "Baixar",
     "welcome": "Bem-vindo ao",
     "description": "Uma plataforma de aprendizagem culturalmente enraizada para línguas e culturas africanas",
-    "languageLearning": "Aprendizado de Idiomas"
+    "languageLearning": "Aprendizado de Idiomas",
+    "beginner": "Iniciante",
+    "intermediate": "Intermediário",
+    "advanced": "Avançado",
+    "language": "Idioma",
+    "culture": "Cultura",
+    "other": "Outro",
+    "sortBy": "Ordenar por",
+    "recent": "Recente",
+    "title": "Título",
+    "rating": "Avaliação",
+    "errorLoading": "Erro de carregamento"
   },
   "navigation": {
     "home": "Início",
@@ -319,5 +330,36 @@
     "creatorModeDeactivated": "Agora você é um usuário padrão!",
     "creatorDeactivationError": "Erro ao desativar modo criador",
     "cannotDeactivateWithCourses": "Não é possível desativar: você tem cursos publicados"
+  },
+  "bookmarks": {
+    "title": "Meus Cursos Favoritos",
+    "loadingFavorites": "Carregando seus favoritos...",
+    "errorLoading": "Erro carregando favoritos",
+    "countText": "{count} curso{count, plural, =1 {} other {s}} salvo{count, plural, =1 {} other {s}}",
+    "noCoursesText": "Nenhum curso salvo",
+    "noCourses": "Nenhum curso favorito",
+    "noCoursesDescription": "Comece explorando nosso catálogo e adicione cursos aos seus favoritos para encontrá-los facilmente",
+    "discoverCourses": "Descobrir cursos",
+    "readyToLearn": "Pronto para aprender?",
+    "readyDescription": "Comece um dos seus cursos favoritos ou descubra novos",
+    "discoverMore": "Descobrir mais",
+    "startCourse": "Começar um curso",
+    "addedOn": "Adicionado em",
+    "resume": "Continuar",
+    "start": "Começar"
+  },
+  "export": {
+    "title": "Exportar meus dados",
+    "description": "Baixe todos os seus dados de aprendizagem em diferentes formatos",
+    "dataOverview": "Visão geral dos seus dados",
+    "enrollments": "Inscrições em cursos",
+    "lessonProgress": "Progresso das lições",
+    "certificates": "Certificados obtidos",
+    "bookmarks": "Cursos favoritos",
+    "reviews": "Avaliações dadas",
+    "totalDataPoints": "Total de pontos de dados",
+    "estimatedSize": "Tamanho estimado dos dados",
+    "loadingExportData": "Carregando dados de exportação...",
+    "errorLoadingData": "Erro carregando dados"
   }
 }

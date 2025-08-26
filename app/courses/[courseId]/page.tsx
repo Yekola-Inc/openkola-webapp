@@ -273,7 +273,7 @@ export default function CourseDetailPage() {
                       {course.rating?.toFixed(1)}
                     </span>
                     <span className="text-gray-300">
-                      ({course.totalRatings || course._count.reviews} {t('community.reviews')})
+                      ({course.totalRatings || course._count.reviews} {t('course.reviews')})
                     </span>
                   </div>
                   
@@ -633,7 +633,7 @@ export default function CourseDetailPage() {
                     <div className="flex items-center gap-4 mt-4 text-sm text-gray-500">
                       <div className="flex items-center gap-1">
                         <Icons.star className="w-4 h-4" />
-                        <span>{course.rating?.toFixed(1)} {t('community.reviews')}</span>
+                        <span>{course.rating?.toFixed(1)} {t('course.reviews')}</span>
                       </div>
                       <div className="flex items-center gap-1">
                         <Icons.users className="w-4 h-4" />

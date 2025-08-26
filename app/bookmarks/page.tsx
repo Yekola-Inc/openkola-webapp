@@ -11,6 +11,7 @@ import { Select, SelectItem } from "@heroui/select";
 import { Spinner } from "@heroui/spinner";
 import { BookmarkedCourse } from "@/lib/services/bookmark.service";
 import { BookmarkButton } from "@/shared/components/bookmarks/bookmark-button";
+import { useTranslations } from "next-intl";
 
 // ========================================
 // COMPOSANT PRINCIPAL
@@ -23,6 +24,7 @@ export default function BookmarksPage() {
   const [total, setTotal] = useState(0);
 
   const { user } = useAuth();
+  const t = useTranslations();
   const router = useRouter();
 
   useEffect(() => {
@@ -52,7 +54,7 @@ export default function BookmarksPage() {
         setTotal(data.total || 0);
       }
     } catch (error) {
-      console.error("Erreur chargement favoris:", error);
+      console.error(t("bookmarks.errorLoading"), error);
     } finally {
       setIsLoading(false);
     }
@@ -75,7 +77,7 @@ export default function BookmarksPage() {
   // ========================================
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("fr-FR", {
+    return new Date(dateString).toLocaleDateString(undefined, {
       year: "numeric",
       month: "long",
       day: "numeric"
@@ -98,11 +100,11 @@ export default function BookmarksPage() {
   const getLevelLabel = (level: string) => {
     switch (level) {
       case "BEGINNER":
-        return "Débutant";
+        return t("common.beginner");
       case "INTERMEDIATE":
-        return "Intermédiaire";
+        return t("common.intermediate");
       case "ADVANCED":
-        return "Avancé";
+        return t("common.advanced");
       default:
         return level;
     }
@@ -111,11 +113,11 @@ export default function BookmarksPage() {
   const getTypeLabel = (type: string) => {
     switch (type) {
       case "LANGUAGE":
-        return "Langue";
+        return t("common.language");
       case "CULTURE":
-        return "Culture";
+        return t("common.culture");
       case "OTHER":
-        return "Autre";
+        return t("common.other");
       default:
         return type;
     }
@@ -131,7 +133,7 @@ export default function BookmarksPage() {
         <div className="flex flex-col items-center gap-4">
           <Spinner size="lg" color="primary" />
           <p className="text-gray-600 dark:text-gray-400">
-            Chargement de vos favoris...
+            {t("bookmarks.loadingFavorites")}
           </p>
         </div>
       </div>
@@ -145,17 +147,17 @@ export default function BookmarksPage() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
           <div>
             <h1 className="text-3xl font-ai-title font-bold text-black dark:text-white mb-2">
-              Mes cours favoris
+              {t("bookmarks.title")}
             </h1>
             <p className="text-gray-600 dark:text-gray-400 font-ai-body">
-              {total > 0 ? `${total} cours sauvegardé${total > 1 ? 's' : ''}` : 'Aucun cours sauvegardé'}
+              {total > 0 ? t("bookmarks.countText", {count: total}) : t("bookmarks.noCoursesText")}
             </p>
           </div>
 
           {bookmarks.length > 0 && (
             <div className="flex items-center gap-3">
               <span className="text-sm text-gray-600 dark:text-gray-400">
-                Trier par:
+                {t("common.sortBy")}:
               </span>
               <Select
                 selectedKeys={[sortBy]}
@@ -163,9 +165,9 @@ export default function BookmarksPage() {
                 className="w-40"
                 size="sm"
               >
-                <SelectItem key="recent">Plus récent</SelectItem>
-                <SelectItem key="title">Titre</SelectItem>
-                <SelectItem key="rating">Note</SelectItem>
+                <SelectItem key="recent">{t("common.recent")}</SelectItem>
+                <SelectItem key="title">{t("common.title")}</SelectItem>
+                <SelectItem key="rating">{t("common.rating")}</SelectItem>
               </Select>
             </div>
           )}
@@ -177,17 +179,17 @@ export default function BookmarksPage() {
             <CardBody className="p-12 text-center">
               <Icons.heart className="w-16 h-16 text-gray-400 mx-auto mb-4" />
               <h3 className="text-xl font-ai-title font-semibold text-black dark:text-white mb-2">
-                Aucun cours favori
+                {t("bookmarks.noCourses")}
               </h3>
               <p className="text-gray-600 dark:text-gray-400 font-ai-body mb-6">
-                Commencez à explorer notre catalogue et ajoutez des cours à vos favoris pour les retrouver facilement
+                {t("bookmarks.noCoursesDescription")}
               </p>
               <Button
                 variant="primary"
                 onClick={() => router.push("/catalog")}
                 startContent={<Icons.search className="w-4 h-4" />}
               >
-                Découvrir les cours
+                {t("bookmarks.discoverCourses")}
               </Button>
             </CardBody>
           </Card>
@@ -271,7 +273,7 @@ export default function BookmarksPage() {
                     </div>
 
                     <div className="text-xs text-gray-500">
-                      {formatDate(course.bookmarkedAt)}
+                      {t("bookmarks.addedOn")} {formatDate(course.bookmarkedAt)}
                     </div>
                   </div>
 
@@ -279,7 +281,7 @@ export default function BookmarksPage() {
                   {(course.creator.firstName || course.creator.lastName) && (
                     <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-800">
                       <p className="text-xs text-gray-600 dark:text-gray-400">
-                        Par {course.creator.firstName} {course.creator.lastName}
+                        {t("catalog.instructor")} {course.creator.firstName} {course.creator.lastName}
                       </p>
                     </div>
                   )}
@@ -296,10 +298,10 @@ export default function BookmarksPage() {
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
                   <h3 className="text-lg font-ai-title font-semibold text-black dark:text-white mb-2">
-                    Prêt à apprendre ?
+                    {t("bookmarks.readyToLearn")}
                   </h3>
                   <p className="text-gray-600 dark:text-gray-400">
-                    Commencez l'un de vos cours favoris ou découvrez-en de nouveaux
+                    {t("bookmarks.readyDescription")}
                   </p>
                 </div>
                 <div className="flex gap-3">
@@ -308,14 +310,14 @@ export default function BookmarksPage() {
                     onClick={() => router.push("/catalog")}
                     startContent={<Icons.search className="w-4 h-4" />}
                   >
-                    Découvrir plus
+                    {t("bookmarks.discoverMore")}
                   </Button>
                   <Button
                     variant="primary"
                     onClick={() => router.push(`/courses/${bookmarks[0].id}`)}
                     startContent={<Icons.play className="w-4 h-4" />}
                   >
-                    Commencer un cours
+                    {t("bookmarks.startCourse")}
                   </Button>
                 </div>
               </div>
