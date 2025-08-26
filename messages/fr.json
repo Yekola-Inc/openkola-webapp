@@ -30,7 +30,6 @@
     "courses": "Cours",
     "learn": "Apprendre",
     "studio": "Studio",
-    "community": "Communauté",
     "profile": "Profil",
     "dashboard": "Tableau de bord",
     "contentStudio": "Content Studio",
@@ -202,20 +201,6 @@
     "published": "Publié",
     "uploadResources": "Télécharger des Ressources",
     "description": "Créez et gérez votre contenu éducatif avec des outils puissants"
-  },
-  "community": {
-    "comments": "Commentaires",
-    "reviews": "Avis",
-    "rating": "Note",
-    "addComment": "Ajouter un Commentaire",
-    "addReview": "Ajouter un Avis",
-    "editReview": "Modifier l'Avis",
-    "deleteComment": "Supprimer le Commentaire",
-    "report": "Signaler",
-    "moderate": "Modérer",
-    "spam": "Spam",
-    "inappropriate": "Inapproprié",
-    "description": "Connectez-vous avec les apprenants et partagez vos expériences"
   },
   "profile": {
     "title": "Mon Profil",

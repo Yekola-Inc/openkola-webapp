@@ -30,7 +30,6 @@
     "courses": "Cursos",
     "learn": "Aprender",
     "studio": "Estudio",
-    "community": "Comunidad",
     "profile": "Perfil",
     "dashboard": "Panel",
     "contentStudio": "Estudio de Contenido",
@@ -216,20 +215,6 @@
     "published": "Publicado",
     "uploadResources": "Subir Recursos",
     "description": "Crea y gestiona tu contenido educativo con herramientas poderosas"
-  },
-  "community": {
-    "comments": "Comentarios",
-    "reviews": "Reseñas",
-    "rating": "Calificación",
-    "addComment": "Agregar Comentario",
-    "addReview": "Agregar Reseña",
-    "editReview": "Editar Reseña",
-    "deleteComment": "Eliminar Comentario",
-    "report": "Reportar",
-    "moderate": "Moderar",
-    "spam": "Spam",
-    "inappropriate": "Inapropiado",
-    "description": "Conéctate con estudiantes y comparte tus experiencias"
   },
   "profile": {
     "title": "Mi Perfil",

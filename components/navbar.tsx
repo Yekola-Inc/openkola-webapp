@@ -112,21 +112,6 @@ export const Navbar = () => {
               )}
             </NextLink>
           </NavbarItem>
-          <NavbarItem>
-            <NextLink 
-              href="/community"
-              className={`relative px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200 group ${
-                isActive('/community') 
-                  ? 'bg-gray-100 dark:bg-gray-900 text-black dark:text-white shadow-sm' 
-                  : 'text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-900'
-              }`}
-            >
-{t('navigation.community')}
-              {isActive('/community') && (
-                <div className="absolute inset-x-0 bottom-0 h-0.5 bg-black dark:bg-white rounded-full" />
-              )}
-            </NextLink>
-          </NavbarItem>
           {(user.role === "CREATOR" || user.role === "ADMIN") && (
             <NavbarItem>
               <NextLink 
@@ -295,18 +280,6 @@ export const Navbar = () => {
                     }`}
                   >
       {t('navigation.catalog')}
-                  </NextLink>
-                </NavbarMenuItem>
-                <NavbarMenuItem>
-                  <NextLink
-                    href="/community"
-                    className={`block w-full px-3 py-2 text-sm font-medium rounded-md transition-colors ${
-                      isActive('/community') 
-                        ? 'bg-gray-100 dark:bg-gray-900 text-black dark:text-white' 
-                        : 'text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-900'
-                    }`}
-                  >
-      {t('navigation.community')}
                   </NextLink>
                 </NavbarMenuItem>
                 {(user.role === "CREATOR" || user.role === "ADMIN") && (
