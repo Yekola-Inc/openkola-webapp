@@ -47,7 +47,15 @@ export default function LoginPage() {
         await refreshUser();
         router.push("/catalog");
       } else {
-        setError(result.error || t("errors.unauthorized"));
+        // Vérifier si une vérification d'email est requise
+        if (result.requiresVerification) {
+          // Stocker l'email dans localStorage pour l'utiliser dans la page de vérification
+          localStorage.setItem("verificationEmail", result.email);
+          // Rediriger vers la page de vérification avec un message
+          router.push("/auth/verify?otpSent=true&message=" + encodeURIComponent(result.message));
+        } else {
+          setError(result.error || t("errors.unauthorized"));
+        }
       }
     } catch (error) {
       setError(t("errors.networkError"));

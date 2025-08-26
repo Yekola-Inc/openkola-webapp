@@ -1,3 +1,6 @@
+import * as dotenv from 'dotenv';
+dotenv.config();
+
 import nodemailer from 'nodemailer';
 import { renderFile } from 'ejs';
 import { join } from 'path';
@@ -28,38 +31,26 @@ export interface OTPEmailData {
 // ========================================
 
 const createTransporter = () => {
-  const config: any = {
-    host: env.SMTP_HOST,
-    port: Number(env.SMTP_PORT),
-    secure: env.SMTP_SECURE === 'true',
+  // Configuration exacte qui fonctionne dans le script debug
+  const config = {
+    host: process.env.SMTP_HOST || 'email-smtp.us-east-1.amazonaws.com',
+    port: Number(process.env.SMTP_PORT || '587'),
+    secure: false, // Port 587 utilise STARTTLS, pas SSL direct
+    auth: {
+      user: process.env.SMTP_USERNAME,
+      pass: process.env.SMTP_PASSWORD
+    },
+    tls: {
+      rejectUnauthorized: false
+    }
   };
-
-  // Ajouter l'authentification seulement si les credentials sont fournis
-  if (env.SMTP_USERNAME && env.SMTP_PASSWORD) {
-    config.auth = {
-      user: env.SMTP_USERNAME,
-      pass: env.SMTP_PASSWORD,
-    };
-  }
-
-  // Configuration spécifique pour AWS SES
-  if (env.SMTP_HOST.includes('amazonaws.com')) {
-    config.secure = false; // Port 587 utilise STARTTLS, pas SSL direct
-  }
-
-  // Configuration spécifique pour Mailhog (localhost)
-  if (env.SMTP_HOST === 'localhost') {
-    config.ignoreTLS = true;
-    config.requireTLS = false;
-  }
 
   console.log('📧 Configuration SMTP:', {
     host: config.host,
     port: config.port,
     secure: config.secure,
     auth: !!config.auth?.user,
-    isAWSSES: env.SMTP_HOST.includes('amazonaws.com'),
-    isMailhog: env.SMTP_HOST === 'localhost'
+    isAWSSES: (process.env.SMTP_HOST || '').includes('amazonaws.com')
   });
 
   return nodemailer.createTransport(config);
@@ -93,7 +84,7 @@ class EmailService {
       }
 
       const mailOptions = {
-        from: `${env.SMTP_FROM_NAME} <${env.SMTP_FROM_EMAIL}>`,
+        from: `${process.env.SMTP_FROM_NAME || 'OpenKola'} <${process.env.SMTP_FROM_EMAIL || 'noreply@openkola.com'}>`,
         to: options.to,
         subject: options.subject,
         html,
@@ -136,7 +127,7 @@ class EmailService {
         firstName: data.firstName || 'Utilisateur',
         otpCode: data.otpCode,
         platformName: 'OpenKola',
-        supportEmail: env.SMTP_FROM_EMAIL,
+        supportEmail: process.env.SMTP_FROM_EMAIL || 'noreply@openkola.com',
         year: new Date().getFullYear(),
         type: data.type,
       },
@@ -154,10 +145,10 @@ class EmailService {
       context: {
         firstName,
         platformName: 'OpenKola',
-        supportEmail: env.SMTP_FROM_EMAIL,
+        supportEmail: process.env.SMTP_FROM_EMAIL || 'noreply@openkola.com',
         year: new Date().getFullYear(),
-        loginUrl: `${env.NEXTAUTH_URL}/auth/login`,
-        exploreUrl: `${env.NEXTAUTH_URL}/courses`,
+        loginUrl: `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/auth/login`,
+        exploreUrl: `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/courses`,
       },
     });
   }
@@ -180,7 +171,7 @@ class EmailService {
         courseTitle,
         courseUrl,
         platformName: 'OpenKola',
-        supportEmail: env.SMTP_FROM_EMAIL,
+        supportEmail: process.env.SMTP_FROM_EMAIL || 'noreply@openkola.com',
         year: new Date().getFullYear(),
       },
     });

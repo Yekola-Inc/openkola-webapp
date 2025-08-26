@@ -142,7 +142,7 @@ export class AuthService {
   // CONNEXION
   // ========================================
   
-  async login(data: LoginRequest): Promise<{ user: User; tokens: AuthTokens }> {
+  async login(data: LoginRequest): Promise<any> {
     const user = await prisma.user.findUnique({
       where: { email: data.email.toLowerCase() }
     });
@@ -151,18 +151,44 @@ export class AuthService {
       throw new Error('Email ou mot de passe incorrect');
     }
     
+    // Vérifier le mot de passe d'abord
+    const isPasswordValid = await bcrypt.compare(data.password, user.password);
+    if (!isPasswordValid) {
+      throw new Error('Email ou mot de passe incorrect');
+    }
+    
+    // Si l'email n'est pas vérifié, renvoyer automatiquement un nouveau code OTP
     if (!user.emailVerified) {
-      throw new Error('Veuillez vérifier votre email avant de vous connecter');
+      // Générer un nouveau code OTP
+      const otp = this.generateOTP();
+      
+      // Mettre à jour l'utilisateur avec le nouveau code OTP
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          otpCode: otp.code,
+          otpExpiresAt: otp.expiresAt,
+        }
+      });
+      
+      // Envoyer l'email avec le code OTP
+      await emailService.sendOTPEmail({
+        email: user.email,
+        otpCode: otp.code,
+        firstName: user.firstName || 'Utilisateur',
+        type: 'verification'
+      });
+      
+      // Retourner une réponse spéciale indiquant qu'une vérification est requise
+      return {
+        requiresVerification: true,
+        email: user.email,
+        message: 'Un nouveau code de vérification a été envoyé à votre email'
+      };
     }
     
     if (user.status !== 'ACTIVE') {
       throw new Error('Compte non actif. Contactez le support.');
-    }
-    
-    // Vérifier le mot de passe
-    const isPasswordValid = await bcrypt.compare(data.password, user.password);
-    if (!isPasswordValid) {
-      throw new Error('Email ou mot de passe incorrect');
     }
     
     // Générer les tokens
