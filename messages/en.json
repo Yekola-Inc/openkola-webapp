@@ -30,7 +30,6 @@
     "courses": "Courses",
     "learn": "Learn",
     "studio": "Studio",
-    "community": "Community",
     "profile": "Profile",
     "dashboard": "Dashboard",
     "contentStudio": "Content Studio",
@@ -202,20 +201,6 @@
     "published": "Published",
     "uploadResources": "Upload Resources",
     "description": "Create and manage your educational content with powerful tools"
-  },
-  "community": {
-    "comments": "Comments",
-    "reviews": "Reviews",
-    "rating": "Rating",
-    "addComment": "Add Comment",
-    "addReview": "Add Review",
-    "editReview": "Edit Review",
-    "deleteComment": "Delete Comment",
-    "report": "Report",
-    "moderate": "Moderate",
-    "spam": "Spam",
-    "inappropriate": "Inappropriate",
-    "description": "Connect with learners and share your experiences"
   },
   "profile": {
     "title": "My Profile",

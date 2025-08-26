@@ -31,7 +31,6 @@ export interface Messages extends AbstractIntlMessages {
     courses: string;
     learn: string;
     studio: string;
-    community: string;
     profile: string;
     settings: string;
     logout: string;
@@ -108,20 +107,6 @@ export interface Messages extends AbstractIntlMessages {
     draft: string;
     published: string;
     uploadResources: string;
-    description: string;
-  };
-  community: {
-    comments: string;
-    reviews: string;
-    rating: string;
-    addComment: string;
-    addReview: string;
-    editReview: string;
-    deleteComment: string;
-    report: string;
-    moderate: string;
-    spam: string;
-    inappropriate: string;
     description: string;
   };
   profile: {
