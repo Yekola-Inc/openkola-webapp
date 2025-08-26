@@ -11,7 +11,7 @@ export const env = {
   JWT_REFRESH_EXPIRES_IN: process.env.JWT_REFRESH_EXPIRES_IN || "30d",
   
   // Email (AWS SES)
-  SMTP_HOST: process.env.SMTP_HOST || "email-smtp.eu-west-1.amazonaws.com",
+  SMTP_HOST: process.env.SMTP_HOST || "email-smtp.us-east-1.amazonaws.com",
   SMTP_PORT: parseInt(process.env.SMTP_PORT || "587"),
   SMTP_SECURE: process.env.SMTP_SECURE || "true",
   SMTP_USERNAME: process.env.SMTP_USERNAME || "your-ses-username",

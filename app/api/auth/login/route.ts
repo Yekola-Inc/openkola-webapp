@@ -28,6 +28,16 @@ export async function POST(request: NextRequest) {
     // Appeler le service d'authentification
     const result = await authService.login(validatedData as LoginRequest);
 
+    // Vérifier si une vérification d'email est requise
+    if ('requiresVerification' in result && result.requiresVerification) {
+      return NextResponse.json({
+        success: false,
+        requiresVerification: true,
+        email: result.email,
+        message: result.message,
+      }, { status: 403 });
+    }
+
     // Créer la réponse avec les cookies
     const response = NextResponse.json({
       success: true,

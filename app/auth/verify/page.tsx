@@ -11,8 +11,24 @@ import { useAuth } from "@/contexts/auth-context";
 function VerifyContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const email = searchParams.get("email") || "";
+  const emailParam = searchParams.get("email");
+  const otpSent = searchParams.get("otpSent");
+  const message = searchParams.get("message");
   const { refreshUser } = useAuth();
+  
+  // Récupérer l'email depuis localStorage si on vient de la page de login
+  const [email, setEmail] = useState(() => {
+    if (emailParam) return emailParam;
+    if (typeof window !== 'undefined') {
+      const storedEmail = localStorage.getItem("verificationEmail");
+      if (storedEmail) {
+        // Nettoyer localStorage après récupération
+        localStorage.removeItem("verificationEmail");
+        return storedEmail;
+      }
+    }
+    return "";
+  });
   
   const [isLoading, setIsLoading] = useState(false);
   const [isResending, setIsResending] = useState(false);
@@ -20,6 +36,14 @@ function VerifyContent() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [timeLeft, setTimeLeft] = useState(300); // 5 minutes en secondes
+  
+  // Afficher le message de succès si un OTP a été envoyé
+  useEffect(() => {
+    if (otpSent && message) {
+      setSuccess(decodeURIComponent(message));
+      setTimeout(() => setSuccess(""), 5000);
+    }
+  }, [otpSent, message]);
 
   // Countdown timer
   useEffect(() => {

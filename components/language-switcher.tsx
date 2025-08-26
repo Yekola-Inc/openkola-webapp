@@ -13,6 +13,8 @@ import { ChevronDownIcon } from "@heroicons/react/24/outline";
 const locales = [
   { code: "en", name: "English", flag: "🇺🇸" },
   { code: "fr", name: "Français", flag: "🇫🇷" },
+  { code: "es", name: "Español", flag: "🇪🇸" },
+  { code: "pt", name: "Português", flag: "🇵🇹" },
 ];
 
 export function LanguageSwitcher() {
@@ -24,7 +26,7 @@ export function LanguageSwitcher() {
 
   const handleLocaleChange = (newLocale: string) => {
     // Changer la langue via le contexte (pas d'URL)
-    setLocale(newLocale as "en" | "fr");
+    setLocale(newLocale as "en" | "fr" | "es" | "pt");
   };
 
   return (

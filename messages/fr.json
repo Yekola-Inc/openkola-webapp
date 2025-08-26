@@ -52,6 +52,7 @@
     "noNotifications": "Aucune notification"
   },
   "auth": {
+    "signIn": "Se Connecter",
     "login": "Connexion",
     "register": "Inscription",
     "email": "Email",
@@ -294,5 +295,16 @@
     "validationError": "Erreur de validation",
     "networkError": "Erreur réseau",
     "serverError": "Erreur serveur"
+  },
+  "footer": {
+    "about": "À propos",
+    "privacy": "Confidentialité",
+    "terms": "Conditions",
+    "contact": "Contact",
+    "support": "Support",
+    "blog": "Blog",
+    "careers": "Carrières",
+    "press": "Presse",
+    "rights": "Tous droits réservés."
   }
 }

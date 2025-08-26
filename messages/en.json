@@ -52,6 +52,7 @@
     "noNotifications": "No notifications"
   },
   "auth": {
+    "signIn": "Sign In",
     "login": "Login",
     "register": "Register",
     "email": "Email",
@@ -294,5 +295,16 @@
     "validationError": "Validation error",
     "networkError": "Network error",
     "serverError": "Server error"
+  },
+  "footer": {
+    "about": "About",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "contact": "Contact",
+    "support": "Support",
+    "blog": "Blog",
+    "careers": "Careers",
+    "press": "Press",
+    "rights": "All rights reserved."
   }
 }
