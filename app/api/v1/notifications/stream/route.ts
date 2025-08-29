@@ -35,7 +35,6 @@ export async function GET(request: NextRequest) {
           message: 'Connexion établie'
         })}\n\n`);
 
-        console.log(`📡 Nouvelle connexion SSE pour l'utilisateur ${userId}`);
 
         // Heartbeat pour maintenir la connexion
         const heartbeat = setInterval(() => {
@@ -52,7 +51,6 @@ export async function GET(request: NextRequest) {
 
         // Nettoyer la connexion quand elle se ferme
         request.signal.addEventListener('abort', () => {
-          console.log(`🔌 Connexion SSE fermée pour l'utilisateur ${userId}`);
           clearInterval(heartbeat);
           removeConnection(userId);
           controller.close();
@@ -61,7 +59,6 @@ export async function GET(request: NextRequest) {
 
       cancel() {
         removeConnection(userId);
-        console.log(`❌ Connexion SSE annulée pour l'utilisateur ${userId}`);
       }
     });
 

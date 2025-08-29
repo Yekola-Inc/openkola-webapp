@@ -1,138 +1,173 @@
-import { NextResponse } from 'next/server';
-import { API_VERSIONS } from '@/lib/api-config';
+import { NextRequest, NextResponse } from 'next/server';
+import { generateOpenApiSpec } from '@/lib/api-spec';
 
 /**
- * API Documentation Endpoint
- * Provides information about available API versions and endpoints
+ * API Documentation Endpoint with Scalar Integration
+ * Provides interactive API documentation using Scalar
  */
 
-export async function GET() {
-  const documentation = {
-    name: 'OpenKola Platform API',
-    description: 'RESTful API for the OpenKola learning platform',
-    currentVersion: 'v1',
-    versions: API_VERSIONS,
-    baseUrl: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
-    authentication: {
-      type: 'JWT',
-      description: 'Most endpoints require authentication via JWT token in cookies or Authorization header',
-      endpoints: {
-        login: '/api/v1/auth/login',
-        register: '/api/v1/auth/register',
-        refresh: '/api/v1/auth/refresh',
-      }
-    },
-    rateLimiting: {
-      enabled: true,
-      requests: '100 requests per minute',
+export async function GET(request: NextRequest) {
+  const url = new URL(request.url);
+  const format = url.searchParams.get('format');
+  
+  // Generate OpenAPI spec with correct base URL
+  const openApiSpec = generateOpenApiSpec(url.origin);
+  
+  // If requesting JSON format, return the OpenAPI spec
+  if (format === 'json' || request.headers.get('accept')?.includes('application/json')) {
+    return NextResponse.json(openApiSpec, {
       headers: {
-        'X-RateLimit-Limit': 'Request limit per minute',
-        'X-RateLimit-Remaining': 'Remaining requests',
-        'X-RateLimit-Reset': 'Time when limit resets',
+        'Cache-Control': 'public, max-age=3600',
+        'Content-Type': 'application/json',
       }
-    },
-    endpoints: {
-      auth: {
-        description: 'Authentication and user management',
-        endpoints: [
-          { method: 'POST', path: '/api/v1/auth/login', description: 'User login' },
-          { method: 'POST', path: '/api/v1/auth/register', description: 'User registration' },
-          { method: 'POST', path: '/api/v1/auth/logout', description: 'User logout' },
-          { method: 'GET', path: '/api/v1/auth/me', description: 'Get current user' },
-          { method: 'POST', path: '/api/v1/auth/verify', description: 'Verify email' },
-          { method: 'POST', path: '/api/v1/auth/verify-otp', description: 'Verify OTP code' },
-          { method: 'POST', path: '/api/v1/auth/forgot-password', description: 'Request password reset' },
-          { method: 'POST', path: '/api/v1/auth/reset-password', description: 'Reset password' },
-          { method: 'POST', path: '/api/v1/auth/resend-otp', description: 'Resend OTP code' },
-        ]
-      },
-      studio: {
-        description: 'Content creation and management',
-        endpoints: [
-          { method: 'GET', path: '/api/v1/studio/courses', description: 'List creator courses' },
-          { method: 'POST', path: '/api/v1/studio/courses', description: 'Create new course' },
-          { method: 'GET', path: '/api/v1/studio/courses/:id', description: 'Get course details' },
-          { method: 'PUT', path: '/api/v1/studio/courses/:id', description: 'Update course' },
-          { method: 'DELETE', path: '/api/v1/studio/courses/:id', description: 'Delete course' },
-          { method: 'POST', path: '/api/v1/studio/courses/:id/publish', description: 'Publish course' },
-          { method: 'GET', path: '/api/v1/studio/stats', description: 'Get creator statistics' },
-          { method: 'GET', path: '/api/v1/studio/analytics', description: 'Get analytics data' },
-        ]
-      },
-      catalog: {
-        description: 'Course discovery and browsing',
-        endpoints: [
-          { method: 'GET', path: '/api/v1/catalog/search', description: 'Search courses' },
-          { method: 'GET', path: '/api/v1/catalog/popular', description: 'Get popular courses' },
-          { method: 'GET', path: '/api/v1/catalog/courses/:id', description: 'Get course details' },
-        ]
-      },
-      learning: {
-        description: 'Learning progress and content delivery',
-        endpoints: [
-          { method: 'GET', path: '/api/v1/learn/courses/:id', description: 'Get learning course data' },
-          { method: 'GET', path: '/api/v1/learn/courses/:id/progress', description: 'Get course progress' },
-          { method: 'GET', path: '/api/v1/learn/lessons/:id', description: 'Get lesson content' },
-          { method: 'POST', path: '/api/v1/learn/lessons/:id/progress', description: 'Update lesson progress' },
-          { method: 'POST', path: '/api/v1/learn/lessons/:id/quiz', description: 'Submit quiz answers' },
-        ]
-      },
-      user: {
-        description: 'User profile and statistics',
-        endpoints: [
-          { method: 'GET', path: '/api/v1/user/stats', description: 'Get user statistics' },
-          { method: 'GET', path: '/api/v1/user/certificates', description: 'Get user certificates' },
-          { method: 'GET', path: '/api/v1/user/enrolled-courses', description: 'Get enrolled courses' },
-        ]
-      },
-      upload: {
-        description: 'File upload and media management',
-        endpoints: [
-          { method: 'POST', path: '/api/v1/upload/image', description: 'Upload image' },
-          { method: 'POST', path: '/api/v1/upload/media', description: 'Upload media file' },
-          { method: 'GET', path: '/api/v1/upload/media/:id', description: 'Get media file' },
-          { method: 'DELETE', path: '/api/v1/upload/media/:id', description: 'Delete media file' },
-        ]
-      },
-      notifications: {
-        description: 'Real-time notifications',
-        endpoints: [
-          { method: 'GET', path: '/api/v1/notifications', description: 'Get notifications' },
-          { method: 'GET', path: '/api/v1/notifications/stream', description: 'SSE notification stream' },
-        ]
-      },
-      ai: {
-        description: 'AI-powered features',
-        endpoints: [
-          { method: 'POST', path: '/api/v1/openkola-ai/chat', description: 'Chat with AI assistant' },
-        ]
-      }
-    },
-    errorCodes: {
-      400: 'Bad Request - Invalid parameters',
-      401: 'Unauthorized - Authentication required',
-      403: 'Forbidden - Insufficient permissions',
-      404: 'Not Found - Resource does not exist',
-      409: 'Conflict - Resource already exists',
-      422: 'Unprocessable Entity - Validation failed',
-      429: 'Too Many Requests - Rate limit exceeded',
-      500: 'Internal Server Error',
-      503: 'Service Unavailable',
-    },
-    migration: {
-      note: 'Legacy endpoints without version prefix will redirect to v1 with HTTP 301',
-      deprecation: 'Check X-API-Deprecated header for deprecation notices',
-    },
-    contact: {
-      email: 'api@openkola.com',
-      documentation: 'https://docs.openkola.com/api',
-      github: 'https://github.com/openkola/platform',
+    });
+  }
+  
+  // Custom CSS for Scalar
+  const customCss = `
+    .scalar-app {
+      --scalar-color-1: #1a1a1a;
+      --scalar-color-2: #f8f9fa;
+      --scalar-color-3: #e9ecef;
+      --scalar-border-color: #e9ecef;
+      --scalar-background-1: #ffffff;
+      --scalar-background-2: #f8f9fa;
+      --scalar-background-3: #ffffff;
+      --scalar-text-1: #1a1a1a;
+      --scalar-text-2: #4a4a4a;
+      --scalar-text-3: #6a6a6a;
+      --scalar-radius: 8px;
+      --scalar-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+    
+    .scalar-card {
+      background: #ffffff;
+      border: 1px solid #e9ecef;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    .scalar-button--primary {
+      background: #000000;
+      border-color: #000000;
+      color: #ffffff;
+    }
+    
+    .scalar-button--primary:hover {
+      background: #333333;
+      border-color: #333333;
+      color: #ffffff;
+    }
+    
+    .scalar-sidebar {
+      background: #f8f9fa;
+      border-right: 1px solid #e9ecef;
+    }
+    
+    .scalar-sidebar * {
+      color: #1a1a1a !important;
+    }
+    
+    .scalar-content {
+      background: #ffffff;
+    }
+    
+    .scalar-content * {
+      color: #1a1a1a !important;
+    }
+    
+    .scalar-method {
+      color: #1a1a1a !important;
+      font-weight: 600;
+    }
+    
+    .scalar-endpoint-title, .scalar-endpoint-title * {
+      color: #1a1a1a !important;
+    }
+    
+    .scalar-description, .scalar-description * {
+      color: #4a4a4a !important;
+    }
+    
+    .scalar-parameter {
+      background: #f8f9fa;
+      border: 1px solid #e9ecef;
+    }
+    
+    .scalar-parameter * {
+      color: #1a1a1a !important;
+    }
+    
+    .scalar-schema, .scalar-schema * {
+      background: #f8f9fa;
+      color: #1a1a1a !important;
+    }
+    
+    h1, h1 *, h2, h2 *, h3, h3 *, h4, h4 *, h5, h5 *, h6, h6 * {
+      color: #1a1a1a !important;
+    }
+    
+    p, p *, span, span *, div:not(.scalar-button), div:not(.scalar-button) * {
+      color: #1a1a1a !important;
+    }
+    
+    code, pre {
+      background: #f8f9fa !important;
+      color: #1a1a1a !important;
+      border: 1px solid #e9ecef;
+    }
+    
+    .scalar-request-item, .scalar-response-item {
+      background: #ffffff !important;
+      border: 1px solid #e9ecef;
+    }
+    
+    .scalar-request-item *, .scalar-response-item * {
+      color: #1a1a1a !important;
+    }
+  `;
+
+  const configuration = {
+    theme: 'default',
+    layout: 'modern',
+    showSidebar: true,
+    hideDownloadButton: false,
+    hideTestRequestButton: false,
+    isEditable: false,
+    spec: {
+      url: '/api/v1/docs?format=json'
+    },
+    customCss: customCss
   };
 
-  return NextResponse.json(documentation, {
+  // Return interactive Scalar documentation
+  const scalarHtml = `<!DOCTYPE html>
+<html>
+<head>
+  <title>OpenKola Platform API Documentation</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <script
+    id="api-reference"
+    data-url="/api/v1/docs?format=json"
+    data-configuration='${JSON.stringify(configuration)}'
+  ></script>
+  <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference@latest"></script>
+</body>
+</html>`;
+
+  return new NextResponse(scalarHtml, {
     headers: {
-      'Cache-Control': 'public, max-age=3600', // Cache for 1 hour
+      'Content-Type': 'text/html',
+      'Cache-Control': 'public, max-age=3600',
     }
   });
 }
