@@ -26,10 +26,10 @@ class ApiClient {
     
     const url = buildApiUrl(endpoint, params);
     
-    const finalHeaders = {
+    const finalHeaders: Record<string, string> = {
       ...this.baseHeaders,
       ...headers,
-    };
+    } as Record<string, string>;
     
     if (token) {
       finalHeaders['Authorization'] = `Bearer ${token}`;

@@ -6,6 +6,9 @@ const nextConfig = {
   // Configuration pour le déploiement
   output: 'standalone',
   
+  // Fix workspace root warning
+  outputFileTracingRoot: process.cwd(),
+  
   // Optimisations pour la production
   // swcMinify est activé par défaut dans Next.js 15
   
