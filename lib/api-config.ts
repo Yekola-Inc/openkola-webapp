@@ -111,6 +111,13 @@ export const API_ENDPOINTS = {
   ai: {
     chat: `${API_BASE_PATH}/openkola-ai/chat`,
   },
+  
+  // Documentation endpoints
+  docs: {
+    interactive: `${API_BASE_PATH}/docs`,
+    openapi: `${API_BASE_PATH}/openapi`,
+    json: `${API_BASE_PATH}/docs?format=json`,
+  },
 } as const;
 
 // Helper function to construct API URL with query parameters
