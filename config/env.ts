@@ -28,7 +28,7 @@ export const env = {
   // Environnement
   NODE_ENV: process.env.NODE_ENV || "development",
   NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET || "your-nextauth-secret-here",
-  NEXTAUTH_URL: process.env.NEXTAUTH_URL || "http://localhost:3000",
+  NEXTAUTH_URL: process.env.NEXTAUTH_URL || (process.env.NODE_ENV === 'production' ? 'https://openkola.org' : 'http://localhost:3000'),
   
   // Rate limiting
   RATE_LIMIT_WINDOW_MS: parseInt(process.env.RATE_LIMIT_WINDOW_MS || "900000"), // 15 minutes

@@ -45,7 +45,7 @@ export function NotificationBell() {
     
     // Configuration des Server-Sent Events pour les notifications en temps réel
     const connectToNotificationStream = () => {
-      const eventSource = new EventSource('/api/notifications/stream', {
+      const eventSource = new EventSource('/api/v1/notifications/stream', {
         withCredentials: true
       });
 

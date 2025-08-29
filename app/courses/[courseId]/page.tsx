@@ -112,7 +112,7 @@ export default function CourseDetailPage() {
   const loadCourse = async () => {
     try {
       setIsLoading(true);
-      const response = await fetch(`/api/catalog/courses/${courseId}`, {
+      const response = await fetch(`/api/v1/catalog/courses/${courseId}`, {
         credentials: "include"
       });
 

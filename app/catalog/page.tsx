@@ -304,7 +304,7 @@ export default function CatalogPage() {
         ...(filters.sortBy && { sortBy: filters.sortBy }),
       });
 
-      const response = await fetch(`/api/catalog/search?${params}`, {
+      const response = await fetch(`/api/v1/catalog/search?${params}`, {
         credentials: "include"
       });
 
