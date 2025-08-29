@@ -29,7 +29,7 @@ export default function ForgotPasswordPage() {
     setError("");
 
     try {
-      const response = await fetch("/api/auth/forgot-password", {
+      const response = await fetch("/api/v1/auth/forgot-password", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -61,7 +61,7 @@ export default function ForgotPasswordPage() {
     );
   }
 
-  // Ne pas afficher si déjà connecté (redirection en cours)
+  // Ne pas afficher si déjà connecté (redirection in progress)
   if (user) {
     return null;
   }
@@ -78,7 +78,7 @@ export default function ForgotPasswordPage() {
         <div className="space-y-6 text-center">
           <div className="p-4 border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950">
             <p className="text-sm text-gray-600 dark:text-gray-400">
-              Si un compte existe avec cette adresse, vous recevrez un email avec les instructions.
+              Si un compte existe avec cette adresse, vous recevrez un email with thes instructions.
             </p>
           </div>
 
@@ -133,7 +133,7 @@ export default function ForgotPasswordPage() {
           disabled={!email}
           className="w-full bg-black text-white border-0 py-3 font-ai-title font-normal hover:bg-ai disabled:bg-gray-300 disabled:text-gray-500 transition-colors"
         >
-          {isLoading ? "Envoi en cours..." : "Envoyer le lien"}
+          {isLoading ? "Envoi in progress..." : "Envoyer le lien"}
         </Button>
 
         <div className="text-center space-y-2">

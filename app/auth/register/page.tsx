@@ -67,7 +67,7 @@ export default function RegisterPage() {
     setErrors({});
 
     try {
-      const response = await fetch("/api/auth/register", {
+      const response = await fetch("/api/v1/auth/register", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -118,7 +118,7 @@ export default function RegisterPage() {
     );
   }
 
-  // Ne pas afficher si déjà connecté (redirection en cours)
+  // Ne pas afficher si déjà connecté (redirection in progress)
   if (user) {
     return null;
   }

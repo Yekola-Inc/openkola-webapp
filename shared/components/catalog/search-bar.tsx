@@ -52,7 +52,7 @@ export function SearchBar({
   const searchRef = useRef<HTMLDivElement>(null);
   const t = useTranslations();
 
-  // Fermer les suggestions quand on clique à l'extérieur
+  // Close les suggestions quand on clique à l'extérieur
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
@@ -75,7 +75,7 @@ export function SearchBar({
       try {
         setIsLoadingSuggestions(true);
         
-        // Simuler des suggestions (à remplacer par un vrai appel API)
+        // Simuler des suggestions (to be replaced by un vrai appel API)
         const mockSuggestions: SearchSuggestion[] = [
           {
             id: '1',

@@ -40,10 +40,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Vérifier l'authentification au chargement
+  // Check authentication on load
   const checkAuth = async () => {
     try {
-      const response = await fetch('/api/auth/me');
+      const response = await fetch('/api/v1/auth/me');
       if (response.ok) {
         const userData = await response.json();
         setUser(userData.user);

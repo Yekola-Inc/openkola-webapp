@@ -25,7 +25,7 @@ export function GlobalModuleLessonDrawer() {
 
   const handleModuleSubmit = async (data: CreateModuleInput) => {
     try {
-      const response = await fetch("/api/studio/modules", {
+      const response = await fetch("/api/v1/studio/modules", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -52,7 +52,7 @@ export function GlobalModuleLessonDrawer() {
 
   const handleLessonSubmit = async (data: CreateLessonInput) => {
     try {
-      const response = await fetch("/api/studio/lessons", {
+      const response = await fetch("/api/v1/studio/lessons", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -63,7 +63,7 @@ export function GlobalModuleLessonDrawer() {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || "Erreur lors de la création de la leçon");
+        throw new Error(errorData.error || "Erreur lors de la création de la lesson");
       }
 
       const result = await response.json();

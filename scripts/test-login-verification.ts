@@ -13,7 +13,7 @@ async function testLoginWithUnverifiedEmail() {
   });
 
   try {
-    // 1. Trouver ou créer un utilisateur test avec email non vérifié
+    // 1. Find ou créer un utilisateur test avec email non vérifié
     console.log('👤 Recherche/création d\'un utilisateur test...');
     
     const testEmail = 'test.unverified@example.com';
@@ -77,7 +77,7 @@ async function testLoginWithUnverifiedEmail() {
       console.log('  3. Retourné requiresVerification: true');
       console.log('  4. Message:', result.message);
       
-      // Vérifier que l'OTP a été sauvegardé en base
+      // Check que l'OTP a été sauvegardé en base
       const updatedUser = await prisma.user.findUnique({
         where: { email: testEmail },
         select: { otpCode: true, otpExpiresAt: true }

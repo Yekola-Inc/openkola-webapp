@@ -54,7 +54,7 @@ export default function ExportPage() {
     try {
       setIsLoading(true);
       
-      const response = await fetch("/api/export?type=stats", {
+      const response = await fetch("/api/v1/export?type=stats", {
         credentials: "include"
       });
 

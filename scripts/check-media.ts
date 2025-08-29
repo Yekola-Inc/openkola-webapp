@@ -6,11 +6,11 @@ async function checkMediaFiles() {
   console.log("🔍 Vérification des fichiers médias...");
   
   try {
-    // Compter tous les médias
+    // Count tous les médias
     const totalMedia = await prisma.mediaFile.count();
     console.log(`📎 Total médias: ${totalMedia}`);
     
-    // Récupérer les médias avec leurs associations
+    // Fetch les médias with theurs associations
     const mediaWithAssociations = await prisma.mediaFile.findMany({
       select: {
         id: true,
@@ -29,7 +29,7 @@ async function checkMediaFiles() {
       console.log('');
     }
     
-    // Vérifier les leçons avec médias
+    // Check les lessons avec médias
     const lessonsWithMedia = await prisma.lesson.findMany({
       where: {
         mediaFiles: {

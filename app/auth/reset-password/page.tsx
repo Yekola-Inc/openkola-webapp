@@ -69,7 +69,7 @@ function ResetPasswordContent() {
     setErrors({});
 
     try {
-      const response = await fetch("/api/auth/reset-password", {
+      const response = await fetch("/api/v1/auth/reset-password", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -219,7 +219,7 @@ function ResetPasswordContent() {
           disabled={!formData.email || !formData.newPassword || !formData.confirmPassword}
           className="w-full bg-black text-white border-0 py-3 font-ai-title font-normal hover:bg-ai disabled:bg-gray-300 disabled:text-gray-500 transition-colors"
         >
-          {isLoading ? "Mise à jour..." : "Mettre à jour le mot de passe"}
+          {isLoading ? "Mise à jour..." : "Update le mot de passe"}
         </Button>
 
         {/* Retour à la connexion */}

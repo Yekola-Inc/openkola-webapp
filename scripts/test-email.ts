@@ -2,7 +2,7 @@
 import * as dotenv from 'dotenv';
 import { emailService } from '../lib/email/service';
 
-// Charger les variables d'environnement
+// Load les variables d'environnement
 dotenv.config();
 
 async function testEmail() {

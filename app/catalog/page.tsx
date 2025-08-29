@@ -322,7 +322,7 @@ export default function CatalogPage() {
 
   const loadPopularCourses = async () => {
     try {
-      const response = await fetch("/api/catalog/popular?limit=3", {
+      const response = await fetch("/api/v1/catalog/popular?limit=3", {
         credentials: "include"
       });
 

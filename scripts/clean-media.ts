@@ -6,7 +6,7 @@ async function cleanMediaFiles() {
   console.log("🧹 Nettoyage des médias existants...");
   
   try {
-    // Supprimer tous les médias
+    // Delete tous les médias
     const deletedMedia = await prisma.mediaFile.deleteMany({});
     console.log(`✅ ${deletedMedia.count} médias supprimés`);
     

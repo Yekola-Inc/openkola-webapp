@@ -185,7 +185,7 @@ export function LessonMediaManager({
       if (courseId) formData.append("courseId", courseId);
       if (lessonId) formData.append("lessonId", lessonId);
 
-      const response = await fetch("/api/upload/media", {
+      const response = await fetch("/api/v1/upload/media", {
         method: "POST",
         body: formData,
       });
@@ -259,7 +259,7 @@ export function LessonMediaManager({
     <div className="space-y-4">
       {/* Header avec boutons d'action */}
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold">Médias de la leçon</h3>
+        <h3 className="text-lg font-semibold">Médias de la lesson</h3>
         <div className="flex items-center gap-2">
           <input
             type="file"
@@ -301,7 +301,7 @@ export function LessonMediaManager({
         </div>
       )}
 
-      {/* Liste des médias attachés à la leçon */}
+      {/* Liste des médias attachés à la lesson */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredMediaFiles.map((media) => {
           const IconComponent = CATEGORY_ICONS[media.category as keyof typeof CATEGORY_ICONS] || FileText;
@@ -384,7 +384,7 @@ export function LessonMediaManager({
       {filteredMediaFiles.length === 0 && !loading && (
         <div className="text-center py-12 text-gray-500">
           <Upload className="w-12 h-12 mx-auto mb-4 opacity-50" />
-          <p>Aucun média attaché à cette leçon</p>
+          <p>Aucun média attaché à cette lesson</p>
           <p className="text-sm">Uploadez des fichiers pour commencer</p>
         </div>
       )}
@@ -401,7 +401,7 @@ export function LessonMediaManager({
             <h3>Parcourir tous les médias</h3>
           </ModalHeader>
           <ModalBody>
-            {/* Filtres dans le modal */}
+            {/* Filtres in the modal */}
             <div className="flex items-center gap-4 mb-6">
               <Input
                 placeholder={t("common.searchPlaceholder")}
@@ -425,7 +425,7 @@ export function LessonMediaManager({
               </Select>
             </div>
 
-            {/* Grille des médias dans le modal */}
+            {/* Grille des médias in the modal */}
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 min-h-96">
               {mediaFiles.map((media) => {
                 const IconComponent = CATEGORY_ICONS[media.category as keyof typeof CATEGORY_ICONS] || FileText;
@@ -473,7 +473,7 @@ export function LessonMediaManager({
           </ModalBody>
           <ModalFooter>
             <Button variant="ghost" onClick={() => setIsModalOpen(false)}>
-              Fermer
+              Close
             </Button>
           </ModalFooter>
         </ModalContent>

@@ -41,22 +41,22 @@ export class AuthService {
   // ========================================
   
   async register(data: RegisterRequest): Promise<{ user: User; message: string }> {
-    // Vérifier si l'utilisateur existe déjà
+    // Check if user already exists
     const existingUser = await prisma.user.findUnique({
       where: { email: data.email.toLowerCase() }
     });
     
     if (existingUser) {
-      throw new Error('Un utilisateur avec cet email existe déjà');
+      throw new Error('A user with this email already exists');
     }
     
     // Hasher le mot de passe
     const hashedPassword = await bcrypt.hash(data.password, SALT_ROUNDS);
     
-    // Générer un code OTP
+    // Generate OTP code
     const otpData = this.generateOTP();
     
-    // Créer l'utilisateur
+    // Create user
     const user = await prisma.user.create({
       data: {
         email: data.email.toLowerCase(),
@@ -85,12 +85,12 @@ export class AuthService {
     
     return {
       user: this.sanitizeUser(user),
-      message: 'Inscription réussie. Vérifiez votre email pour activer votre compte.'
+      message: 'Registration successful. Check your email to activate your account.'
     };
   }
   
   // ========================================
-  // VÉRIFICATION OTP
+  // OTP VERIFICATION
   // ========================================
   
   async verifyOTP(data: VerifyOTPRequest): Promise<{ user: User; tokens: AuthTokens }> {
@@ -99,7 +99,7 @@ export class AuthService {
     });
     
     if (!user) {
-      throw new Error('Utilisateur non trouvé');
+      throw new Error('User not found');
     }
     
     if (user.emailVerified) {
@@ -118,7 +118,7 @@ export class AuthService {
       throw new Error('Code OTP incorrect');
     }
     
-    // Vérifier l'email et activer le compte
+    // Verify email and activate account
     const updatedUser = await prisma.user.update({
       where: { id: user.id },
       data: {
@@ -129,7 +129,7 @@ export class AuthService {
       }
     });
     
-    // Générer les tokens
+    // Generate tokens
     const tokens = await this.generateTokens(updatedUser);
     
     return {
@@ -151,18 +151,18 @@ export class AuthService {
       throw new Error('Email ou mot de passe incorrect');
     }
     
-    // Vérifier le mot de passe d'abord
+    // Verify password first
     const isPasswordValid = await bcrypt.compare(data.password, user.password);
     if (!isPasswordValid) {
       throw new Error('Email ou mot de passe incorrect');
     }
     
-    // Si l'email n'est pas vérifié, renvoyer automatiquement un nouveau code OTP
+    // If email is not verified, automatically send a new OTP code
     if (!user.emailVerified) {
-      // Générer un nouveau code OTP
+      // Generate new OTP code
       const otp = this.generateOTP();
       
-      // Mettre à jour l'utilisateur avec le nouveau code OTP
+      // Update user with new OTP code
       await prisma.user.update({
         where: { id: user.id },
         data: {
@@ -171,15 +171,15 @@ export class AuthService {
         }
       });
       
-      // Envoyer l'email avec le code OTP
+      // Envoyer l'email with the code OTP
       await emailService.sendOTPEmail({
         email: user.email,
         otpCode: otp.code,
-        firstName: user.firstName || 'Utilisateur',
+        firstName: user.firstName || 'User',
         type: 'verification'
       });
       
-      // Retourner une réponse spéciale indiquant qu'une vérification est requise
+      // Return special response indicating verification is required
       return {
         requiresVerification: true,
         email: user.email,
@@ -191,7 +191,7 @@ export class AuthService {
       throw new Error('Compte non actif. Contactez le support.');
     }
     
-    // Générer les tokens
+    // Generate tokens
     const tokens = await this.generateTokens(user);
     
     return {
@@ -201,7 +201,7 @@ export class AuthService {
   }
   
   // ========================================
-  // MOT DE PASSE OUBLIÉ
+  // FORGOT PASSWORD
   // ========================================
   
   async forgotPassword(data: ForgotPasswordRequest): Promise<{ message: string }> {
@@ -210,14 +210,14 @@ export class AuthService {
     });
     
     if (!user) {
-      // Pour des raisons de sécurité, ne pas révéler si l'email existe
+      // For security reasons, don't reveal if email exists
       return { message: 'Si cet email existe, vous recevrez un code de réinitialisation.' };
     }
     
-    // Générer un nouveau code OTP
+    // Generate new OTP code
     const otpData = this.generateOTP();
     
-    // Mettre à jour l'utilisateur avec le nouveau code OTP
+    // Update user with new OTP code
     await prisma.user.update({
       where: { id: user.id },
       data: {
@@ -238,7 +238,7 @@ export class AuthService {
   }
   
   // ========================================
-  // RÉINITIALISATION DU MOT DE PASSE
+  // PASSWORD RESET
   // ========================================
   
   async resetPassword(data: ResetPasswordRequest): Promise<{ message: string }> {
@@ -247,7 +247,7 @@ export class AuthService {
     });
     
     if (!user) {
-      throw new Error('Utilisateur non trouvé');
+      throw new Error('User not found');
     }
     
     if (!user.otpCode || !user.otpExpiresAt) {
@@ -265,7 +265,7 @@ export class AuthService {
     // Hasher le nouveau mot de passe
     const hashedPassword = await bcrypt.hash(data.newPassword, SALT_ROUNDS);
     
-    // Mettre à jour le mot de passe et nettoyer l'OTP
+    // Update password and clear OTP
     await prisma.user.update({
       where: { id: user.id },
       data: {
@@ -288,17 +288,17 @@ export class AuthService {
     });
     
     if (!user) {
-      throw new Error('Utilisateur non trouvé');
+      throw new Error('User not found');
     }
     
     if (user.emailVerified) {
       throw new Error('Email déjà vérifié');
     }
     
-    // Générer un nouveau code OTP
+    // Generate new OTP code
     const otpData = this.generateOTP();
     
-    // Mettre à jour l'utilisateur avec le nouveau code OTP
+    // Update user with new OTP code
     await prisma.user.update({
       where: { id: user.id },
       data: {
@@ -307,7 +307,7 @@ export class AuthService {
       }
     });
     
-    // Envoyer l'email avec le nouveau OTP
+    // Envoyer l'email with the nouveau OTP
     await emailService.sendOTPEmail({
       email: user.email,
       otpCode: otpData.code,
@@ -319,29 +319,29 @@ export class AuthService {
   }
   
   // ========================================
-  // RÉFRESH TOKEN
+  // REFRESH TOKEN
   // ========================================
   
   async refreshToken(refreshToken: string): Promise<{ tokens: AuthTokens }> {
-    // TODO: Implémenter la logique de refresh token
-    // Vérifier le refresh token dans la base de données
-    // Générer de nouveaux tokens
+    // TODO: Implement refresh token logic
+    // Verify refresh token in database
+    // Generate new tokens
     
     throw new Error('Refresh token non implémenté');
   }
   
   // ========================================
-  // DÉCONNEXION
+  // LOGOUT
   // ========================================
   
   async logout(refreshToken: string): Promise<{ message: string }> {
-    // TODO: Invalider le refresh token dans la base de données
+    // TODO: Invalidate refresh token in database
     
     return { message: 'Déconnexion réussie' };
   }
   
   // ========================================
-  // MÉTHODES PRIVÉES
+  // PRIVATE METHODS
   // ========================================
   
   private generateOTP(): OTPData {
@@ -354,10 +354,10 @@ export class AuthService {
   private async generateTokens(user: any): Promise<AuthTokens> {
     const accessToken = generateAccessToken(user);
     
-    // Créer un refresh token en base
+    // Create refresh token in database
     const refreshTokenRecord = await prisma.refreshToken.create({
       data: {
-        token: '', // Sera mis à jour après génération
+        token: '', // Will be updated after generation
         expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 jours
         userId: user.id,
       }
@@ -365,7 +365,7 @@ export class AuthService {
     
     const refreshToken = generateRefreshToken(user.id, refreshTokenRecord.id);
     
-    // Mettre à jour le refresh token en base avec la valeur générée
+    // Update refresh token in database with generated value
     await prisma.refreshToken.update({
       where: { id: refreshTokenRecord.id },
       data: { token: refreshToken }

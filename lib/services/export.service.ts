@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma/client";
 
 // ========================================
-// SERVICE D'EXPORT DES DONNÉES
+// DATA EXPORT SERVICE
 // ========================================
 
 export interface ExportData {
@@ -60,12 +60,12 @@ export interface ExportData {
 
 export class ExportService {
   // ========================================
-  // EXPORT COMPLET DES DONNÉES
+  // COMPLETE DATA EXPORT
   // ========================================
 
   static async exportUserData(userId: string): Promise<ExportData> {
     try {
-      // Récupérer les données utilisateur
+      // Fetch user data
       const user = await prisma.user.findUnique({
         where: { id: userId },
         select: {
@@ -83,7 +83,7 @@ export class ExportService {
         throw new Error("Utilisateur non trouvé");
       }
 
-      // Récupérer les inscriptions
+      // Fetch enrollments
       const enrollments = await prisma.enrollment.findMany({
         where: { userId },
         include: {
@@ -97,7 +97,7 @@ export class ExportService {
         orderBy: { createdAt: "desc" }
       });
 
-      // Récupérer la progression des leçons
+      // Fetch lesson progress
       const lessonProgress = await prisma.lessonProgress.findMany({
         where: { userId },
         include: {
@@ -119,7 +119,7 @@ export class ExportService {
         orderBy: { updatedAt: "desc" }
       });
 
-      // Récupérer les certificats
+      // Fetch certificates
       const certificates = await prisma.certificate.findMany({
         where: { userId },
         include: {
@@ -132,7 +132,7 @@ export class ExportService {
         orderBy: { createdAt: "desc" }
       });
 
-      // Récupérer les bookmarks
+      // Fetch bookmarks
       const bookmarks = await prisma.courseBookmark.findMany({
         where: { userId },
         include: {
@@ -146,7 +146,7 @@ export class ExportService {
         orderBy: { createdAt: "desc" }
       });
 
-      // Récupérer les avis
+      // Fetch reviews
       const reviews = await prisma.review.findMany({
         where: { userId },
         include: {
@@ -167,7 +167,7 @@ export class ExportService {
         ? enrollments.reduce((sum, e) => sum + e.progress, 0) / totalCourses 
         : 0;
 
-      // Formatter les données
+      // Format data
       const exportData: ExportData = {
         user: {
           id: user.id,
@@ -256,7 +256,7 @@ export class ExportService {
         orderBy: { createdAt: "desc" }
       });
 
-      // Créer le header CSV
+      // Create CSV header
       const headers = [
         "Titre du cours",
         "Type",
@@ -268,7 +268,7 @@ export class ExportService {
         "Progression (%)"
       ];
 
-      // Créer les lignes CSV
+      // Create CSV rows
       const rows = enrollments.map(e => [
         `"${e.course.title}"`,
         e.course.type,
@@ -299,11 +299,11 @@ export class ExportService {
     pdfData: string; // Base64 encoded PDF
   }> {
     try {
-      // Récupérer le certificat
+      // Fetch certificate
       const certificate = await prisma.certificate.findUnique({
         where: {
           id: certificateId,
-          userId // Vérifier que le certificat appartient à l'utilisateur
+          userId // Verify that certificate belongs to user
         },
         include: {
           course: {
@@ -330,7 +330,7 @@ export class ExportService {
         throw new Error("Certificat non trouvé");
       }
 
-      // Ici, vous pourriez intégrer une bibliothèque PDF comme jsPDF ou PDFKit
+      // Here, you could integrate a PDF library like jsPDF or PDFKit
       // Pour l'exemple, on simule un PDF en base64
       const pdfData = this.generateCertificatePDF(certificate);
 
@@ -345,32 +345,32 @@ export class ExportService {
   }
 
   // ========================================
-  // MÉTHODES UTILITAIRES
+  // UTILITY METHODS
   // ========================================
 
   private static calculateTotalHoursLearned(lessonProgress: any[]): number {
-    // Estimation basée sur le nombre de leçons terminées
-    // En réalité, vous pourriez avoir des durées réelles stockées
+    // Estimation based on number of completed lessons
+    // In reality, you could have actual durations stored
     const completedLessons = lessonProgress.filter(p => p.isCompleted).length;
-    return Math.round(completedLessons * 0.5 * 100) / 100; // 30 min par leçon en moyenne
+    return Math.round(completedLessons * 0.5 * 100) / 100; // 30 min per lesson average
   }
 
   private static generateCertificatePDF(certificate: any): string {
-    // Ici vous généreriez un vrai PDF
-    // Pour l'exemple, on retourne une chaîne base64 simulée
+    // Here you would generate a real PDF
+    // For example, we return a simulated base64 string
     const pdfHeader = "JVBERi0xLjQKJQ=="; // "%PDF-1.4" en base64
     
-    // Dans une vraie implémentation, vous utiliseriez une bibliothèque comme:
+    // In a real implementation, you would use a library like:
     // - jsPDF
     // - PDFKit
     // - react-pdf
-    // - puppeteer pour générer depuis du HTML
+    // - puppeteer to generate from HTML
     
-    return pdfHeader + "..."; // PDF simulé
+    return pdfHeader + "..."; // Simulated PDF
   }
 
   // ========================================
-  // EXPORT EN DIFFÉRENTS FORMATS
+  // EXPORT IN DIFFERENT FORMATS
   // ========================================
 
   static async exportUserDataAsJSON(userId: string): Promise<string> {

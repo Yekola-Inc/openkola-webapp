@@ -179,7 +179,7 @@ export default function AdminDashboard() {
       type: "content",
       status: "pending",
       reporter: "user123@email.com",
-      subject: "Contenu inapproprié dans le forum",
+      subject: "Contenu inapproprié in the forum",
       description: "Un utilisateur a posté du spam dans la discussion du cours de mandarin",
       createdAt: "2024-01-14"
     },
@@ -679,7 +679,7 @@ export default function AdminDashboard() {
                         className="text-red-600"
                         onClick={() => handleCourseAction(course.id, "delete")}
                       >
-                        Supprimer
+                        Delete
                       </Button>
                     </div>
                   </div>
@@ -831,7 +831,7 @@ export default function AdminDashboard() {
 
                 <div className="pt-4 border-t border-gray-200 dark:border-gray-800">
                   <Button variant="primary">
-                    Sauvegarder les paramètres
+                    Save les paramètres
                   </Button>
                 </div>
               </div>

@@ -100,7 +100,7 @@ export function LessonDrawer({
     setFormData(prev => ({ ...prev, content }));
   }, []);
 
-  // Synchroniser le contenu de l'éditeur avec le formData
+  // Synchroniser le contenu de l'éditeur with the formData
   useEffect(() => {
     updateContent(richEditor.content);
   }, [richEditor.content, updateContent]);
@@ -193,12 +193,12 @@ export function LessonDrawer({
         <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-800">
           <div>
             <h2 className="text-2xl font-ai-title font-bold text-black dark:text-white">
-              {mode === "create" ? "Nouvelle leçon" : "Modifier la leçon"}
+              {mode === "create" ? "Nouvelle lesson" : "Modifier la lesson"}
             </h2>
             <p className="text-gray-600 dark:text-gray-400 font-ai-body mt-1">
               {mode === "create" 
-                ? "Ajoutez une nouvelle leçon à ce module"
-                : "Modifiez les informations de cette leçon"
+                ? "Ajoutez une nouvelle lesson à ce module"
+                : "Modifiez les informations de cette lesson"
               }
             </p>
           </div>
@@ -219,7 +219,7 @@ export function LessonDrawer({
               </h3>
               
               <Input
-                label="Titre de la leçon"
+                label="Titre de la lesson"
                 placeholder="Ex: Les salutations en Swahili"
                 value={formData.title || ""}
                 onValueChange={(value) => handleInputChange("title", value)}
@@ -233,7 +233,7 @@ export function LessonDrawer({
 
               <Input
                 label="Description (optionnelle)"
-                placeholder="Décrivez brièvement le contenu de cette leçon..."
+                placeholder="Décrivez brièvement le contenu de cette lesson..."
                 value={formData.description || ""}
                 onValueChange={(value) => handleInputChange("description", value)}
                 isInvalid={!!errors.description}
@@ -283,7 +283,7 @@ export function LessonDrawer({
                 onValueChange={(value) => handleInputChange("duration", value ? parseInt(value) : undefined)}
                 isInvalid={!!errors.duration}
                 errorMessage={errors.duration}
-                description="Durée estimée pour compléter cette leçon"
+                description="Durée estimée pour compléter cette lesson"
                 classNames={{
                   inputWrapper: "border-gray-300 dark:border-gray-600"
                 }}
@@ -294,7 +294,7 @@ export function LessonDrawer({
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-ai-title font-semibold text-black dark:text-white">
-                  Contenu de la leçon
+                  Contenu de la lesson
                 </h3>
                 {richEditor.hasChanges && (
                   <span className="text-sm text-amber-600 dark:text-amber-400 font-ai-body">
@@ -307,7 +307,7 @@ export function LessonDrawer({
                 <RichEditor
                   content={richEditor.content}
                   onChange={richEditor.handleContentChange}
-                  placeholder="Rédigez le contenu de votre leçon avec notre éditeur avancé..."
+                  placeholder="Rédigez le contenu de votre lesson avec notre éditeur avancé..."
                   className="min-h-[300px]"
                 />
               </div>
@@ -334,7 +334,7 @@ export function LessonDrawer({
                 courseId={courseId}
                 onMediaSelect={(media) => {
                   console.log("Média sélectionné:", media);
-                  // TODO: Gérer la sélection des médias
+                  // TODO: Handle la sélection des médias
                 }}
               />
             </div>
@@ -395,7 +395,7 @@ export function LessonDrawer({
               >
                 {isSubmitting 
                   ? mode === "create" ? "Création..." : "Sauvegarde..."
-                  : mode === "create" ? "Créer la leçon" : "Sauvegarder"
+                  : mode === "create" ? "Create la lesson" : "Save"
                 }
               </Button>
             </div>

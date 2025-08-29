@@ -134,10 +134,10 @@ export interface Messages extends AbstractIntlMessages {
   };
 }
 
-// Type pour la locale
+// Type for the locale
 export type Locale = "en" | "fr";
 
-// Type pour les paramètres de route
+// Type for route parameters
 export interface LocaleParams {
   params: {
     locale: Locale;

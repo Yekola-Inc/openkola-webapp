@@ -40,7 +40,7 @@ function ForgotPasswordVerifyContent() {
 
     try {
       // Ici on vérifie juste l'OTP et on redirige vers reset-password
-      // Pas besoin d'API séparée, on passe directement à la page suivante
+      // Pas besoin d'API séparée, on passe directement à la page next
       if (otpCode.length === 6) {
         setSuccess("Code vérifié ! Redirection...");
         setTimeout(() => {
@@ -61,7 +61,7 @@ function ForgotPasswordVerifyContent() {
     setError("");
 
     try {
-      const response = await fetch("/api/auth/forgot-password", {
+      const response = await fetch("/api/v1/auth/forgot-password", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

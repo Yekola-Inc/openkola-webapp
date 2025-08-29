@@ -16,7 +16,7 @@ function VerifyContent() {
   const message = searchParams.get("message");
   const { refreshUser } = useAuth();
   
-  // Récupérer l'email depuis localStorage si on vient de la page de login
+  // Fetch l'email depuis localStorage si on vient de la page de login
   const [email, setEmail] = useState(() => {
     if (emailParam) return emailParam;
     if (typeof window !== 'undefined') {
@@ -65,7 +65,7 @@ function VerifyContent() {
     setError("");
 
     try {
-      const response = await fetch("/api/auth/verify-otp", {
+      const response = await fetch("/api/v1/auth/verify-otp", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -80,7 +80,7 @@ function VerifyContent() {
 
       if (result.success) {
         setSuccess("Email vérifié avec succès ! Redirection...");
-        // Rafraîchir l'état utilisateur
+        // Refresh l'état utilisateur
         await refreshUser();
         setTimeout(() => {
           router.push("/catalog");
@@ -100,7 +100,7 @@ function VerifyContent() {
     setError("");
 
     try {
-      const response = await fetch("/api/auth/resend-otp", {
+      const response = await fetch("/api/v1/auth/resend-otp", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -204,7 +204,7 @@ function VerifyContent() {
                 disabled={otpCode.length !== 6 || timeLeft === 0}
                 className="w-full bg-black text-white border-0 py-3 font-ai-title font-normal hover:bg-ai disabled:bg-gray-300 disabled:text-gray-500 transition-colors"
               >
-                {isLoading ? "Vérification..." : "Vérifier le code"}
+                {isLoading ? "Vérification..." : "Check le code"}
               </Button>
             </form>
 

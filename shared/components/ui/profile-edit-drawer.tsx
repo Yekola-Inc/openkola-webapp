@@ -79,7 +79,7 @@ export function ProfileEditDrawer({ isOpen, onClose }: ProfileEditDrawerProps) {
     setSuccess("");
 
     try {
-      const response = await fetch("/api/profile/update", {
+      const response = await fetch("/api/v1/profile/update", {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

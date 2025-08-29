@@ -63,7 +63,7 @@ export function ImageUpload({
       formData.append("file", file);
 
       // Upload to our API endpoint (to be created)
-      const response = await fetch("/api/upload/image", {
+      const response = await fetch("/api/v1/upload/image", {
         method: "POST",
         body: formData,
         credentials: "include", // Include cookies for authentication
@@ -143,7 +143,7 @@ export function ImageUpload({
               onClick={handleRemove}
               className="text-red-600 hover:text-red-700"
             >
-              Supprimer
+              Delete
             </Button>
           </div>
         </div>
@@ -157,7 +157,7 @@ export function ImageUpload({
               <>
                 <LoadingSpinner className="w-8 h-8 text-ai mb-2" />
                 <p className="text-sm font-ai-body text-gray-600 dark:text-gray-400">
-                  Upload en cours...
+                  Upload in progress...
                 </p>
               </>
             ) : (

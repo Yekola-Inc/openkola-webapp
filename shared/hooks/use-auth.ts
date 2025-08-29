@@ -56,7 +56,7 @@ export function useAuthState() {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Vérifier l'authentification au chargement
+  // Check authentication on mount
   useEffect(() => {
     const checkAuth = async () => {
       try {

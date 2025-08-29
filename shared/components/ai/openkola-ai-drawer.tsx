@@ -103,7 +103,7 @@ export function OpenKolaAIDrawer() {
                     variant="flat"
                     size="sm"
                     onPress={closeAI}
-                    aria-label="Fermer"
+                    aria-label="Close"
                   >
                     <X className="w-4 h-4" />
                   </Button>

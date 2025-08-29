@@ -63,7 +63,7 @@ export function NotificationBell() {
             setNotifications(prev => [data.notification, ...prev.slice(0, 9)]);
             setUnreadCount(prev => prev + 1);
             
-            // Marquer comme nouvelle notification pour l'animation
+            // Mark comme nouvelle notification pour l'animation
             setNewNotificationIds(prev => {
               const newSet = new Set(prev);
               newSet.add(data.notification.id);
@@ -143,7 +143,7 @@ export function NotificationBell() {
 
   const loadNotifications = async () => {
     try {
-      const response = await fetch("/api/notifications?limit=10", {
+      const response = await fetch("/api/v1/notifications?limit=10", {
         credentials: "include"
       });
 
@@ -159,7 +159,7 @@ export function NotificationBell() {
 
   const markAsRead = async (notificationIds: string[]) => {
     try {
-      const response = await fetch("/api/notifications", {
+      const response = await fetch("/api/v1/notifications", {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json"
@@ -187,7 +187,7 @@ export function NotificationBell() {
   const markAllAsRead = async () => {
     try {
       setIsLoading(true);
-      const response = await fetch("/api/notifications", {
+      const response = await fetch("/api/v1/notifications", {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json"

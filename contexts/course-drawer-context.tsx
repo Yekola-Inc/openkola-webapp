@@ -56,7 +56,7 @@ export function CourseDrawerProvider({ children }: { children: ReactNode }) {
 
   const closeDrawer = () => {
     setIsOpen(false);
-    // Reset après la fermeture pour l'animation
+    // Reset after closing for animation
     setTimeout(() => {
       setCourseData(undefined);
       setCourseId(undefined);
@@ -66,8 +66,8 @@ export function CourseDrawerProvider({ children }: { children: ReactNode }) {
   const handleSubmit = async (data: CreateCourseInput) => {
     try {
       if (mode === "create") {
-        // Créer un nouveau cours
-        const response = await fetch("/api/studio/courses", {
+        // Create a new course
+        const response = await fetch("/api/v1/studio/courses", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -82,11 +82,11 @@ export function CourseDrawerProvider({ children }: { children: ReactNode }) {
 
         const course = await response.json();
         
-        // Rediriger vers l'éditeur du cours
+        // Redirect to course editor
         router.push(`/studio/courses/${course.id}`);
         closeDrawer();
       } else if (mode === "edit" && courseId) {
-        // Mettre à jour un cours existant
+        // Update existing course
         const response = await fetch(`/api/studio/courses/${courseId}`, {
           method: "PUT",
           headers: {
@@ -100,12 +100,12 @@ export function CourseDrawerProvider({ children }: { children: ReactNode }) {
           throw new Error(errorData.error || "Erreur lors de la mise à jour du cours");
         }
 
-        // Rafraîchir la page
+        // Refresh the page
         router.refresh();
         closeDrawer();
       }
     } catch (error) {
-      // L'erreur est gérée dans le composant drawer
+      // Error is handled in the drawer component
       throw error;
     }
   };

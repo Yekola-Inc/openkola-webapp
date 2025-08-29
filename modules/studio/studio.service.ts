@@ -68,7 +68,7 @@ export class StudioService {
   private prisma: any;
 
   constructor() {
-    // Import dynamique pour éviter les erreurs SSR
+    // Dynamic import to avoid SSR errors
     this.initPrisma();
   }
 
@@ -86,7 +86,7 @@ export class StudioService {
   async createCourse(creatorId: string, data: CreateCourseInput) {
     await this.initPrisma();
 
-    // Vérifier que l'utilisateur est un créateur
+    // Verify that the user is a creator
     const user = await this.prisma.user.findUnique({
       where: { id: creatorId },
       select: { role: true, emailVerified: true, status: true }
@@ -100,10 +100,10 @@ export class StudioService {
       throw new Error("Compte non vérifié ou inactif");
     }
 
-    // Validation des données
+    // Validate input data
     const validatedData = CreateCourseSchema.parse(data);
 
-    // Créer le cours
+    // Create the course
     const course = await this.prisma.course.create({
       data: {
         ...validatedData,
@@ -139,11 +139,11 @@ export class StudioService {
   async updateCourse(creatorId: string, data: UpdateCourseInput) {
     await this.initPrisma();
 
-    // Validation des données
+    // Validate input data
     const validatedData = UpdateCourseSchema.parse(data);
     const { id, ...updateData } = validatedData;
 
-    // Vérifier la propriété du cours
+    // Verify course ownership
     const existingCourse = await this.prisma.course.findUnique({
       where: { id },
       select: { creatorId: true, status: true }
@@ -153,13 +153,13 @@ export class StudioService {
       throw new Error("Cours non trouvé ou accès non autorisé");
     }
 
-    // Préparer les données de mise à jour
+    // Prepare update data
     const updatePayload: any = {
       ...updateData,
       updatedAt: new Date(),
     };
 
-    // Mettre à jour le slug si le titre change
+    // Update slug if title changes
     if (updateData.title) {
       updatePayload.slug = this.generateSlug(updateData.title);
     }
@@ -277,7 +277,7 @@ export class StudioService {
       throw new Error("Cours non trouvé ou accès non autorisé");
     }
 
-    // Transformer les données JSON
+    // Transform JSON data
     return {
       ...course,
       tags: course.tags 
@@ -292,7 +292,7 @@ export class StudioService {
   async deleteCourse(creatorId: string, courseId: string) {
     await this.initPrisma();
 
-    // Vérifier la propriété et le statut
+    // Verify ownership and status
     const course = await this.prisma.course.findUnique({
       where: { id: courseId },
       select: { 
@@ -312,7 +312,7 @@ export class StudioService {
       throw new Error("Impossible de supprimer un cours avec des inscriptions");
     }
 
-    // Supprimer le cours (cascade supprime modules/leçons)
+    // Delete course (cascade deletes modules/lessons)
     await this.prisma.course.delete({
       where: { id: courseId }
     });
@@ -323,7 +323,7 @@ export class StudioService {
   async publishCourse(creatorId: string, courseId: string) {
     await this.initPrisma();
 
-    // Vérifier la propriété
+    // Verify ownership
     const course = await this.prisma.course.findUnique({
       where: { id: courseId },
       include: {
@@ -339,14 +339,14 @@ export class StudioService {
       throw new Error("Cours non trouvé ou accès non autorisé");
     }
 
-    // Vérifier que le cours a du contenu
+    // Verify that the course has content
     if (course.modules.length === 0) {
       throw new Error("Le cours doit avoir au moins un module");
     }
 
     const hasLessons = course.modules.some((module: any) => module.lessons.length > 0);
     if (!hasLessons) {
-      throw new Error("Le cours doit avoir au moins une leçon");
+      throw new Error("Le cours doit avoir au moins une lesson");
     }
 
     // Publier le cours
@@ -393,7 +393,7 @@ export class StudioService {
   async createModule(creatorId: string, data: CreateModuleInput) {
     await this.initPrisma();
 
-    // Vérifier que le créateur possède le cours
+    // Verify that the creator owns the course
     const course = await this.prisma.course.findUnique({
       where: { id: data.courseId },
       select: { creatorId: true }
@@ -422,13 +422,13 @@ export class StudioService {
   }
 
   // ========================================
-  // GESTION DES LEÇONS
+  // LESSON MANAGEMENT
   // ========================================
 
   async createLesson(creatorId: string, data: CreateLessonInput) {
     await this.initPrisma();
 
-    // Vérifier que le créateur possède le module
+    // Verify that the creator owns the module
     const module = await this.prisma.module.findUnique({
       where: { id: data.moduleId },
       include: {

@@ -17,9 +17,9 @@ const TEST_MEDIA = {
 
 async function addMediaLessons() {
   try {
-    console.log("🎬 Ajout de leçons avec médias de test...");
+    console.log("🎬 Ajout de lessons avec médias de test...");
 
-    // Trouver les premiers cours créés
+    // Find les premiers cours créés
     const courses = await prisma.course.findMany({
       include: {
         modules: {
@@ -49,7 +49,7 @@ async function addMediaLessons() {
         }
       });
 
-      // Ajouter une leçon vidéo
+      // Ajouter une lesson vidéo
       await prisma.lesson.create({
         data: {
           moduleId: mediaModule.id,
@@ -72,7 +72,7 @@ Regardez attentivement et prenez des notes !`,
         }
       });
 
-      // Ajouter une leçon audio
+      // Ajouter une lesson audio
       await prisma.lesson.create({
         data: {
           moduleId: mediaModule.id,
@@ -81,7 +81,7 @@ Regardez attentivement et prenez des notes !`,
           content: `# Exercice de Prononciation
 
 ## Instructions :
-1. Écoutez l'enregistrement complet une première fois
+1. Écoutez l'enregistrement complet une first fois
 2. Répétez chaque phrase après le locuteur natif  
 3. Enregistrez-vous pour comparer votre prononciation
 4. Répétez l'exercice jusqu'à maîtrise
@@ -99,7 +99,7 @@ Regardez attentivement et prenez des notes !`,
         }
       });
 
-      // Ajouter une leçon interactive
+      // Ajouter une lesson interactive
       await prisma.lesson.create({
         data: {
           moduleId: mediaModule.id,
@@ -139,7 +139,7 @@ Regardez attentivement et prenez des notes !`,
       console.log(`✅ Leçons multimédia ajoutées au cours: ${course.title}`);
     }
 
-    console.log(`🎉 ${lessonCount * 3} nouvelles leçons avec médias créées avec succès !`);
+    console.log(`🎉 ${lessonCount * 3} nouvelles lessons avec médias créées avec succès !`);
     console.log("\n📋 Types de contenu ajoutés :");
     console.log("• Vidéos éducatives avec exemples visuels");
     console.log("• Audio de prononciation avec locuteurs natifs");  
@@ -149,7 +149,7 @@ Regardez attentivement et prenez des notes !`,
     console.log("• Audios :", TEST_MEDIA.audios.join(", "));
 
   } catch (error) {
-    console.error("❌ Erreur lors de l'ajout des leçons médias:", error);
+    console.error("❌ Erreur lors de l'ajout des lessons médias:", error);
   } finally {
     await prisma.$disconnect();
   }

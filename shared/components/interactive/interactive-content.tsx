@@ -426,7 +426,7 @@ function FillInTheBlanks({ exercise, onComplete }: { exercise: FillInBlank, onCo
             disabled={userAnswers.some(a => !a.trim())}
             startContent={<Icons.check className="w-4 h-4" />}
           >
-            Vérifier les réponses
+            Check les réponses
           </Button>
         </div>
       ) : (

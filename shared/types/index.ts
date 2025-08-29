@@ -1,4 +1,4 @@
-// Types partagés pour l'application OpenKola
+// Shared types for OpenKola application
 
 // ========================================
 // TYPES DE BASE
@@ -236,7 +236,7 @@ export interface LessonProgress extends BaseEntity {
 }
 
 // ========================================
-// TYPES DE COMMUNAUTÉ
+// COMMUNITY TYPES
 // ========================================
 
 export interface Review extends BaseEntity {

@@ -37,7 +37,7 @@ export interface ValidationResult {
 }
 
 // ========================================
-// CONFIGURATIONS PRÉDÉFINIES
+// PREDEFINED CONFIGURATIONS
 // ========================================
 
 export const UPLOAD_CONFIGS = {
@@ -101,7 +101,7 @@ export const UPLOAD_CONFIGS = {
 } as const;
 
 // ========================================
-// SERVICE D'UPLOAD SÉCURISÉ
+// SECURE UPLOAD SERVICE
 // ========================================
 
 export class SecureUploadService {
@@ -129,7 +129,7 @@ export class SecureUploadService {
   private async validateFile(file: File, config: UploadConfig): Promise<ValidationResult> {
     const warnings: string[] = [];
 
-    // Vérification taille
+    // Size verification
     if (file.size > config.maxSize) {
       return {
         isValid: false,
@@ -137,7 +137,7 @@ export class SecureUploadService {
       };
     }
 
-    // Vérification type MIME
+    // MIME type verification
     if (!config.allowedTypes.includes(file.type)) {
       return {
         isValid: false,
@@ -145,7 +145,7 @@ export class SecureUploadService {
       };
     }
 
-    // Vérification extension vs MIME type
+    // Extension vs MIME type verification
     const extension = file.name.split('.').pop()?.toLowerCase();
     const expectedExtensions = this.getExpectedExtensions(file.type);
     
@@ -153,7 +153,7 @@ export class SecureUploadService {
       warnings.push("Extension de fichier ne correspond pas au type MIME");
     }
 
-    // Vérification nom de fichier
+    // Filename verification
     if (this.containsSuspiciousPatterns(file.name)) {
       return {
         isValid: false,
@@ -198,16 +198,16 @@ export class SecureUploadService {
   private containsSuspiciousPatterns(fileName: string): boolean {
     const suspiciousPatterns = [
       /\.\./,           // Path traversal
-      /[<>:"|?*]/,      // Caractères Windows interdits
-      /^\.+$/,          // Noms de fichiers cachés suspects
-      /\.(exe|bat|cmd|scr|vbs|js|jar)$/i, // Extensions exécutables
+      /[<>:"|?*]/,      // Forbidden Windows characters
+      /^\.+$/,          // Suspicious hidden file names
+      /\.(exe|bat|cmd|scr|vbs|js|jar)$/i, // Executable extensions
     ];
 
     return suspiciousPatterns.some(pattern => pattern.test(fileName));
   }
 
   // ========================================
-  // GÉNÉRATION DE NOMS SÉCURISÉS
+  // SECURE NAME GENERATION
   // ========================================
 
   private generateSecureFileName(originalName: string, userId: string): string {
@@ -232,7 +232,7 @@ export class SecureUploadService {
   }
 
   // ========================================
-  // EXTRACTION DE MÉTADONNÉES
+  // METADATA EXTRACTION
   // ========================================
 
   private async extractMetadata(file: File, buffer: Buffer): Promise<Record<string, any>> {
@@ -249,19 +249,19 @@ export class SecureUploadService {
       metadata.category = 'image';
     }
 
-    // Pour les vidéos
+    // For videos
     if (file.type.startsWith('video/')) {
-      // TODO: Extraire durée, résolution, codec, etc.
+      // TODO: Extract duration, resolution, codec, etc.
       metadata.category = 'video';
     }
 
     // Pour les audios
     if (file.type.startsWith('audio/')) {
-      // TODO: Extraire durée, bitrate, métadonnées audio
+      // TODO: Extract duration, bitrate, audio metadata
       metadata.category = 'audio';
     }
 
-    // Hash du fichier pour déduplication
+    // File hash for deduplication
     metadata.contentHash = crypto.createHash('sha256').update(new Uint8Array(buffer)).digest('hex');
 
     return metadata;
@@ -285,14 +285,14 @@ export class SecureUploadService {
       throw new Error(validation.error!);
     }
 
-    // 2. Génération nom sécurisé
+    // 2. Generate secure name
     const secureFileName = this.generateSecureFileName(file.name, userId);
     const filePath = this.generateFilePath(secureFileName, category, userId);
 
     // 3. Conversion en buffer
     const buffer = Buffer.from(await file.arrayBuffer());
 
-    // 4. Extraction métadonnées
+    // 4. Extract metadata
     const metadata = await this.extractMetadata(file, buffer);
 
     // 5. Upload vers S3
@@ -314,10 +314,10 @@ export class SecureUploadService {
 
     await this.s3Client.send(uploadCommand);
 
-    // 6. Génération URL
+    // 6. Generate URL
     const url = this.generatePublicUrl(filePath);
 
-    // 7. Création objet MediaFile
+    // 7. Create MediaFile object
     const mediaFile: MediaFile = {
       id: crypto.randomUUID(),
       originalName: file.name,
@@ -333,14 +333,14 @@ export class SecureUploadService {
       uploadDate: new Date(),
     };
 
-    // Sauvegarder en base de données
+    // Save to database
     await this.saveToDatabase(mediaFile, userId, additionalMetadata);
 
     return mediaFile;
   }
 
   // ========================================
-  // BASE DE DONNÉES
+  // DATABASE
   // ========================================
 
   private async saveToDatabase(

@@ -53,7 +53,7 @@ function OpenKolaAIProvider({ children }: { children: React.ReactNode }) {
     setIsLoading(true);
 
     try {
-      const response = await fetch("/api/openkola-ai/chat", {
+      const response = await fetch("/api/v1/openkola-ai/chat", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"

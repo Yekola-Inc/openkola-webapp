@@ -60,7 +60,7 @@ const testCourses = [
     slug: "swahili-debutant",
     description:
       "Découvrez les bases de la langue swahili, parlée par plus de 100 millions de personnes en Afrique de l'Est.",
-    shortDescription: "Maîtrisez les fondamentaux du swahili en 10 leçons",
+    shortDescription: "Maîtrisez les fondamentaux du swahili en 10 lessons",
     type: "LANGUAGE" as const,
     languageTaught: "Swahili",
     level: "BEGINNER" as const,
@@ -182,7 +182,7 @@ async function main() {
     await prisma.course.deleteMany();
     await prisma.user.deleteMany();
 
-    // Créer les utilisateurs
+    // Create les utilisateurs
     console.log("👥 Création des utilisateurs...");
     const createdUsers = [];
     for (const userData of testUsers) {
@@ -191,7 +191,7 @@ async function main() {
       console.log(`✅ Utilisateur créé: ${user.email}`);
     }
 
-    // Créer les cours
+    // Create les cours
     console.log("📚 Création des cours...");
     for (let i = 0; i < testCourses.length; i++) {
       const courseData = testCourses[i];
@@ -206,7 +206,7 @@ async function main() {
 
       console.log(`✅ Cours créé: ${course.title}`);
 
-      // Créer des modules et leçons pour chaque cours
+      // Create des modules et lessons pour chaque cours
       await createModulesAndLessons(course.id, course.title);
     }
 
@@ -250,18 +250,18 @@ async function createModulesAndLessons(courseId: string, courseTitle: string) {
       },
     });
 
-    // Créer des leçons pour chaque module
+    // Create des lessons pour chaque module
     const lessonsCount = moduleData.order === 1 ? 2 : 3;
     for (let i = 1; i <= lessonsCount; i++) {
       await prisma.lesson.create({
         data: {
           title: `${moduleData.title} - Leçon ${i}`,
-          description: `Description de la leçon ${i} du module ${moduleData.title}`,
-          content: `Contenu de la leçon ${i} du module ${moduleData.title}`,
+          description: `Description de la lesson ${i} du module ${moduleData.title}`,
+          content: `Contenu de la lesson ${i} du module ${moduleData.title}`,
           type: i === 1 ? "VIDEO" : "TEXT",
           order: i,
           moduleId: module.id,
-          duration: i === 1 ? 300 : undefined, // 5 minutes pour la vidéo
+          duration: i === 1 ? 300 : undefined, // 5 minutes for the vidéo
         },
       });
     }

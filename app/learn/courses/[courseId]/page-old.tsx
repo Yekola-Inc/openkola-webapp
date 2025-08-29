@@ -88,7 +88,7 @@ export default function LearnCoursePage() {
     try {
       setIsLoading(true);
 
-      // Charger le cours et la progression
+      // Load le cours et la progress
       const [courseResponse, progressResponse] = await Promise.all([
         fetch(`/api/learn/courses/${courseId}`, {
           credentials: "include"
@@ -109,14 +109,14 @@ export default function LearnCoursePage() {
         const progressData = await progressResponse.json();
         setUserProgress(progressData);
 
-        // Vérifier l'éligibilité au certificat
+        // Check l'eligibility au certificat
         checkCertificateEligibility(courseData, progressData);
 
-        // Charger la leçon actuelle basée sur la progression
+        // Load la lesson currentle basée sur la progress
         if (progressData.lessonId) {
           loadLesson(progressData.moduleId, progressData.lessonId);
         } else if (courseData.modules.length > 0 && courseData.modules[0].lessons.length > 0) {
-          // Charger la première leçon si pas de progression
+          // Load la first lesson si pas de progress
           const firstModule = courseData.modules[0];
           const firstLesson = firstModule.lessons[0];
           loadLesson(firstModule.id, firstLesson.id);
@@ -136,35 +136,35 @@ export default function LearnCoursePage() {
       });
 
       if (!response.ok) {
-        throw new Error("Erreur lors du chargement de la leçon");
+        throw new Error("Erreur lors du chargement de la lesson");
       }
 
       const lessonData = await response.json();
       setCurrentLesson(lessonData);
 
-      // Trouver et définir le module actuel
+      // Find et set le module current
       const module = course?.modules.find(m => m.id === moduleId);
       if (module) {
         setCurrentModule(module);
       }
 
-      // Marquer la leçon comme commencée
+      // Mark la lesson comme started
       await updateProgress(lessonId, "IN_PROGRESS", 0);
     } catch (error: any) {
-      console.error("Erreur chargement leçon:", error);
+      console.error("Erreur chargement lesson:", error);
     }
   };
 
   const checkCertificateEligibility = (courseData: Course, progressData: any) => {
     if (!courseData || !progressData) return;
     
-    // Compter le total de leçons
+    // Count le total de lessons
     const totalLessons = courseData.modules.reduce(
       (total, module) => total + module.lessons.length, 
       0
     );
     
-    // Vérifier si toutes les leçons sont terminées
+    // Check si toutes les lessons sont completed
     setCanGenerateCertificate(progressData.progressPercentage === 100);
   };
 
@@ -210,7 +210,7 @@ export default function LearnCoursePage() {
         setUserProgress(progressData);
       }
     } catch (error) {
-      console.error("Erreur mise à jour progression:", error);
+      console.error("Erreur mise à jour progress:", error);
     }
   };
 
@@ -221,7 +221,7 @@ export default function LearnCoursePage() {
       setIsMarkingComplete(true);
       await updateProgress(currentLesson.id, "COMPLETED", 100);
       
-      // Passer à la leçon suivante
+      // Go à la lesson next
       navigateToNextLesson();
     } finally {
       setIsMarkingComplete(false);
@@ -233,12 +233,12 @@ export default function LearnCoursePage() {
 
     const currentLessonIndex = currentModule.lessons.findIndex(l => l.id === currentLesson.id);
     
-    // Vérifier s'il y a une leçon suivante dans le module actuel
+    // Check s'il y a une lesson next in the module current
     if (currentLessonIndex < currentModule.lessons.length - 1) {
       const nextLesson = currentModule.lessons[currentLessonIndex + 1];
       loadLesson(currentModule.id, nextLesson.id);
     } else {
-      // Passer au module suivant
+      // Go au module suivant
       const currentModuleIndex = course.modules.findIndex(m => m.id === currentModule.id);
       if (currentModuleIndex < course.modules.length - 1) {
         const nextModule = course.modules[currentModuleIndex + 1];
@@ -254,12 +254,12 @@ export default function LearnCoursePage() {
 
     const currentLessonIndex = currentModule.lessons.findIndex(l => l.id === currentLesson.id);
     
-    // Vérifier s'il y a une leçon précédente dans le module actuel
+    // Check s'il y a une lesson previous in the module current
     if (currentLessonIndex > 0) {
       const previousLesson = currentModule.lessons[currentLessonIndex - 1];
       loadLesson(currentModule.id, previousLesson.id);
     } else {
-      // Passer au module précédent
+      // Go au module précédent
       const currentModuleIndex = course.modules.findIndex(m => m.id === currentModule.id);
       if (currentModuleIndex > 0) {
         const previousModule = course.modules[currentModuleIndex - 1];
@@ -277,7 +277,7 @@ export default function LearnCoursePage() {
     const totalLessons = course.modules.reduce((total, module) => 
       total + module.lessons.length, 0);
     
-    // TODO: Calculer basé sur les leçons complétées
+    // TODO: Calculer basé sur les lessons complétées
     return 0;
   };
 
@@ -303,7 +303,7 @@ export default function LearnCoursePage() {
                   controls
                   className="w-full h-full"
                   src={currentLesson.videoUrl}
-                  poster="/api/placeholder/800/450"
+                  poster="/api/v1/placeholder/800/450"
                   preload="metadata"
                 >
                   Votre navigateur ne supporte pas la lecture vidéo.
@@ -585,7 +585,7 @@ export default function LearnCoursePage() {
               onClick={navigateToPreviousLesson}
               startContent={<Icons.chevronLeft className="w-4 h-4" />}
             >
-              Leçon précédente
+              Leçon previous
             </Button>
 
             {currentLesson && userProgress?.status !== "COMPLETED" && (
@@ -595,7 +595,7 @@ export default function LearnCoursePage() {
                 isLoading={isMarkingComplete}
                 startContent={!isMarkingComplete && <Icons.check className="w-4 h-4" />}
               >
-                Marquer comme terminé
+                Mark comme terminé
               </Button>
             )}
 
@@ -604,7 +604,7 @@ export default function LearnCoursePage() {
               onClick={navigateToNextLesson}
               endContent={<Icons.chevronRight className="w-4 h-4" />}
             >
-              Leçon suivante
+              Leçon next
             </Button>
           </div>
 
@@ -621,7 +621,7 @@ export default function LearnCoursePage() {
                       Félicitations !
                     </h3>
                     <p className="text-gray-600 dark:text-gray-400 font-ai-body mb-4">
-                      Vous avez terminé toutes les leçons de ce cours. Générez votre certificat de réussite !
+                      Vous avez terminé toutes les lessons de ce cours. Générez votre certificat de réussite !
                     </p>
                     <Button
                       variant="primary"

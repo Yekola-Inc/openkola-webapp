@@ -2,7 +2,7 @@
 import * as dotenv from 'dotenv';
 import AWS from '@aws-sdk/client-ses';
 
-// Charger les variables d'environnement
+// Load les variables d'environnement
 dotenv.config();
 
 async function testSESDirect() {

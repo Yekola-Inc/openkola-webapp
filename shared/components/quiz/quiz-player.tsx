@@ -36,7 +36,7 @@ export function QuizPlayer({ lessonId, onComplete }: QuizPlayerProps) {
   const [score, setScore] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Questions de démonstration - à remplacer par un appel API
+  // Demo questions - to be replaced by API call
   const demoQuestions: QuizQuestion[] = [
     {
       id: "1",
@@ -175,12 +175,78 @@ export function QuizPlayer({ lessonId, onComplete }: QuizPlayerProps) {
     setScore(finalScore);
     setShowResults(true);
     
-    const passed = finalScore >= 70; // Seuil de réussite à 70%
+    const passed = finalScore >= 70; // Passing threshold at 70%
     onComplete(passed, finalScore);
   };
 
   const currentQuestion = questions[currentQuestionIndex];
   const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+
+  const isAnswerValid = () => {
+    return selectedAnswers[currentQuestionIndex] !== -1;
+  };
+
+  const renderQuestionOptions = () => {
+    if (!currentQuestion) return null;
+
+    switch (currentQuestion.type) {
+      case "SINGLE_CHOICE":
+      case "MULTIPLE_CHOICE":
+        return currentQuestion.options.map((option, index) => (
+          <button
+            key={index}
+            onClick={() => handleAnswerSelect(index)}
+            className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
+              selectedAnswers[currentQuestionIndex] === index
+                ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+                : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                selectedAnswers[currentQuestionIndex] === index
+                  ? 'border-blue-500 bg-blue-500'
+                  : 'border-gray-400'
+              }`}>
+                {selectedAnswers[currentQuestionIndex] === index && (
+                  <Icons.check className="w-3 h-3 text-white" />
+                )}
+              </div>
+              <span className="text-gray-900 dark:text-white">{option}</span>
+            </div>
+          </button>
+        ));
+      
+      case "TRUE_FALSE":
+        return ["Vrai", "Faux"].map((option, index) => (
+          <button
+            key={index}
+            onClick={() => handleAnswerSelect(index)}
+            className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
+              selectedAnswers[currentQuestionIndex] === index
+                ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+                : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                selectedAnswers[currentQuestionIndex] === index
+                  ? 'border-blue-500 bg-blue-500'
+                  : 'border-gray-400'
+              }`}>
+                {selectedAnswers[currentQuestionIndex] === index && (
+                  <Icons.check className="w-3 h-3 text-white" />
+                )}
+              </div>
+              <span className="text-gray-900 dark:text-white">{option}</span>
+            </div>
+          </button>
+        ));
+      
+      default:
+        return null;
+    }
+  };
 
   if (isLoading) {
     return (
@@ -284,7 +350,7 @@ export function QuizPlayer({ lessonId, onComplete }: QuizPlayerProps) {
         <Progress value={progress} className="max-w-md mx-auto" color="primary" />
       </div>
 
-      {/* Question actuelle */}
+      {/* Question currentle */}
       <Card className="border border-gray-200 dark:border-gray-800 shadow-lg">
         <CardBody className="p-8">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-6 text-center">

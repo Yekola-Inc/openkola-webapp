@@ -125,7 +125,7 @@ export function ModuleManager({
                 onClick={handleAddModule}
                 startContent={<Icons.plus className="w-4 h-4" />}
               >
-                Créer le premier module
+                Create le premier module
               </Button>
             )}
           </CardBody>
@@ -165,7 +165,7 @@ export function ModuleManager({
                   
                   <div className="flex items-center space-x-2">
                     <span className="text-sm text-gray-500 dark:text-gray-500 font-ai-body">
-                      {module.lessons.length} leçon{module.lessons.length !== 1 ? "s" : ""}
+                      {module.lessons.length} lesson{module.lessons.length !== 1 ? "s" : ""}
                     </span>
                     <Icons.chevronDown className={`w-5 h-5 text-gray-400 transition-transform ${
                       expandedModule === module.id ? "rotate-180" : ""
@@ -174,11 +174,11 @@ export function ModuleManager({
                 </div>
               </CardHeader>
 
-              {/* Contenu du module (leçons) */}
+              {/* Contenu du module (lessons) */}
               {expandedModule === module.id && (
                 <CardBody className="pt-0 border-t border-gray-200 dark:border-gray-800">
                   <div className="space-y-3">
-                    {/* Liste des leçons */}
+                    {/* Liste des lessons */}
                     {module.lessons.map((lesson, lessonIndex) => (
                       <div
                         key={lesson.id}
@@ -229,7 +229,7 @@ export function ModuleManager({
                       </div>
                     ))}
 
-                    {/* Bouton d'ajout de leçon */}
+                    {/* Bouton d'ajout de lesson */}
                     {isEditable && (
                       <Button
                         variant="outline"
@@ -238,7 +238,7 @@ export function ModuleManager({
                         onClick={() => handleAddLesson(module.id)}
                         startContent={<Icons.plus className="w-4 h-4" />}
                       >
-                        Ajouter une leçon à ce module
+                        Ajouter une lesson à ce module
                       </Button>
                     )}
                   </div>

@@ -14,7 +14,7 @@ const USERS_DATA = [
     email: "amara.diallo@openkola.com",
     password: "OpenKola2025!",
     role: "CREATOR" as const,
-    bio: "Passionnée de langues mandingues, j'enseigne le bambara et le dioula depuis 15 ans. Originaire du Mali, je souhaite partager la richesse de ma culture avec le monde entier.",
+    bio: "Passionnée de langues mandingues, j'enseigne le bambara et le dioula depuis 15 ans. Originaire du Mali, je souhaite partager la richesse de ma culture with the monde entier.",
     country: "Mali",
     city: "Bamako",
     timezone: "GMT",
@@ -27,7 +27,7 @@ const USERS_DATA = [
     email: "kofi.asante@openkola.com", 
     password: "OpenKola2025!",
     role: "CREATOR" as const,
-    bio: "Linguiste et professeur d'université spécialisé dans les langues kwa. J'ai développé plusieurs méthodes d'apprentissage du twi et de l'ewe pour les débutants.",
+    bio: "Linguiste et professeur d'université spécialisé in thes langues kwa. J'ai développé plusieurs méthodes d'apprentissage du twi et de l'ewe pour les débutants.",
     country: "Ghana",
     city: "Accra",
     timezone: "GMT",
@@ -157,7 +157,7 @@ Le bambara (bamanankan) est parlé par plus de 6 millions de personnes en Afriqu
 ## Exercices
 
 1. **Présentez-vous** en bambara
-2. **Créez un dialogue** avec les formules apprises
+2. **Créez un dialogue** with thes formules apprises
 3. **Entraînez la prononciation** des tons`,
             type: "TEXT" as const,
             order: 1,
@@ -356,7 +356,7 @@ Le dioula est LA langue du commerce en Afrique de l'Ouest. Parlée par plus de 1
   {
     title: "Twi pour Tous - Découvrez la Langue du Ghana",
     slug: "twi-ghana-decouverte",
-    description: `# Akwaaba ! Bienvenue dans le Monde du Twi
+    description: `# Akwaaba ! Bienvenue in the Monde du Twi
 
 Le twi (ou akan) est la langue la plus parlée du Ghana avec plus de 9 millions de locuteurs natifs. Langue de la culture ashanti, elle vous connecte au cœur vibrant de l'Afrique de l'Ouest.
 
@@ -622,7 +622,7 @@ L'ewe est parlé par plus de 6 millions de personnes au Ghana, Togo et Bénin. L
 - **Nu ka wò le dɔdɔm?** = Que faites-vous ?
 - **Afe ka wò lé?** = Comment ça va ?
 
-## Hiérarchie Sociale dans les Salutations
+## Hiérarchie Sociale in thes Salutations
 
 ### Respect aux Aînés
 - **Tɔgbe** = Grand-père (titre respectueux)
@@ -650,7 +650,7 @@ L'ewe est parlé par plus de 6 millions de personnes au Ghana, Togo et Bénin. L
 ## Salutations Rituelles
 
 ### Contextes Sacrés
-- **Mɔ le afe nu le Trɔ̃xɔ̃ me?** = Comment allez-vous dans le shrine ?
+- **Mɔ le afe nu le Trɔ̃xɔ̃ me?** = Comment allez-vous in the shrine ?
 - **Togbuiwo le afe nu?** = Comment vont les ancêtres ?
 
 ### Festivals et Cérémonies
@@ -676,7 +676,7 @@ L'ewe est parlé par plus de 6 millions de personnes au Ghana, Togo et Bénin. L
 ### Protocole Strict
 - **Age avant jeunesse** - Toujours saluer les aînés en premier
 - **Statut social** - Utiliser les titres appropriés
-- **Temps accordé** - Ne jamais être pressé dans les salutations
+- **Temps accordé** - Ne jamais être pressé in thes salutations
 
 ## Exercices Culturels
 
@@ -714,7 +714,7 @@ async function createSlug(title: string): Promise<string> {
     .replace(/-+/g, '-')
     .trim();
 
-  // Vérifier l'unicité
+  // Check l'unicité
   let slug = baseSlug;
   let counter = 1;
   
@@ -759,7 +759,7 @@ async function main() {
     await prisma.notification.deleteMany();
     await prisma.user.deleteMany({ where: { role: 'CREATOR' } });
 
-    // 2. Créer les utilisateurs créateurs
+    // 2. Create les utilisateurs créateurs
     console.log("👥 Création des utilisateurs créateurs...");
     const createdUsers = [];
     
@@ -788,7 +788,7 @@ async function main() {
       console.log(`✅ Créé: ${user.firstName} ${user.lastName} (${user.email})`);
     }
 
-    // 3. Créer les cours avec modules et leçons
+    // 3. Create les cours avec modules et lessons
     console.log("📚 Création des cours...");
     
     for (const courseData of COURSES_DATA) {
@@ -819,7 +819,7 @@ async function main() {
 
       console.log(`📖 Créé cours: ${course.title} (${course.slug})`);
 
-      // Créer les modules pour ce cours
+      // Create les modules pour ce cours
       for (const moduleData of courseData.modules) {
         const module = await prisma.module.create({
           data: {
@@ -832,7 +832,7 @@ async function main() {
 
         console.log(`  📁 Module: ${module.title}`);
 
-        // Créer les leçons pour ce module
+        // Create les lessons pour ce module
         for (const lessonData of moduleData.lessons) {
           const lesson = await prisma.lesson.create({
             data: {
@@ -848,7 +848,7 @@ async function main() {
 
           console.log(`    📝 Leçon: ${lesson.title} ${lessonData.isPreview ? '(PREVIEW)' : ''}`);
 
-          // Marquer certaines leçons comme preview
+          // Mark certaines lessons comme preview
           if (lessonData.isPreview) {
             await prisma.course.update({
               where: { id: course.id },
@@ -861,7 +861,7 @@ async function main() {
       }
     }
 
-    // 4. Créer quelques inscriptions d'exemple
+    // 4. Create quelques inscriptions d'exemple
     console.log("🎓 Création d'inscriptions d'exemple...");
     const allCourses = await prisma.course.findMany();
     
@@ -884,7 +884,7 @@ async function main() {
       }
     }
 
-    // 5. Créer quelques avis
+    // 5. Create quelques avis
     console.log("⭐ Création d'avis...");
     for (let i = 0; i < 15; i++) {
       const randomCourse = allCourses[Math.floor(Math.random() * allCourses.length)];

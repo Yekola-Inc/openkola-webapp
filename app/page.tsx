@@ -13,14 +13,14 @@ export default function HomePage() {
   const router = useRouter();
   const { user, isLoading } = useAuth();
 
-  // Rediriger si déjà connecté
+  // Redirect if already logged in
   useEffect(() => {
     if (!isLoading && user) {
       router.push("/catalog");
     }
   }, [user, isLoading, router]);
 
-  // Afficher un loader pendant la vérification d'auth
+  // Show loader during auth verification
   if (isLoading) {
     return (
       <div className="min-h-screen bg-white dark:bg-black flex items-center justify-center">
@@ -29,7 +29,7 @@ export default function HomePage() {
     );
   }
 
-  // Ne pas afficher si déjà connecté (redirection en cours)
+  // Don't show if already logged in (redirect in progress)
   if (user) {
     return null;
   }

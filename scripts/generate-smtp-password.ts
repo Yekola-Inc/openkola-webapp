@@ -8,7 +8,7 @@ function generateSMTPPassword(secretAccessKey: string, region: string = 'us-east
   const message = 'SendRawEmail';
   const versionInBytes = Buffer.from([0x04]);
   
-  // Créer la signature
+  // Create la signature
   const signature = crypto.createHmac('sha256', secretAccessKey)
     .update(message)
     .digest();

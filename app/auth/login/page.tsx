@@ -32,7 +32,7 @@ export default function LoginPage() {
     setError("");
 
     try {
-      const response = await fetch("/api/auth/login", {
+      const response = await fetch("/api/v1/auth/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -43,11 +43,11 @@ export default function LoginPage() {
       const result = await response.json();
 
       if (result.success) {
-        // Rafraîchir l'état utilisateur
+        // Refresh l'état utilisateur
         await refreshUser();
         router.push("/catalog");
       } else {
-        // Vérifier si une vérification d'email est requise
+        // Check si une vérification d'email est requise
         if (result.requiresVerification) {
           // Stocker l'email dans localStorage pour l'utiliser dans la page de vérification
           localStorage.setItem("verificationEmail", result.email);
@@ -82,7 +82,7 @@ export default function LoginPage() {
     );
   }
 
-  // Ne pas afficher si déjà connecté (redirection en cours)
+  // Ne pas afficher si déjà connecté (redirection in progress)
   if (user) {
     return null;
   }

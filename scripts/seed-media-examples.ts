@@ -80,7 +80,7 @@ async function seedMediaExamples() {
   console.log("🎬 Démarrage du seed des médias exemples...");
 
   try {
-    // Récupérer les utilisateurs créateurs
+    // Fetch les utilisateurs créateurs
     const creators = await prisma.user.findMany({
       where: {
         email: {
@@ -93,7 +93,7 @@ async function seedMediaExamples() {
       throw new Error("Aucun créateur trouvé. Exécutez d'abord le seed des cours.");
     }
 
-    // Récupérer tous les cours et leurs leçons
+    // Fetch tous les cours et leurs lessons
     const courses = await prisma.course.findMany({
       include: {
         modules: {
@@ -106,7 +106,7 @@ async function seedMediaExamples() {
 
     console.log(`📚 ${courses.length} cours trouvés`);
 
-    // Créer les médias exemples
+    // Create les médias exemples
     console.log("📎 Création des médias...");
     
     const mediaPromises = SAMPLE_MEDIA.map((mediaData, index) => {
@@ -121,14 +121,14 @@ async function seedMediaExamples() {
     const createdMedia = await Promise.all(mediaPromises);
     console.log(`✅ ${createdMedia.length} médias créés`);
 
-    // Attacher les médias aux leçons
-    console.log("🔗 Attachement des médias aux leçons...");
+    // Attacher les médias aux lessons
+    console.log("🔗 Attachement des médias aux lessons...");
     let attachmentCount = 0;
 
     for (const course of courses) {
       for (const module of course.modules) {
         for (const lesson of module.lessons) {
-          // Attacher 1-3 médias aléatoires à chaque leçon
+          // Attacher 1-3 médias aléatoires à chaque lesson
           const numMedia = Math.floor(Math.random() * 3) + 1;
           const randomMedia = createdMedia
             .sort(() => 0.5 - Math.random())

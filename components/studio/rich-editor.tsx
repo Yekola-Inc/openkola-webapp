@@ -178,7 +178,7 @@ const ImageUploadPopover: React.FC<{ editor: Editor }> = ({ editor }) => {
       formData.append("file", file);
       formData.append("category", "image");
 
-      const response = await fetch("/api/upload/media", {
+      const response = await fetch("/api/v1/upload/media", {
         method: "POST",
         body: formData,
       });

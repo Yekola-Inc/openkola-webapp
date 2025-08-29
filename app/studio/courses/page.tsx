@@ -59,7 +59,7 @@ export default function CoursesPage() {
   const t = useTranslations();
   const { openDrawer } = useCourseDrawer();
 
-  // Vérifier les permissions
+  // Check permissions
   useEffect(() => {
     if (!user) {
       router.push("/auth/login");
