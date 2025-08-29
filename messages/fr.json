@@ -348,6 +348,7 @@
     "personalInfo": "Informations personnelles",
     "accountStatus": "Statut du compte",
     "accountDetails": "Détails du Compte",
+    "accountType": "Type de Compte",
     "learningStats": "Statistiques d'apprentissage",
     "firstName": "Prénom",
     "lastName": "Nom",
