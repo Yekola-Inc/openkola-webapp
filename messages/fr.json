@@ -212,6 +212,8 @@
     "generateCertificate": "Générer mon certificat"
   },
   "studio": {
+    "title": "Content Studio",
+    "description": "Créez et gérez votre contenu éducatif avec des outils puissants",
     "createCourse": "Créer un Cours",
     "editCourse": "Modifier le Cours",
     "courseTitle": "Titre du Cours",
@@ -229,7 +231,114 @@
     "draft": "Brouillon",
     "published": "Publié",
     "uploadResources": "Télécharger des Ressources",
-    "description": "Créez et gérez votre contenu éducatif avec des outils puissants"
+    "stats": {
+      "totalCourses": "Total des cours",
+      "publishedCourses": "Cours publiés",
+      "students": "Étudiants",
+      "averageRating": "Note moyenne"
+    },
+    "recentCourses": "Mes cours récents",
+    "viewAllCourses": "Voir tous les cours",
+    "noCourses": "Aucun cours pour le moment",
+    "noCoursesDescription": "Créez votre premier cours et commencez à partager vos connaissances.",
+    "quickActions": {
+      "createCourse": "Créer un cours",
+      "createCourseDesc": "Commencez à créer du contenu éducatif",
+      "manageCourses": "Gérer mes cours",
+      "manageCoursesDesc": "Modifiez et organisez vos cours existants",
+      "analytics": "Analytiques",
+      "analyticsDesc": "Suivez les performances de vos cours"
+    },
+    "courseStatus": {
+      "published": "Publié",
+      "draft": "Brouillon"
+    },
+    "courseInfo": {
+      "lastModified": "Modifié le",
+      "modules": "modules",
+      "students": "étudiants"
+    },
+    "error": {
+      "loadingData": "Erreur lors du chargement des données",
+      "retry": "Réessayer"
+    },
+    "module": {
+      "create": "Nouveau module",
+      "edit": "Modifier le module",
+      "title": "Titre du module",
+      "titleRequired": "Le titre est requis",
+      "titleTooLong": "Le titre ne peut pas dépasser 200 caractères",
+      "description": "Description du module",
+      "descriptionTooLong": "La description ne peut pas dépasser 1000 caractères",
+      "order": "Ordre",
+      "orderPositive": "L'ordre doit être un nombre positif",
+      "save": "Enregistrer le module",
+      "saving": "Enregistrement...",
+      "operationError": "Erreur lors de l'opération"
+    },
+    "lesson": {
+      "create": "Nouvelle leçon",
+      "edit": "Modifier la leçon",
+      "title": "Titre de la leçon",
+      "titleRequired": "Le titre est requis",
+      "titleTooLong": "Le titre ne peut pas dépasser 200 caractères",
+      "description": "Description de la leçon",
+      "descriptionTooLong": "La description ne peut pas dépasser 1000 caractères",
+      "type": "Type de leçon",
+      "typeRequired": "Le type est requis",
+      "content": "Contenu de la leçon",
+      "duration": "Durée (minutes)",
+      "durationPositive": "La durée doit être un nombre positif",
+      "order": "Ordre",
+      "orderPositive": "L'ordre doit être un nombre positif",
+      "save": "Enregistrer la leçon",
+      "saving": "Enregistrement...",
+      "operationError": "Erreur lors de l'opération",
+      "types": {
+        "TEXT": "Texte",
+        "VIDEO": "Vidéo",
+        "AUDIO": "Audio",
+        "QUIZ": "Quiz",
+        "INTERACTIVE": "Interactif"
+      }
+    }
+  },
+  "modal": {
+    "confirmation": {
+      "title": "Confirmation",
+      "cancel": "Annuler",
+      "confirm": "Confirmer"
+    },
+    "progressShare": {
+      "title": "Partager ma progression",
+      "subtitle": "Célébrez vos réussites !",
+      "customMessage": "Message personnalisé (optionnel)",
+      "messagePlaceholder": "Ajoutez votre propre message...",
+      "previewTitle": "Aperçu du partage:",
+      "progressText": "Je viens de {action} le cours \"{courseName}\" sur OpenKola !",
+      "progressActions": {
+        "completed": "terminer",
+        "progressed": "progresser dans"
+      },
+      "stats": {
+        "progress": "Progression: {percent}%",
+        "lessons": "Leçons terminées: {completed}/{total}",
+        "streak": "Série: {days} jours",
+        "certificate": "Certificat obtenu !",
+        "completed": "{percent}% terminé",
+        "lessonsCount": "{completed}/{total} leçons",
+        "streakDays": "{days} jours"
+      },
+      "actions": {
+        "cancel": "Annuler",
+        "copy": "Copier",
+        "share": "Partager"
+      },
+      "messages": {
+        "copied": "Texte copié dans le presse-papiers !",
+        "shareError": "Erreur lors du partage"
+      }
+    }
   },
   "profile": {
     "title": "Mon Profil",

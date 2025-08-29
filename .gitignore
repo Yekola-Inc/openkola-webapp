@@ -72,4 +72,4 @@ docker-compose.test.yml
 *.backup
 *.swp
 *.swo
-*~
+*.drawio
