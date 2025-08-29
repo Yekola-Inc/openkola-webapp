@@ -114,7 +114,7 @@ export default function StudioPage() {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-3xl font-ai-title font-bold text-black dark:text-white">
-              Content Studio
+              {t("studio.title")}
             </h1>
             <p className="text-gray-600 dark:text-gray-400 font-ai-body mt-1">
               {t("studio.description")}
@@ -149,7 +149,7 @@ export default function StudioPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-ai-body text-gray-600 dark:text-gray-400">
-                      Total des cours
+                      {t("studio.stats.totalCourses")}
                     </p>
                     <p className="text-2xl font-ai-title font-bold text-black dark:text-white">
                       {stats.totalCourses}
@@ -167,7 +167,7 @@ export default function StudioPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-ai-body text-gray-600 dark:text-gray-400">
-                      Cours publiés
+                      {t("studio.stats.publishedCourses")}
                     </p>
                     <p className="text-2xl font-ai-title font-bold text-black dark:text-white">
                       {stats.publishedCourses}
@@ -185,7 +185,7 @@ export default function StudioPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-ai-body text-gray-600 dark:text-gray-400">
-                      Étudiants
+                      {t("studio.stats.students")}
                     </p>
                     <p className="text-2xl font-ai-title font-bold text-black dark:text-white">
                       {stats.totalStudents}
@@ -203,7 +203,7 @@ export default function StudioPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-ai-body text-gray-600 dark:text-gray-400">
-                      Note moyenne
+                      {t("studio.stats.averageRating")}
                     </p>
                     <p className="text-2xl font-ai-title font-bold text-black dark:text-white">
                       {stats.averageRating > 0 ? stats.averageRating.toFixed(1) : "—"}
@@ -222,13 +222,13 @@ export default function StudioPage() {
         <div className="mb-8">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-xl font-ai-title font-semibold text-black dark:text-white">
-              Mes cours récents
+              {t("studio.recentCourses")}
             </h2>
             <Button
               variant="outline"
               onClick={() => router.push("/studio/courses")}
             >
-              Voir tous les cours
+              {t("studio.viewAllCourses")}
             </Button>
           </div>
 
@@ -278,17 +278,17 @@ export default function StudioPage() {
                           ? "bg-green-100 dark:bg-green-900/20 text-green-600"
                           : "bg-gray-100 dark:bg-gray-900/50 text-gray-600 dark:text-gray-400"
                       }`}>
-                        {course.status === "PUBLISHED" ? "Publié" : "Brouillon"}
+                        {course.status === "PUBLISHED" ? t("studio.courseStatus.published") : t("studio.courseStatus.draft")}
                       </div>
                     </div>
                     
                     <p className="text-sm font-ai-body text-gray-600 dark:text-gray-400 mb-3">
-                      Modifié le {formatDate(course.updatedAt)}
+                      {t("studio.courseInfo.lastModified")} {formatDate(course.updatedAt)}
                     </p>
                     
                     <div className="flex items-center justify-between text-sm font-ai-body text-gray-500 dark:text-gray-500">
-                      <span>{course._count.modules} modules</span>
-                      <span>{course._count.enrollments} étudiants</span>
+                      <span>{course._count.modules} {t("studio.courseInfo.modules")}</span>
+                      <span>{course._count.enrollments} {t("studio.courseInfo.students")}</span>
                     </div>
                   </CardBody>
                 </Card>
@@ -299,10 +299,10 @@ export default function StudioPage() {
               <CardBody className="p-12 text-center">
                 <Icons.bookOpen className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                 <h3 className="text-lg font-ai-title font-semibold text-black dark:text-white mb-2">
-                  Aucun cours pour le moment
+                  {t("studio.noCourses")}
                 </h3>
                 <p className="text-gray-600 dark:text-gray-400 font-ai-body mb-6">
-                  Créez votre premier cours et commencez à partager vos connaissances.
+                  {t("studio.noCoursesDescription")}
                 </p>
                 <Button
                   variant="primary"
@@ -328,10 +328,10 @@ export default function StudioPage() {
                 <Icons.plus className="w-6 h-6 text-ai" />
               </div>
               <h3 className="font-ai-title font-semibold text-black dark:text-white mb-2">
-                Créer un cours
+                {t("studio.quickActions.createCourse")}
               </h3>
               <p className="text-sm font-ai-body text-gray-600 dark:text-gray-400">
-                Commencez à créer du contenu éducatif
+                {t("studio.quickActions.createCourseDesc")}
               </p>
             </CardBody>
           </Card>
@@ -346,10 +346,10 @@ export default function StudioPage() {
                 <Icons.bookOpen className="w-6 h-6 text-blue-600" />
               </div>
               <h3 className="font-ai-title font-semibold text-black dark:text-white mb-2">
-                Gérer mes cours
+                {t("studio.quickActions.manageCourses")}
               </h3>
               <p className="text-sm font-ai-body text-gray-600 dark:text-gray-400">
-                Modifiez et organisez vos cours existants
+                {t("studio.quickActions.manageCoursesDesc")}
               </p>
             </CardBody>
           </Card>
@@ -364,10 +364,10 @@ export default function StudioPage() {
                 <Icons.chartBar className="w-6 h-6 text-purple-600" />
               </div>
               <h3 className="font-ai-title font-semibold text-black dark:text-white mb-2">
-                Analytiques
+                {t("studio.quickActions.analytics")}
               </h3>
               <p className="text-sm font-ai-body text-gray-600 dark:text-gray-400">
-                Suivez les performances de vos cours
+                {t("studio.quickActions.analyticsDesc")}
               </p>
             </CardBody>
           </Card>
@@ -385,7 +385,7 @@ export default function StudioPage() {
                   size="sm"
                   onClick={loadDashboardData}
                 >
-                  Réessayer
+                  {t("studio.error.retry")}
                 </Button>
               </div>
             </CardBody>

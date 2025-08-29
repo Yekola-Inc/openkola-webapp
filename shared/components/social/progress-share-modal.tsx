@@ -5,6 +5,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Icons } from "@/shared/components/icons";
 import { Card, CardBody } from "@heroui/card";
 import { Chip } from "@heroui/chip";
+import { useTranslations } from "next-intl";
 
 // ========================================
 // TYPES
@@ -36,16 +37,21 @@ export function ProgressShareModal({
 }: ProgressShareModalProps) {
   const [customMessage, setCustomMessage] = useState("");
   const [isSharing, setIsSharing] = useState(false);
+  const t = useTranslations();
 
   const generateShareText = () => {
+    const action = progressData.certificateEarned 
+      ? t('modal.progressShare.progressActions.completed')
+      : t('modal.progressShare.progressActions.progressed');
+    
     const baseMessage = customMessage || 
-      `🎉 Je viens de ${progressData.certificateEarned ? 'terminer' : 'progresser dans'} le cours "${progressData.courseName}" sur OpenKola !`;
+      `🎉 ${t('modal.progressShare.progressText', { action, courseName: progressData.courseName })}`;
 
     const stats = [
-      `📚 Progression: ${progressData.progress}%`,
-      `✅ Leçons terminées: ${progressData.completedLessons}/${progressData.totalLessons}`,
-      progressData.currentStreak > 0 ? `🔥 Série: ${progressData.currentStreak} jours` : null,
-      progressData.certificateEarned ? "🏆 Certificat obtenu !" : null
+      `📚 ${t('modal.progressShare.stats.progress', { percent: progressData.progress })}`,
+      `✅ ${t('modal.progressShare.stats.lessons', { completed: progressData.completedLessons, total: progressData.totalLessons })}`,
+      progressData.currentStreak > 0 ? `🔥 ${t('modal.progressShare.stats.streak', { days: progressData.currentStreak })}` : null,
+      progressData.certificateEarned ? `🏆 ${t('modal.progressShare.stats.certificate')}` : null
     ].filter(Boolean);
 
     return `${baseMessage}\n\n${stats.join('\n')}\n\n#OpenKola #Apprentissage #Langues`;
@@ -59,7 +65,7 @@ export function ProgressShareModal({
       switch (platform) {
         case "copy":
           await navigator.clipboard.writeText(shareText);
-          alert("Texte copié dans le presse-papiers !");
+          alert(t('modal.progressShare.messages.copied'));
           break;
         case "twitter":
           const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
@@ -68,7 +74,7 @@ export function ProgressShareModal({
       }
     } catch (error) {
       console.error("Erreur lors du partage:", error);
-      alert("Erreur lors du partage");
+      alert(t('modal.progressShare.messages.shareError'));
     } finally {
       setIsSharing(false);
     }
@@ -83,10 +89,10 @@ export function ProgressShareModal({
           <div className="flex items-center justify-between mb-6">
             <div>
               <h2 className="text-xl font-ai-title font-bold text-black dark:text-white">
-                Partager ma progression
+                {t('modal.progressShare.title')}
               </h2>
               <p className="text-sm text-gray-600 dark:text-gray-400">
-                Célébrez vos réussites !
+                {t('modal.progressShare.subtitle')}
               </p>
             </div>
             <Button
@@ -116,14 +122,14 @@ export function ProgressShareModal({
                     </h3>
                     <div className="flex items-center gap-2 flex-wrap">
                       <Chip size="sm" variant="flat" color="primary">
-                        {progressData.progress}% terminé
+                        {t('modal.progressShare.stats.completed', { percent: progressData.progress })}
                       </Chip>
                       <Chip size="sm" variant="flat">
-                        {progressData.completedLessons}/{progressData.totalLessons} leçons
+                        {t('modal.progressShare.stats.lessonsCount', { completed: progressData.completedLessons, total: progressData.totalLessons })}
                       </Chip>
                       {progressData.currentStreak > 0 && (
                         <Chip size="sm" variant="flat" className="bg-orange-100 text-orange-700">
-                          🔥 {progressData.currentStreak} jours
+                          🔥 {t('modal.progressShare.stats.streakDays', { days: progressData.currentStreak })}
                         </Chip>
                       )}
                     </div>
@@ -135,13 +141,13 @@ export function ProgressShareModal({
             {/* Message personnalisé */}
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Message personnalisé (optionnel)
+                {t('modal.progressShare.customMessage')}
               </label>
               <textarea
                 className="w-full p-3 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-black text-black dark:text-white resize-none focus:outline-none focus:ring-2 focus:ring-ai/20 focus:border-ai"
                 value={customMessage}
                 onChange={(e) => setCustomMessage(e.target.value)}
-                placeholder="Ajoutez votre propre message..."
+                placeholder={t('modal.progressShare.messagePlaceholder')}
                 rows={3}
               />
             </div>
@@ -149,7 +155,7 @@ export function ProgressShareModal({
             {/* Aperçu du message */}
             <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
               <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Aperçu du partage:
+                {t('modal.progressShare.previewTitle')}
               </h4>
               <div className="text-sm text-gray-600 dark:text-gray-400 whitespace-pre-line">
                 {generateShareText()}
@@ -163,7 +169,7 @@ export function ProgressShareModal({
               variant="ghost"
               onClick={onClose}
             >
-              Annuler
+              {t('modal.progressShare.actions.cancel')}
             </Button>
             <Button
               variant="outline"
@@ -171,14 +177,14 @@ export function ProgressShareModal({
               isLoading={isSharing}
               startContent={<Icons.downloadIcon className="w-4 h-4" />}
             >
-              Copier
+              {t('modal.progressShare.actions.copy')}
             </Button>
             <Button
               variant="primary"
               onClick={() => handleShare("twitter")}
               isLoading={isSharing}
             >
-              Partager
+              {t('modal.progressShare.actions.share')}
             </Button>
           </div>
         </div>

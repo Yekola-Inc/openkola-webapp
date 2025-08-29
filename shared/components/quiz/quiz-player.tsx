@@ -9,9 +9,15 @@ import { Progress } from "@heroui/progress";
 interface QuizQuestion {
   id: string;
   question: string;
+  type: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "TRUE_FALSE" | "DRAG_DROP" | "ORDER";
   options: string[];
-  correctAnswer: number;
+  correctAnswer: number | number[]; // Single number for single choice, array for multiple choice
   explanation?: string;
+  image?: string;
+  audio?: string;
+  hints?: string[];
+  timeLimit?: number; // in seconds
+  weight?: number; // for scoring
 }
 
 interface QuizPlayerProps {
@@ -22,7 +28,10 @@ interface QuizPlayerProps {
 export function QuizPlayer({ lessonId, onComplete }: QuizPlayerProps) {
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [selectedAnswers, setSelectedAnswers] = useState<number[]>([]);
+  const [selectedAnswers, setSelectedAnswers] = useState<(number | number[])[]>([]);
+  const [draggedItems, setDraggedItems] = useState<string[]>([]);
+  const [showHint, setShowHint] = useState(false);
+  const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
   const [showResults, setShowResults] = useState(false);
   const [score, setScore] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
@@ -31,13 +40,16 @@ export function QuizPlayer({ lessonId, onComplete }: QuizPlayerProps) {
   const demoQuestions: QuizQuestion[] = [
     {
       id: "1",
+      type: "SINGLE_CHOICE",
       question: "Comment dit-on 'Bonjour' en bambara ?",
       options: ["I ni ce", "A ni ce", "An ni ce", "N ni ce"],
       correctAnswer: 0,
-      explanation: "'I ni ce' est la salutation standard en bambara, signifiant 'Bonjour' ou 'Salut'."
+      explanation: "'I ni ce' est la salutation standard en bambara, signifiant 'Bonjour' ou 'Salut'.",
+      hints: ["C'est une salutation très courante", "Commence par 'I'"]
     },
     {
-      id: "2", 
+      id: "2",
+      type: "SINGLE_CHOICE",
       question: "Quelle est la réponse appropriée à 'I ni ce' ?",
       options: ["Merci", "I ni ce", "Au revoir", "Bonsoir"],
       correctAnswer: 1,
@@ -45,10 +57,27 @@ export function QuizPlayer({ lessonId, onComplete }: QuizPlayerProps) {
     },
     {
       id: "3",
-      question: "Comment dit-on 'Merci' en bambara ?",
-      options: ["I ka kɛnɛ", "A ka kɛnɛ", "Bara ka kɛnɛ", "I ni baara"],
+      type: "MULTIPLE_CHOICE",
+      question: "Sélectionnez toutes les expressions de politesse en bambara :",
+      options: ["I ka kɛnɛ (Merci)", "I ni ce (Bonjour)", "Ka ta (Au revoir)", "Hello (Bonjour)"],
+      correctAnswer: [0, 1, 2],
+      explanation: "Toutes les expressions bambara sont correctes. 'Hello' est un mot anglais."
+    },
+    {
+      id: "4",
+      type: "TRUE_FALSE",
+      question: "En bambara, 'I ka kɛnɛ' signifie littéralement 'c'est bon'.",
+      options: ["Vrai", "Faux"],
       correctAnswer: 0,
-      explanation: "'I ka kɛnɛ' signifie 'Merci' en bambara, littéralement 'c'est bon'."
+      explanation: "C'est exact ! 'I ka kɛnɛ' signifie littéralement 'c'est bon' et s'utilise pour dire merci."
+    },
+    {
+      id: "5",
+      type: "ORDER",
+      question: "Ordonnez ces mots pour former une phrase correcte en bambara :",
+      options: ["ni", "I", "baara", "ka"],
+      correctAnswer: [1, 0, 3, 2], // I ni ka baara (Bonjour, comment allez-vous?)
+      explanation: "La phrase correcte est 'I ni ka baara' qui signifie 'Comment allez-vous ?'."
     }
   ];
 
@@ -56,15 +85,48 @@ export function QuizPlayer({ lessonId, onComplete }: QuizPlayerProps) {
     // Simuler le chargement des questions
     setTimeout(() => {
       setQuestions(demoQuestions);
-      setSelectedAnswers(new Array(demoQuestions.length).fill(-1));
+      setSelectedAnswers(new Array(demoQuestions.length).fill(null));
       setIsLoading(false);
     }, 500);
   }, [lessonId]);
 
   const handleAnswerSelect = (answerIndex: number) => {
+    const currentQuestion = questions[currentQuestionIndex];
     const newAnswers = [...selectedAnswers];
-    newAnswers[currentQuestionIndex] = answerIndex;
+    
+    if (currentQuestion.type === "MULTIPLE_CHOICE") {
+      const currentSelections = (newAnswers[currentQuestionIndex] as number[]) || [];
+      const isSelected = currentSelections.includes(answerIndex);
+      
+      if (isSelected) {
+        newAnswers[currentQuestionIndex] = currentSelections.filter(i => i !== answerIndex);
+      } else {
+        newAnswers[currentQuestionIndex] = [...currentSelections, answerIndex];
+      }
+    } else {
+      newAnswers[currentQuestionIndex] = answerIndex;
+    }
+    
     setSelectedAnswers(newAnswers);
+  };
+
+  const handleOrderChange = (newOrder: number[]) => {
+    const newAnswers = [...selectedAnswers];
+    newAnswers[currentQuestionIndex] = newOrder;
+    setSelectedAnswers(newAnswers);
+  };
+
+  const isAnswerSelected = (answerIndex: number): boolean => {
+    const currentAnswer = selectedAnswers[currentQuestionIndex];
+    const currentQuestion = questions[currentQuestionIndex];
+    
+    if (!currentAnswer) return false;
+    
+    if (currentQuestion.type === "MULTIPLE_CHOICE") {
+      return (currentAnswer as number[]).includes(answerIndex);
+    }
+    
+    return currentAnswer === answerIndex;
   };
 
   const handleNext = () => {
@@ -84,8 +146,28 @@ export function QuizPlayer({ lessonId, onComplete }: QuizPlayerProps) {
   const handleFinish = () => {
     let correctCount = 0;
     questions.forEach((question, index) => {
-      if (selectedAnswers[index] === question.correctAnswer) {
-        correctCount++;
+      const userAnswer = selectedAnswers[index];
+      const correctAnswer = question.correctAnswer;
+      
+      if (question.type === "MULTIPLE_CHOICE") {
+        const userSelections = userAnswer as number[] || [];
+        const correctSelections = correctAnswer as number[];
+        
+        if (userSelections.length === correctSelections.length &&
+            userSelections.every(ans => correctSelections.includes(ans))) {
+          correctCount += question.weight || 1;
+        }
+      } else if (question.type === "ORDER") {
+        const userOrder = userAnswer as number[] || [];
+        const correctOrder = correctAnswer as number[];
+        
+        if (JSON.stringify(userOrder) === JSON.stringify(correctOrder)) {
+          correctCount += question.weight || 1;
+        }
+      } else {
+        if (userAnswer === correctAnswer) {
+          correctCount += question.weight || 1;
+        }
       }
     });
 
@@ -210,30 +292,7 @@ export function QuizPlayer({ lessonId, onComplete }: QuizPlayerProps) {
           </h3>
 
           <div className="space-y-3">
-            {currentQuestion.options.map((option, index) => (
-              <button
-                key={index}
-                onClick={() => handleAnswerSelect(index)}
-                className={`w-full p-4 text-left rounded-lg border-2 transition-all ${
-                  selectedAnswers[currentQuestionIndex] === index
-                    ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300'
-                    : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 text-gray-700 dark:text-gray-300'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${
-                    selectedAnswers[currentQuestionIndex] === index
-                      ? 'border-blue-500 bg-blue-500'
-                      : 'border-gray-300 dark:border-gray-600'
-                  }`}>
-                    {selectedAnswers[currentQuestionIndex] === index && (
-                      <Icons.check className="w-3 h-3 text-white" />
-                    )}
-                  </div>
-                  <span className="font-medium">{option}</span>
-                </div>
-              </button>
-            ))}
+            {renderQuestionOptions()}
           </div>
         </CardBody>
       </Card>
@@ -264,20 +323,33 @@ export function QuizPlayer({ lessonId, onComplete }: QuizPlayerProps) {
           ))}
         </div>
 
-        <Button
-          variant={currentQuestionIndex === questions.length - 1 ? "primary" : "outline"}
-          onClick={handleNext}
-          disabled={selectedAnswers[currentQuestionIndex] === -1}
-          endContent={
-            currentQuestionIndex === questions.length - 1 ? (
-              <Icons.check className="w-4 h-4" />
-            ) : (
-              <Icons.chevronRight className="w-4 h-4" />
-            )
-          }
-        >
-          {currentQuestionIndex === questions.length - 1 ? 'Terminer' : 'Suivant'}
-        </Button>
+        <div className="flex items-center gap-2">
+          {currentQuestion.hints && currentQuestion.hints.length > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowHint(!showHint)}
+              startContent={<Icons.lightBulb className="w-4 h-4" />}
+            >
+              Indice
+            </Button>
+          )}
+          
+          <Button
+            variant={currentQuestionIndex === questions.length - 1 ? "primary" : "outline"}
+            onClick={handleNext}
+            disabled={!isAnswerValid()}
+            endContent={
+              currentQuestionIndex === questions.length - 1 ? (
+                <Icons.check className="w-4 h-4" />
+              ) : (
+                <Icons.chevronRight className="w-4 h-4" />
+              )
+            }
+          >
+            {currentQuestionIndex === questions.length - 1 ? 'Terminer' : 'Suivant'}
+          </Button>
+        </div>
       </div>
     </div>
   );
