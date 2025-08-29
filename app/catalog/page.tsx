@@ -10,8 +10,7 @@ import { Input } from "@heroui/input";
 import { Select, SelectItem } from "@heroui/select";
 import { Chip } from "@heroui/chip";
 import { useTranslations } from "@/contexts/i18n-context";
-import { OpenKolaAIFab } from "@/shared/components/ai/openkola-ai-fab";
-import { useOpenKolaAI } from "@/contexts/openkola-ai-context";
+import { CourseAssistant } from "@/shared/components/ai/course-assistant";
 import { SearchBar } from "@/shared/components/catalog/search-bar";
 import { AdvancedFilters } from "@/shared/components/catalog/advanced-filters";
 import { useRef } from "react";
@@ -74,190 +73,23 @@ interface SearchFilters {
 // COMPOSANT PRINCIPAL
 // ========================================
 
-// AI Course Chat Sidebar Component
-function AICourseChatSidebar({ courses }: { courses: Course[] }) {
-  const { messages, isLoading, sendMessage } = useOpenKolaAI();
-  const [inputValue, setInputValue] = useState("");
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const t = useTranslations();
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!inputValue.trim() || isLoading) return;
-
-    const message = inputValue.trim();
-    setInputValue("");
-    await sendMessage(message);
-  };
-
-  const handleQuickQuestion = async (question: string) => {
-    setInputValue(question);
-    await sendMessage(question);
-  };
-
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
-
-  return (
-    <aside className="hidden xl:block w-96 flex-shrink-0 border-l border-gray-200 dark:border-gray-800 bg-white dark:bg-black fixed right-0 top-16 bottom-0 z-20">
-      <div className="flex flex-col h-full">
-        {/* Chat Header */}
-        <div className="p-4 border-b border-gray-200 dark:border-gray-800">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-ai dark:bg-ai-600 flex items-center justify-center">
-              <Icons.sparkles className="w-5 h-5 text-ai-foreground dark:text-white" />
-            </div>
-            <div>
-              <h3 className="font-mono font-semibold text-black dark:text-white">OpenKola AI</h3>
-              <p className="text-xs font-mono text-gray-600 dark:text-gray-400">{t('catalog.aiAssistant')}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Chat Messages */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
-          {/* AI Welcome Message */}
-          {messages.length === 0 && (
-            <div className="flex items-start gap-3">
-              <div className="w-6 h-6 bg-black dark:bg-white flex items-center justify-center flex-shrink-0 mt-1">
-                <Icons.sparkles className="w-3 h-3 text-white dark:text-black" />
-              </div>
-              <div className="flex-1">
-                <div className="bg-gray-100 dark:bg-gray-900 p-3 border border-gray-200 dark:border-gray-800">
-                  <p className="text-sm font-mono text-black dark:text-white leading-relaxed">
-                    {t('catalog.aiWelcome')}
-                  </p>
-                  <ul className="mt-2 text-xs font-mono text-gray-600 dark:text-gray-400 space-y-1">
-                    <li>{t('catalog.aiFindCourses')}</li>
-                    <li>{t('catalog.aiRecommendPaths')}</li>
-                    <li>{t('catalog.aiAnswerQuestions')}</li>
-                    <li>{t('catalog.aiSuggestLevels')}</li>
-                  </ul>
-                </div>
-                <p className="text-xs font-mono text-gray-500 dark:text-gray-500 mt-1">{t('catalog.ai')} • {t('catalog.now')}</p>
-              </div>
-            </div>
-          )}
-
-          {/* Messages */}
-          {messages.map((message) => (
-            <div key={message.id} className={`flex items-start gap-3 ${
-              message.role === "user" ? "flex-row-reverse" : ""
-            }`}>
-              <div className={`w-6 h-6 flex items-center justify-center flex-shrink-0 mt-1 ${
-                message.role === "user" 
-                  ? "bg-gray-800 dark:bg-gray-200" 
-                  : "bg-black dark:bg-white"
-              }`}>
-                {message.role === "user" ? (
-                  <Icons.user className="w-3 h-3 text-white dark:text-black" />
-                ) : (
-                  <Icons.sparkles className="w-3 h-3 text-white dark:text-black" />
-                )}
-              </div>
-              <div className="flex-1">
-                <div className={`p-3 border border-gray-200 dark:border-gray-800 ${
-                  message.role === "user" 
-                    ? "bg-gray-800 dark:bg-gray-200" 
-                    : "bg-gray-100 dark:bg-gray-900"
-                }`}>
-                  <p className={`text-sm font-mono leading-relaxed whitespace-pre-wrap ${
-                    message.role === "user" 
-                      ? "text-white dark:text-black" 
-                      : "text-black dark:text-white"
-                  }`}>
-                    {message.content}
-                  </p>
-                </div>
-                <p className="text-xs font-mono text-gray-500 dark:text-gray-500 mt-1">
-                  {message.role === "user" ? t('catalog.you') : t('catalog.ai')} • {message.timestamp.toLocaleTimeString()}
-                </p>
-              </div>
-            </div>
-          ))}
-
-          {/* Loading */}
-          {isLoading && (
-            <div className="flex items-start gap-3">
-              <div className="w-6 h-6 bg-black dark:bg-white flex items-center justify-center flex-shrink-0 mt-1">
-                <Icons.sparkles className="w-3 h-3 text-white dark:text-black" />
-              </div>
-              <div className="flex-1">
-                <div className="bg-gray-100 dark:bg-gray-900 p-3 border border-gray-200 dark:border-gray-800">
-                  <div className="flex gap-1">
-                    <div className="w-2 h-2 bg-black dark:bg-white animate-bounce"></div>
-                    <div className="w-2 h-2 bg-black dark:bg-white animate-bounce delay-100"></div>
-                    <div className="w-2 h-2 bg-black dark:bg-white animate-bounce delay-200"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div ref={messagesEndRef} />
-
-          {/* Suggested Questions */}
-          {messages.length === 0 && (
-            <div className="space-y-2">
-              <p className="text-xs font-mono text-gray-600 dark:text-gray-400 uppercase tracking-wide">
-                {t('catalog.quickQuestions')}
-              </p>
-              <div className="space-y-2">
-                <button 
-                  onClick={() => handleQuickQuestion(t('catalog.swahiliBeginner'))}
-                  className="w-full text-left p-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                >
-                  <p className="text-sm font-mono text-black dark:text-white">
-                    {t('catalog.swahiliBeginner')}
-                  </p>
-                </button>
-                <button 
-                  onClick={() => handleQuickQuestion(t('catalog.westAfricaCulture'))}
-                  className="w-full text-left p-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                >
-                  <p className="text-sm font-mono text-black dark:text-white">
-                    {t('catalog.westAfricaCulture')}
-                  </p>
-                </button>
-                <button 
-                  onClick={() => handleQuickQuestion(t('catalog.businessBambara'))}
-                  className="w-full text-left p-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                >
-                  <p className="text-sm font-mono text-black dark:text-white">
-                    {t('catalog.businessBambara')}
-                  </p>
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Chat Input */}
-        <div className="p-4 border-t border-gray-200 dark:border-gray-800">
-          <form onSubmit={handleSubmit} className="flex gap-2">
-            <input
-              type="text"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              placeholder={t('catalog.askAnything')}
-              disabled={isLoading}
-              className="flex-1 px-3 py-2 bg-white dark:bg-black border border-gray-200 dark:border-gray-800 text-sm font-mono text-black dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:border-gray-400 dark:focus:border-gray-600"
-            />
-            <button 
-              type="submit"
-              disabled={!inputValue.trim() || isLoading}
-              className="px-3 py-2 bg-ai dark:bg-ai-600 text-ai-foreground dark:text-white hover:bg-ai-600 dark:hover:bg-ai-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <Icons.send className="w-4 h-4" />
-            </button>
-          </form>
-          <p className="text-xs font-mono text-gray-500 dark:text-gray-500 mt-2 text-center">
-            {t('catalog.aiDisclaimer')}
-          </p>
+// AI Assistant Sidebar Component pour le Catalog
+function CatalogAIAssistant({ user }: { user: any }) {
+  if (!user?.id) {
+    return (
+      <div className="fixed right-0 top-16 w-96 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 flex flex-col h-[calc(100vh-4rem)] z-10 font-mono">
+        <div className="p-4 text-center">
+          <p className="text-gray-500">Please log in to use AI Assistant</p>
         </div>
       </div>
-    </aside>
+    );
+  }
+  
+  return (
+    <CourseAssistant
+      courseId="catalog"
+      userId={user.id}
+    />
   );
 }
 
@@ -439,7 +271,7 @@ export default function CatalogPage() {
                     onClick={() => handleFilterChange('isFree', true)}
                     className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
                       filters.isFree === true
-                        ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300'
+                        ? 'bg-ai-50 dark:bg-ai-900/20 text-ai-700 dark:text-ai-300'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800'
                     }`}
                   >
@@ -449,7 +281,7 @@ export default function CatalogPage() {
                     onClick={() => handleFilterChange('type', 'LANGUAGE')}
                     className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
                       filters.type === 'LANGUAGE'
-                        ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300'
+                        ? 'bg-warning/10 text-warning dark:bg-warning/20 dark:text-warning'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800'
                     }`}
                   >
@@ -459,7 +291,7 @@ export default function CatalogPage() {
                     onClick={() => handleFilterChange('type', 'CULTURE')}
                     className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
                       filters.type === 'CULTURE'
-                        ? 'bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300'
+                        ? 'bg-ai-50 dark:bg-ai-900/20 text-ai-700 dark:text-ai-300'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800'
                     }`}
                   >
@@ -541,56 +373,129 @@ export default function CatalogPage() {
                     <span>{t('catalog.trendingNow')}</span>
                   </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                   {popularCourses.map((course) => (
-                    <Card
+                    <div
                       key={course.id}
-                      isPressable
-                      onPress={() => router.push(`/courses/${course.id}`)}
-                      className="group border border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-600 transition-all hover:shadow-lg hover:shadow-gray-200/20 dark:hover:shadow-none bg-white dark:bg-gray-900"
+                      onClick={() => router.push(`/courses/${course.id}`)}
+                      className="group cursor-pointer bg-white dark:bg-gray-900 rounded-2xl overflow-hidden border border-gray-100 dark:border-gray-800 hover:border-gray-200 dark:hover:border-gray-700 transition-all duration-300 hover:shadow-xl hover:shadow-gray-900/10 dark:hover:shadow-gray-900/30 hover:-translate-y-1 relative"
                     >
-                      <div className="aspect-[16/10] bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 relative overflow-hidden">
-                        {course.thumbnail ? (
+                      {/* Popular badge */}
+                      <div className="absolute top-4 right-4 z-10">
+                        <div className="flex items-center gap-1 px-3 py-1.5 bg-warning text-warning-foreground text-xs font-medium rounded-full shadow-lg">
+                          <Icons.fire className="w-3 h-3" />
+                          <span>Popular</span>
+                        </div>
+                      </div>
+
+                      {/* Course Image */}
+                      <div className="aspect-[4/3] relative overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900">
+                        {course.coverImage || course.thumbnail ? (
                           <img
-                            src={course.thumbnail}
+                            src={course.coverImage || course.thumbnail}
                             alt={course.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                           />
                         ) : (
                           <div className="flex items-center justify-center h-full">
-                            <Icons.image className="w-12 h-12 text-gray-400" />
+                            <Icons.bookOpen className="w-16 h-16 text-gray-300 dark:text-gray-600" />
                           </div>
                         )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                        <div className="absolute top-3 right-3">
-                          <div className="flex items-center gap-1 px-2 py-1 bg-ai text-ai-foreground text-xs font-medium rounded">
-                            <Icons.fire className="w-3 h-3" />
-                            <span>Popular</span>
+                        
+                        {/* Overlay gradient */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-black/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                        
+                        {/* Free badge */}
+                        {course.isFree && (
+                          <div className="absolute top-4 left-4">
+                            <div className="px-3 py-1.5 bg-ai text-ai-foreground text-sm font-medium rounded-full shadow-lg">
+                              Free
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Play button overlay */}
+                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                          <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center border border-white/30">
+                            <Icons.play className="w-6 h-6 text-white ml-1" />
                           </div>
                         </div>
                       </div>
-                      <CardBody className="p-6">
-                        <h3 className="font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                      
+                      {/* Course Content */}
+                      <div className="p-6">
+                        {/* Level badge */}
+                        <div className="mb-3">
+                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                            course.level === 'BEGINNER' 
+                              ? 'bg-ai-100 text-ai-800 dark:bg-ai-900/20 dark:text-ai-400'
+                              : course.level === 'INTERMEDIATE'
+                              ? 'bg-warning/10 text-warning dark:bg-warning/20 dark:text-warning'
+                              : 'bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-destructive'
+                          }`}>
+                            {getDifficultyLabel(course.level)}
+                          </span>
+                        </div>
+
+                        {/* Title */}
+                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3 line-clamp-2 leading-snug group-hover:text-ai dark:group-hover:text-ai transition-colors">
                           {course.title}
                         </h3>
+                        
+                        {/* Description */}
                         <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2 mb-4 leading-relaxed">
                           {course.shortDescription || course.description}
                         </p>
-                        <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
-                          <div className="flex items-center gap-1">
-                            <Icons.user className="w-3 h-3" />
-                            <span>{course._count.enrollments} students</span>
+                        
+                        {/* Creator */}
+                        <div className="flex items-center gap-3 mb-4">
+                          <div className="w-8 h-8 bg-warning rounded-full flex items-center justify-center text-warning-foreground text-sm font-medium overflow-hidden">
+                            {course.creator.avatar ? (
+                              <img
+                                src={course.creator.avatar}
+                                alt={course.creator.firstName || "Creator"}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <span>
+                                {(course.creator.firstName?.[0] || course.creator.lastName?.[0] || 'U').toUpperCase()}
+                              </span>
+                            )}
                           </div>
-                          <div className={`px-2 py-1 rounded text-xs font-medium ${
-                            course.isFree 
-                              ? "bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-400" 
-                              : "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300"
-                          }`}>
-                            {course.isFree ? "Free" : "Premium"}
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                              {course.creator.firstName} {course.creator.lastName}
+                            </p>
+                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                              Instructor
+                            </p>
                           </div>
                         </div>
-                      </CardBody>
-                    </Card>
+                        
+                        {/* Stats */}
+                        <div className="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-gray-800">
+                          <div className="flex items-center gap-4">
+                            <div className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
+                              <Icons.users className="w-4 h-4" />
+                              <span>{course._count.enrollments}</span>
+                            </div>
+                            {getCourseDuration(course) && (
+                              <div className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
+                                <Icons.clock className="w-4 h-4" />
+                                <span>{getCourseDuration(course)}</span>
+                              </div>
+                            )}
+                          </div>
+                          
+                          <div className="flex items-center gap-1">
+                            <Icons.globe className="w-4 h-4 text-gray-400" />
+                            <span className="text-xs text-gray-500 dark:text-gray-400 max-w-[100px] truncate">
+                              {course.languageTaught}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   ))}
                 </div>
               </div>
@@ -644,66 +549,87 @@ export default function CatalogPage() {
               </div>
             ) : courses.length > 0 ? (
               <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8">
                   {courses.map((course) => (
-                    <Card
+                    <div
                       key={course.id}
-                      isPressable
-                      onPress={() => router.push(`/courses/${course.id}`)}
-                      className="group border border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-600 transition-all hover:shadow-lg hover:shadow-gray-200/20 dark:hover:shadow-none bg-white dark:bg-gray-900"
+                      onClick={() => router.push(`/courses/${course.id}`)}
+                      className="group cursor-pointer bg-white dark:bg-gray-900 rounded-2xl overflow-hidden border border-gray-100 dark:border-gray-800 hover:border-gray-200 dark:hover:border-gray-700 transition-all duration-300 hover:shadow-xl hover:shadow-gray-900/10 dark:hover:shadow-gray-900/30 hover:-translate-y-1"
                     >
-                      <div className="aspect-[16/10] bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 relative overflow-hidden">
+                      {/* Course Image */}
+                      <div className="aspect-[4/3] relative overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900">
                         {course.coverImage || course.thumbnail ? (
                           <img
                             src={course.coverImage || course.thumbnail}
                             alt={course.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                           />
                         ) : (
                           <div className="flex items-center justify-center h-full">
-                            <Icons.bookOpen className="w-12 h-12 text-gray-400" />
+                            <Icons.bookOpen className="w-16 h-16 text-gray-300 dark:text-gray-600" />
                           </div>
                         )}
                         
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                        {/* Overlay gradient */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-black/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                         
-                        {/* Status badges */}
-                        <div className="absolute top-3 left-3 flex gap-2">
-                          {course.isFree && (
-                            <div className="px-2 py-1 bg-green-500 text-white text-xs font-medium rounded">
+                        {/* Free badge */}
+                        {course.isFree && (
+                          <div className="absolute top-4 left-4">
+                            <div className="px-3 py-1.5 bg-ai text-ai-foreground text-sm font-medium rounded-full shadow-lg">
                               Free
                             </div>
-                          )}
-                          <div className="px-2 py-1 bg-black/70 text-white text-xs font-medium rounded backdrop-blur-sm">
-                            {getDifficultyLabel(course.level)}
-                          </div>
-                        </div>
-
-                        {/* Rating */}
-                        {course.rating && (
-                          <div className="absolute bottom-3 right-3 flex items-center gap-1 px-2 py-1 bg-white/90 dark:bg-gray-900/90 rounded backdrop-blur-sm">
-                            <Icons.star className="w-3 h-3 text-yellow-500 fill-current" />
-                            <span className="text-xs font-medium text-gray-900 dark:text-white">
-                              {course.rating.toFixed(1)}
-                            </span>
                           </div>
                         )}
+
+                        {/* Rating badge */}
+                        {course.rating && (
+                          <div className="absolute top-4 right-4">
+                            <div className="flex items-center gap-1 px-2 py-1 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm rounded-full">
+                              <Icons.star className="w-4 h-4 text-ai-600 fill-current" />
+                              <span className="text-sm font-semibold text-gray-900 dark:text-white">
+                                {course.rating.toFixed(1)}
+                              </span>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Play button overlay */}
+                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                          <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center border border-white/30">
+                            <Icons.play className="w-6 h-6 text-white ml-1" />
+                          </div>
+                        </div>
                       </div>
                       
-                      <CardBody className="p-6">
+                      {/* Course Content */}
+                      <div className="p-6">
+                        {/* Level badge */}
                         <div className="mb-3">
-                          <h3 className="font-semibold text-gray-900 dark:text-white line-clamp-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-tight">
-                            {course.title}
-                          </h3>
+                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                            course.level === 'BEGINNER' 
+                              ? 'bg-ai-100 text-ai-800 dark:bg-ai-900/20 dark:text-ai-400'
+                              : course.level === 'INTERMEDIATE'
+                              ? 'bg-warning/10 text-warning dark:bg-warning/20 dark:text-warning'
+                              : 'bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-destructive'
+                          }`}>
+                            {getDifficultyLabel(course.level)}
+                          </span>
                         </div>
+
+                        {/* Title */}
+                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3 line-clamp-2 leading-snug group-hover:text-ai dark:group-hover:text-ai transition-colors">
+                          {course.title}
+                        </h3>
                         
+                        {/* Description */}
                         <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2 mb-4 leading-relaxed">
                           {course.shortDescription || course.description}
                         </p>
                         
                         {/* Creator */}
                         <div className="flex items-center gap-3 mb-4">
-                          <div className="w-7 h-7 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center overflow-hidden">
+                          <div className="w-8 h-8 bg-ai rounded-full flex items-center justify-center text-ai-foreground text-sm font-medium overflow-hidden">
                             {course.creator.avatar ? (
                               <img
                                 src={course.creator.avatar}
@@ -711,39 +637,45 @@ export default function CatalogPage() {
                                 className="w-full h-full object-cover"
                               />
                             ) : (
-                              <Icons.user className="w-4 h-4 text-gray-500" />
+                              <span>
+                                {(course.creator.firstName?.[0] || course.creator.lastName?.[0] || 'U').toUpperCase()}
+                              </span>
                             )}
                           </div>
-                          <div>
-                            <span className="text-sm font-medium text-gray-900 dark:text-white">
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
                               {course.creator.firstName} {course.creator.lastName}
-                            </span>
+                            </p>
+                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                              Instructor
+                            </p>
                           </div>
                         </div>
                         
-                        {/* Metadata */}
-                        <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 border-t border-gray-100 dark:border-gray-800 pt-3">
+                        {/* Stats */}
+                        <div className="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-gray-800">
                           <div className="flex items-center gap-4">
-                            <div className="flex items-center gap-1">
-                              <Icons.globe className="w-3 h-3" />
-                              <span>{course.languageTaught}</span>
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <Icons.user className="w-3 h-3" />
+                            <div className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
+                              <Icons.users className="w-4 h-4" />
                               <span>{course._count.enrollments}</span>
                             </div>
+                            {getCourseDuration(course) && (
+                              <div className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
+                                <Icons.clock className="w-4 h-4" />
+                                <span>{getCourseDuration(course)}</span>
+                              </div>
+                            )}
                           </div>
                           
-                          {/* Duration */}
-                          {getCourseDuration(course) && (
-                            <div className="flex items-center gap-1">
-                              <Icons.clock className="w-3 h-3" />
-                              <span>{getCourseDuration(course)}</span>
-                            </div>
-                          )}
+                          <div className="flex items-center gap-1">
+                            <Icons.globe className="w-4 h-4 text-gray-400" />
+                            <span className="text-xs text-gray-500 dark:text-gray-400 max-w-[100px] truncate">
+                              {course.languageTaught}
+                            </span>
+                          </div>
                         </div>
-                      </CardBody>
-                    </Card>
+                      </div>
+                    </div>
                   ))}
             </div>
 
@@ -770,7 +702,7 @@ export default function CatalogPage() {
                             onClick={() => setCurrentPage(page)}
                             className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${
                               isActive
-                                ? 'bg-blue-600 text-white'
+                                ? 'bg-ai text-ai-foreground'
                                 : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
                             }`}
                           >
@@ -825,13 +757,13 @@ export default function CatalogPage() {
         </div>
         
         {/* AI Chat Sidebar - Fixed */}
-        <AICourseChatSidebar courses={courses} />
+        <CatalogAIAssistant user={user} />
       </div>
 
       {/* Mobile Filter Button */}
       <div className="lg:hidden fixed bottom-6 left-6 z-50">
         <Button
-          className="bg-blue-600 text-white shadow-lg"
+          className="bg-ai text-ai-foreground shadow-lg"
           startContent={<Icons.filter className="w-4 h-4" />}
           onClick={() => {
             // TODO: Implement mobile filter modal
