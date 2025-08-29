@@ -48,7 +48,7 @@ export class CatalogService {
     // Construire le tri
     const orderBy = this.buildOrderBy(filters.sortBy);
 
-    // Compter le total
+    // Count le total
     const total = await prisma.course.count({
       where: {
         ...whereClause,
@@ -57,7 +57,7 @@ export class CatalogService {
       },
     });
 
-    // Récupérer les cours
+    // Fetch courses
     const courses = await prisma.course.findMany({
       where: {
         ...whereClause,
@@ -103,7 +103,7 @@ export class CatalogService {
       take: limit,
     });
 
-    // Transformer les données
+    // Transform data
     const transformedCourses = courses.map((course) =>
       this.transformCourse(course)
     );
@@ -121,7 +121,7 @@ export class CatalogService {
   }
 
   // ========================================
-  // COURS POPULAIRES ET RÉCENTS
+  // POPULAR AND RECENT COURSES
   // ========================================
 
   async getPopularCourses(limit: number = 6): Promise<Course[]> {
@@ -187,7 +187,7 @@ export class CatalogService {
   }
 
   // ========================================
-  // COURS PAR CATÉGORIE
+  // COURSES BY CATEGORY
   // ========================================
 
   async getCoursesByType(
@@ -257,7 +257,7 @@ export class CatalogService {
   }
 
   // ========================================
-  // MÉTHODES PRIVÉES
+  // PRIVATE METHODS
   // ========================================
 
   private buildWhereClause(filters: Partial<SearchFilters>) {

@@ -188,13 +188,13 @@ export function ModuleDrawer({
 
               <Input
                 label="Ordre"
-                placeholder="Position du module dans le cours (ex: 1, 2, 3...)"
+                placeholder="Position du module in the cours (ex: 1, 2, 3...)"
                 type="number"
                 value={formData.order?.toString() || "0"}
                 onValueChange={(value) => handleInputChange("order", parseInt(value) || 0)}
                 isInvalid={!!errors.order}
                 errorMessage={errors.order}
-                description="L'ordre détermine la position du module dans le cours"
+                description="L'ordre détermine la position du module in the cours"
                 classNames={{
                   inputWrapper: "border-gray-300 dark:border-gray-600"
                 }}
@@ -232,7 +232,7 @@ export function ModuleDrawer({
               >
                 {isSubmitting 
                   ? mode === "create" ? "Création..." : "Sauvegarde..."
-                  : mode === "create" ? "Créer le module" : "Sauvegarder"
+                  : mode === "create" ? "Create le module" : "Save"
                 }
               </Button>
             </div>

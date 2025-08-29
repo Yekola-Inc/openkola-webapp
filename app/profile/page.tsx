@@ -41,7 +41,7 @@ export default function ProfilePage() {
   }
 
   if (!user) {
-    return null; // Redirection en cours
+    return null; // Redirection in progress
   }
 
   const getInitials = () => {
@@ -77,7 +77,7 @@ export default function ProfilePage() {
     setShowConfirmationModal(false);
 
     try {
-      const response = await fetch("/api/profile/activate-creator", {
+      const response = await fetch("/api/v1/profile/activate-creator", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -113,7 +113,7 @@ export default function ProfilePage() {
     setShowDeactivationModal(false);
 
     try {
-      const response = await fetch("/api/profile/deactivate-creator", {
+      const response = await fetch("/api/v1/profile/deactivate-creator", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

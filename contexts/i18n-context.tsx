@@ -16,7 +16,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocale] = useState<Locale>(defaultLocale);
   const [messages, setMessages] = useState<any>(null);
 
-  // Charger les messages de la locale actuelle
+  // Load les messages de la locale currentle
   useEffect(() => {
     const loadMessages = async () => {
       try {
@@ -24,7 +24,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
         setMessages(messages.default);
       } catch (error) {
         console.error(`Failed to load messages for locale: ${locale}`, error);
-        // Fallback vers la locale par défaut
+        // Fallback to default locale
         const fallbackMessages = await import(`@/messages/${defaultLocale}.json`);
         setMessages(fallbackMessages.default);
         setLocale(defaultLocale);
@@ -34,7 +34,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     loadMessages();
   }, [locale]);
 
-  // Sauvegarder la locale dans localStorage
+  // Save la locale dans localStorage
   useEffect(() => {
     if (typeof window !== 'undefined') {
       localStorage.setItem('openkola-locale', locale);
@@ -91,12 +91,12 @@ export function useTranslations(namespace?: string) {
         value = value[k];
       } else {
         console.warn(`Translation key not found: ${key}`);
-        return key; // Retourner la clé si la traduction n'est pas trouvée
+        return key; // Return key if translation not found
       }
     }
     
     if (typeof value === 'string') {
-      // Simple remplacement de variables si nécessaire
+      // Simple variable replacement if needed
       if (values) {
         return Object.entries(values).reduce((str, [key, val]) => {
           return str.replace(new RegExp(`{${key}}`, 'g'), String(val));
@@ -109,7 +109,7 @@ export function useTranslations(namespace?: string) {
   };
 }
 
-// Hook pour obtenir la locale actuelle
+// Hook pour obtenir la locale currentle
 export function useLocale() {
   const { locale } = useI18n();
   return locale;

@@ -81,7 +81,7 @@ export function BookmarkButton({
       setIsLoading(true);
 
       if (isBookmarked) {
-        // Supprimer le bookmark
+        // Delete le bookmark
         const response = await fetch(`/api/bookmarks?courseId=${courseId}`, {
           method: "DELETE",
           credentials: "include"
@@ -96,7 +96,7 @@ export function BookmarkButton({
         }
       } else {
         // Ajouter le bookmark
-        const response = await fetch("/api/bookmarks", {
+        const response = await fetch("/api/v1/bookmarks", {
           method: "POST",
           headers: {
             "Content-Type": "application/json"

@@ -83,7 +83,7 @@ export default function CourseEditPage() {
   const t = useTranslations();
   const { openDrawer } = useCourseDrawer();
 
-  // Charger le cours
+  // Load le cours
   useEffect(() => {
     if (!user) {
       router.push("/auth/login");
@@ -284,7 +284,7 @@ export default function CourseEditPage() {
               <p className="text-gray-600 dark:text-gray-400 font-ai-body mt-1">
                 {course.status === "PUBLISHED" && course.publishedAt
                   ? `Publié le ${formatDate(course.publishedAt)}`
-                  : "Brouillon en cours d'édition"
+                  : "Brouillon in progress d'édition"
                 }
               </p>
             </div>
@@ -502,7 +502,7 @@ export default function CourseEditPage() {
                   startContent={<Icons.delete className="w-4 h-4" />}
                   onClick={deleteCourse}
                 >
-                  Supprimer le cours
+                  Delete le cours
                 </Button>
               </CardBody>
             </Card>

@@ -1,5 +1,5 @@
 // ========================================
-// SERVICE D'ENVOI D'EMAILS
+// EMAIL SENDING SERVICE
 // ========================================
 
 export interface EmailTemplate {
@@ -46,7 +46,7 @@ export class EmailService {
 
   static async sendEmail(template: EmailTemplate): Promise<boolean> {
     try {
-      // Dans un environnement de production, vous intégreriez un service d'email
+      // In a production environment, you would integrate an email service
       // comme SendGrid, AWS SES, NodeMailer, Resend, etc.
       
       if (process.env.NODE_ENV === "development") {
@@ -57,7 +57,7 @@ export class EmailService {
         console.log("────────────────────────────────────");
       }
 
-      // Simulation d'envoi réussi
+      // Simulate successful sending
       return true;
     } catch (error) {
       console.error("Erreur envoi email:", error);
@@ -169,10 +169,10 @@ export class EmailService {
               
               <h3>Prochaines étapes :</h3>
               <ul>
-                <li>📖 Commencez votre première leçon</li>
+                <li>📖 Commencez votre first lesson</li>
                 <li>📝 Participez aux quiz et activités</li>
                 <li>💬 Rejoignez les discussions</li>
-                <li>🎯 Suivez votre progression</li>
+                <li>🎯 Suivez votre progress</li>
               </ul>
               
               <a href="${this.baseUrl}/courses/${data.courseSlug}" class="button">Commencer le cours</a>
@@ -245,7 +245,7 @@ export class EmailService {
               
               <h3>Vos accomplissements :</h3>
               <ul>
-                <li>✅ Toutes les leçons complétées</li>
+                <li>✅ Toutes les lessons complétées</li>
                 <li>📊 Quiz et évaluations réussis</li>
                 <li>🎯 Objectifs d'apprentissage atteints</li>
                 ${data.certificateId ? '<li>🏆 Certificat de completion obtenu</li>' : ''}
@@ -369,7 +369,7 @@ export class EmailService {
   }
 
   // ========================================
-  // EMAIL DE RAPPEL D'ACTIVITÉ
+  // ACTIVITY REMINDER EMAIL
   // ========================================
 
   static async sendActivityReminderEmail(data: {
@@ -407,7 +407,7 @@ export class EmailService {
               <h3>Pourquoi continuer maintenant ?</h3>
               <ul>
                 <li>🎯 Maintenez votre élan d'apprentissage</li>
-                <li>📈 Continuez votre progression</li>
+                <li>📈 Continuez votre progress</li>
                 <li>🏆 Rapprochez-vous de vos objectifs</li>
                 <li>💡 Acquérez de nouvelles compétences</li>
               </ul>
@@ -420,7 +420,7 @@ export class EmailService {
             </div>
             <div class="footer">
               <p>© 2025 OpenKola. Tous droits réservés.</p>
-              <p><a href="${this.baseUrl}/profile/notifications">Gérer mes notifications</a></p>
+              <p><a href="${this.baseUrl}/profile/notifications">Handle mes notifications</a></p>
             </div>
           </div>
         </body>

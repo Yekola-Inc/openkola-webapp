@@ -57,7 +57,7 @@ export class RecommendationService {
         .sort((a, b) => b.score - a.score)
         .slice(0, limit);
 
-      // 4. Récupérer les détails des cours recommandés
+      // 4. Fetch les détails des cours recommandés
       const recommendations = await this.getCoursesDetails(filteredScores);
 
       return recommendations;
@@ -172,7 +172,7 @@ export class RecommendationService {
     const weights = {
       sameType: 30,
       sameLanguage: 25,
-      progressionLevel: 20,
+      progressLevel: 20,
       highRated: 15,
       tagMatch: 10,
     };
@@ -189,10 +189,10 @@ export class RecommendationService {
       score += weights.sameLanguage;
     }
 
-    // 3. Niveau de progression approprié
+    // 3. Niveau de progress approprié
     const userLevels = userProfile.enrollments.map((e: any) => e.course.level);
     const levelProgression = this.getLevelProgression(userLevels, course.level);
-    score += levelProgression * weights.progressionLevel;
+    score += levelProgression * weights.progressLevel;
 
     // 4. Cours bien notés
     if (course.rating >= 4.0) {
@@ -205,7 +205,7 @@ export class RecommendationService {
     const tagMatches = courseTags.filter((tag: string) => userTags.includes(tag));
     score += (tagMatches.length / Math.max(courseTags.length, 1)) * weights.tagMatch;
 
-    // Bonus pour la popularité (modéré)
+    // Bonus for the popularité (modéré)
     score += Math.log(course.enrollmentsCount + 1) * 2;
 
     return Math.round(score * 100) / 100;
@@ -241,7 +241,7 @@ export class RecommendationService {
       }
     });
 
-    // Compter la fréquence et retourner les tags les plus utilisés
+    // Count la fréquence et retourner les tags les plus utilisés
     const tagFrequency: { [key: string]: number } = {};
     allTags.forEach(tag => {
       tagFrequency[tag] = (tagFrequency[tag] || 0) + 1;

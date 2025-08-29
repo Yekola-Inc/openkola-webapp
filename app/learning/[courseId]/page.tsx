@@ -299,7 +299,7 @@ export default function ModernLearningPage() {
 
     const contentCard = (
       <div className="bg-white dark:bg-black border border-gray-200 dark:border-gray-800 overflow-hidden">
-        {/* Header de la leçon */}
+        {/* Header de la lesson */}
         <div className="bg-black dark:bg-white text-white dark:text-black px-6 py-4 border-b border-gray-200 dark:border-gray-800">
           <div className="flex items-center justify-between">
             <div>
@@ -344,12 +344,12 @@ export default function ModernLearningPage() {
           </div>
         </div>
 
-        {/* Contenu de la leçon */}
+        {/* Contenu de la lesson */}
         <div className="p-6">
           {renderLessonContent()}
         </div>
 
-        {/* Actions de la leçon */}
+        {/* Actions de la lesson */}
         <div className="border-t border-gray-200 dark:border-gray-800 px-6 py-4 bg-white dark:bg-black">
           <div className="flex items-center justify-between">
             <Button
@@ -416,7 +416,7 @@ export default function ModernLearningPage() {
                   controls
                   className="w-full h-full"
                   src={videoUrl}
-                  poster="/api/placeholder/800/450"
+                  poster="/api/v1/placeholder/800/450"
                   preload="metadata"
                 >
                   {t('learning.videoNotSupported')}
@@ -594,7 +594,7 @@ export default function ModernLearningPage() {
         </div>
       </div>
 
-      {/* Liste des modules et leçons */}
+      {/* Liste des modules et lessons */}
       <div className="overflow-y-auto h-[calc(100vh-200px)]">
         {course?.modules.map((module, moduleIndex) => (
           <div key={module.id} className="border-b border-gray-200 dark:border-gray-800">
@@ -615,7 +615,7 @@ export default function ModernLearningPage() {
               </div>
             </div>
             
-            {/* Liste des leçons */}
+            {/* Liste des lessons */}
             <div className="divide-y divide-gray-200 dark:divide-gray-800">
               {module.lessons.map((lesson, lessonIndex) => {
                 const isActive = currentLesson?.id === lesson.id;

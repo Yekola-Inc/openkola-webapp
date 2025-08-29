@@ -105,7 +105,7 @@ export function ProgressShareModal({
           </div>
 
           <div className="space-y-6">
-            {/* Aperçu de la progression */}
+            {/* Progress preview */}
             <Card className="border border-ai/20 bg-gradient-to-r from-ai/5 to-ai/10">
               <CardBody className="p-6">
                 <div className="flex items-center gap-4">
@@ -138,7 +138,7 @@ export function ProgressShareModal({
               </CardBody>
             </Card>
 
-            {/* Message personnalisé */}
+            {/* Custom message */}
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 {t('modal.progressShare.customMessage')}
@@ -152,7 +152,7 @@ export function ProgressShareModal({
               />
             </div>
 
-            {/* Aperçu du message */}
+            {/* Message preview */}
             <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
               <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 {t('modal.progressShare.previewTitle')}

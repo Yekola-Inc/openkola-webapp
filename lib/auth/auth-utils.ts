@@ -23,7 +23,7 @@ export interface AuthResult {
  */
 export async function verifyAuth(request: NextRequest): Promise<AuthResult> {
   try {
-    // 1. Vérifier le cookie en premier
+    // 1. Check le cookie en premier
     const cookieToken = request.cookies.get("accessToken")?.value;
     
     // 2. Si pas de cookie, vérifier le header Authorization
@@ -42,7 +42,7 @@ export async function verifyAuth(request: NextRequest): Promise<AuthResult> {
       };
     }
 
-    // 4. Vérifier et décoder le JWT
+    // 4. Check et décoder le JWT
     try {
       const decoded = verifyAccessToken(token);
       
@@ -53,7 +53,7 @@ export async function verifyAuth(request: NextRequest): Promise<AuthResult> {
         };
       }
       
-      // 5. Vérifier que le token contient les informations nécessaires
+      // 5. Check que le token contient les informations nécessaires
       if (!decoded.userId) {
         return {
           success: false,

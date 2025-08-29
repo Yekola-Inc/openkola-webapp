@@ -50,7 +50,7 @@ export function useRichEditor(options: UseRichEditorOptions = {}): UseRichEditor
     formData.append("category", "image");
 
     try {
-      const response = await fetch("/api/upload/media", {
+      const response = await fetch("/api/v1/upload/media", {
         method: "POST",
         body: formData,
       });

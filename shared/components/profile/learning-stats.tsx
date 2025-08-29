@@ -60,15 +60,15 @@ export function LearningStats({ userId }: LearningStatsProps) {
     try {
       setIsLoading(true);
       
-      // Charger les stats de base
-      const response = await fetch("/api/user/stats", {
+      // Load les stats de base
+      const response = await fetch("/api/v1/user/stats", {
         credentials: "include"
       });
 
       if (response.ok) {
         const data = await response.json();
         
-        // Simuler des données supplémentaires (à remplacer par de vraies données)
+        // Simuler des données supplémentaires (to be replaced by de vraies données)
         const enhancedStats: LearningStats = {
           ...data,
           totalQuizzesPassed: 15,
@@ -266,7 +266,7 @@ export function LearningStats({ userId }: LearningStatsProps) {
                   <div className="space-y-3">
                     <div>
                       <div className="flex justify-between text-sm mb-1">
-                        <span className="text-gray-600 dark:text-gray-400">Cours en cours</span>
+                        <span className="text-gray-600 dark:text-gray-400">Cours in progress</span>
                         <span className="font-semibold">{stats.coursesInProgress}</span>
                       </div>
                       <Progress 
@@ -405,7 +405,7 @@ export function LearningStats({ userId }: LearningStatsProps) {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm text-gray-600 dark:text-gray-400 font-ai-body">
-                        Série actuelle
+                        Série currentle
                       </p>
                       <p className="text-2xl font-ai-title font-bold text-black dark:text-white">
                         {stats.currentStreak} jours

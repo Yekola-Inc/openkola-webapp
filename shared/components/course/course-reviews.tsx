@@ -72,7 +72,7 @@ export function CourseReviews({ courseId, isEnrolled }: CourseReviewsProps) {
         setStats(data.stats);
       }
     } catch (error) {
-      console.error("Erreur chargement avis:", error);
+      console.error("Error loading reviews:", error);
     } finally {
       setIsLoading(false);
     }
@@ -102,17 +102,17 @@ export function CourseReviews({ courseId, isEnrolled }: CourseReviewsProps) {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || "Erreur lors de l'envoi de l'avis");
+        throw new Error(errorData.error || "Error submitting review");
       }
 
-      // Recharger les avis
+      // Reload reviews
       await loadReviews();
       
       // Réinitialiser le formulaire
       setNewReview({ rating: 0, comment: "" });
       setShowAddReview(false);
     } catch (error: any) {
-      console.error("Erreur envoi avis:", error);
+      console.error("Error submitting review:", error);
       setError(error.message);
     } finally {
       setIsSubmitting(false);
@@ -172,7 +172,7 @@ export function CourseReviews({ courseId, isEnrolled }: CourseReviewsProps) {
 
   return (
     <div className="py-4">
-      {/* Statistiques des avis */}
+      {/* Review statistics */}
       {stats && (
         <div className="mb-6">
           <div className="flex items-center gap-4 mb-4">
@@ -184,7 +184,7 @@ export function CourseReviews({ courseId, isEnrolled }: CourseReviewsProps) {
                 {renderStars(Math.round(stats.averageRating))}
               </div>
               <div className="text-sm text-gray-600 dark:text-gray-400">
-                {stats.totalReviews} avis
+                {stats.totalReviews} reviews
               </div>
             </div>
             
@@ -210,7 +210,7 @@ export function CourseReviews({ courseId, isEnrolled }: CourseReviewsProps) {
         </div>
       )}
 
-      {/* Bouton pour ajouter un avis */}
+      {/* Button to add a review */}
       {user && isEnrolled && !showAddReview && (
         <div className="mb-6">
           <Button
@@ -218,17 +218,17 @@ export function CourseReviews({ courseId, isEnrolled }: CourseReviewsProps) {
             onClick={() => setShowAddReview(true)}
             startContent={<Icons.star className="w-4 h-4" />}
           >
-            Laisser un avis
+            Leave a review
           </Button>
         </div>
       )}
 
-      {/* Formulaire d'ajout d'avis */}
+      {/* Add review form */}
       {showAddReview && (
         <Card className="border border-gray-200 dark:border-gray-800 mb-6">
           <CardHeader className="pb-3">
             <h3 className="text-lg font-ai-title font-semibold text-black dark:text-white">
-              Votre avis
+              Your review
             </h3>
           </CardHeader>
           <CardBody className="pt-0">
@@ -245,7 +245,7 @@ export function CourseReviews({ courseId, isEnrolled }: CourseReviewsProps) {
               <div>
                 <Textarea
                   label="Commentaire"
-                  placeholder="Partagez votre expérience avec ce cours..."
+                  placeholder="Share your experience with this course..."
                   value={newReview.comment}
                   onValueChange={(value) => setNewReview(prev => ({ ...prev, comment: value }))}
                   minRows={3}
@@ -255,7 +255,7 @@ export function CourseReviews({ courseId, isEnrolled }: CourseReviewsProps) {
                   }}
                 />
                 <p className="text-xs text-gray-500 mt-1">
-                  Minimum 10 caractères ({newReview.comment.length}/1000)
+                  Minimum 10 characters ({newReview.comment.length}/1000)
                 </p>
               </div>
 
@@ -274,7 +274,7 @@ export function CourseReviews({ courseId, isEnrolled }: CourseReviewsProps) {
                     setError(null);
                   }}
                 >
-                  Annuler
+                  Cancel
                 </Button>
                 <Button
                   variant="primary"
@@ -282,7 +282,7 @@ export function CourseReviews({ courseId, isEnrolled }: CourseReviewsProps) {
                   isLoading={isSubmitting}
                   disabled={newReview.rating === 0 || newReview.comment.trim().length < 10}
                 >
-                  Publier l'avis
+                  Publish review
                 </Button>
               </div>
             </div>
@@ -290,7 +290,7 @@ export function CourseReviews({ courseId, isEnrolled }: CourseReviewsProps) {
         </Card>
       )}
 
-      {/* Liste des avis */}
+      {/* Reviews list */}
       <div className="space-y-4">
         {reviews.length > 0 ? (
           reviews.map((review) => (
@@ -331,11 +331,11 @@ export function CourseReviews({ courseId, isEnrolled }: CourseReviewsProps) {
           <div className="text-center py-8">
             <Icons.star className="w-12 h-12 text-gray-400 mx-auto mb-3" />
             <p className="text-gray-600 dark:text-gray-400 font-ai-body">
-              Aucun avis pour le moment
+              No reviews yet
             </p>
             {user && isEnrolled && (
               <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">
-                Soyez le premier à donner votre avis !
+                Be the first to leave your review!
               </p>
             )}
           </div>

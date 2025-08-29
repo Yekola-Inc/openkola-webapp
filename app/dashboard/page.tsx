@@ -90,9 +90,9 @@ export default function DashboardPage() {
       setIsLoading(true);
 
       const [coursesResponse, statsResponse, certificatesResponse] = await Promise.all([
-        fetch("/api/user/enrolled-courses", { credentials: "include" }),
-        fetch("/api/user/stats", { credentials: "include" }),
-        fetch("/api/user/certificates", { credentials: "include" })
+        fetch("/api/v1/user/enrolled-courses", { credentials: "include" }),
+        fetch("/api/v1/user/stats", { credentials: "include" }),
+        fetch("/api/v1/user/certificates", { credentials: "include" })
       ]);
 
       if (coursesResponse.ok) {
@@ -178,7 +178,7 @@ export default function DashboardPage() {
                 Tableau de bord
               </h1>
               <p className="text-xl text-gray-600 dark:text-gray-400">
-                Bienvenue {user?.firstName || user?.email} ! Suivez votre progression d'apprentissage.
+                Bienvenue {user?.firstName || user?.email} ! Suivez votre progress d'apprentissage.
               </p>
             </div>
           </div>
@@ -468,7 +468,7 @@ export default function DashboardPage() {
                             className="w-full"
                           />
                           <p className="text-xs text-gray-500 mt-1">
-                            {course.progress.completedLessons} / {course.progress.totalLessons} leçons
+                            {course.progress.completedLessons} / {course.progress.totalLessons} lessons
                           </p>
                         </div>
 

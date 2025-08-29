@@ -474,7 +474,7 @@ export function CourseDrawer({
       
       <Input
         label="Description courte (optionnelle)"
-        placeholder="Un résumé court qui apparaîtra dans les listes de cours..."
+        placeholder="Un résumé court qui apparaîtra in thes listes de cours..."
         value={formData.shortDescription || ""}
         onValueChange={(value) => handleInputChange("shortDescription", value)}
         isInvalid={!!errors.shortDescription}
@@ -512,8 +512,8 @@ export function CourseDrawer({
       </div>
       
       <p className="text-sm text-gray-600 dark:text-gray-400 font-ai-body">
-        L'image de couverture sera affichée en grand dans les détails du cours, 
-        tandis que la miniature apparaîtra dans les listes et catalogues.
+        L'image de couverture sera affichée en grand in thes détails du cours, 
+        tandis que la miniature apparaîtra in thes listes et catalogues.
       </p>
     </div>
   );
@@ -549,7 +549,7 @@ export function CourseDrawer({
               Cours public
             </h4>
             <p className="text-sm text-gray-600 dark:text-gray-400 font-ai-body">
-              Visible dans le catalogue après publication
+              Visible in the catalogue après publication
             </p>
           </div>
           <Switch
@@ -586,7 +586,7 @@ export function CourseDrawer({
           <div className="flex items-center justify-between p-6">
             <div>
               <h2 className="text-2xl font-ai-title font-bold text-black dark:text-white">
-                {mode === "create" ? "Créer un nouveau cours" : "Modifier le cours"}
+                {mode === "create" ? "Create a new cours" : "Modifier le cours"}
               </h2>
               <p className="text-gray-600 dark:text-gray-400 font-ai-body mt-1">
                 {DRAWER_STEPS[currentStep].description}
@@ -600,7 +600,7 @@ export function CourseDrawer({
             />
           </div>
           
-          {/* Indicateur de progression */}
+          {/* Indicateur de progress */}
           <div className="px-6 pb-4">
             <div className="flex items-center space-x-4">
               {DRAWER_STEPS.map((step, index) => (
@@ -696,7 +696,7 @@ export function CourseDrawer({
                 >
                   {isSubmitting 
                     ? mode === "create" ? "Création..." : "Sauvegarde..."
-                    : mode === "create" ? "Créer le cours" : "Sauvegarder"
+                    : mode === "create" ? "Create le cours" : "Save"
                   }
                 </Button>
               ) : (

@@ -1,4 +1,4 @@
-// Middleware désactivé pour i18n sans URL
+// Middleware disabled for i18n without URL
 // import createMiddleware from "next-intl/middleware";
 // import { locales, defaultLocale } from "./i18n";
 
@@ -9,12 +9,12 @@
 //   localePrefix: "never",
 // });
 
-// Pas de middleware pour i18n sans URL
+// No middleware for i18n without URL
 export default function middleware() {
-  // Pas de redirection de locale
+  // No locale redirection
 }
 
 export const config = {
-  // Pas de matcher pour les locales
+  // No matcher for locales
   matcher: [],
 };

@@ -81,14 +81,14 @@ export function DiscussionForum({
   const [isReplying, setIsReplying] = useState(false);
 
   // ========================================
-  // DONNÉES SIMULÉES (à remplacer par API)
+  // DONNÉES SIMULÉES (to be replaced by API)
   // ========================================
 
   const mockPosts: ForumPost[] = [
     {
       id: "1",
       title: "Difficulté avec la prononciation des tons en mandarin",
-      content: "Bonjour tout le monde ! Je suis au module 3 et j'ai vraiment du mal avec les tons. Avez-vous des conseils ou des exercices qui vous ont aidés ?",
+      content: "Bonjour tout le monde ! Je suis au module 3 et j'ai vraiment du mal with thes tons. Avez-vous des conseils ou des exercices qui vous ont aidés ?",
       author: {
         name: "Marie Dubois",
         avatar: "",
@@ -104,7 +104,7 @@ export function DiscussionForum({
     },
     {
       id: "2", 
-      title: "Ressources supplémentaires pour la culture japonaise",
+      title: "Ressources supplémentaires for the culture japonaise",
       content: "Salut ! Je cherche des ressources complémentaires pour mieux comprendre la culture japonaise. Des recommandations de films, livres ou sites web ?",
       author: {
         name: "Thomas Laurent",
@@ -347,7 +347,7 @@ export function DiscussionForum({
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between w-full">
               <h3 className="text-lg font-ai-title font-semibold">
-                Créer un nouveau post
+                Create a new post
               </h3>
               <Button
                 variant="ghost"
@@ -588,7 +588,7 @@ export function DiscussionForum({
               onClick={() => setShowNewPostForm(true)}
               startContent={<Icons.plus className="w-4 h-4" />}
             >
-              Créer le premier post
+              Create le premier post
             </Button>
           )}
         </div>

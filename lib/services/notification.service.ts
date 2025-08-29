@@ -32,7 +32,7 @@ export enum NotificationType {
 
 export class NotificationService {
   /**
-   * Créer une notification pour un utilisateur
+   * Create une notification pour un utilisateur
    */
   static async createNotification(data: CreateNotificationData) {
     try {
@@ -56,7 +56,7 @@ export class NotificationService {
   }
 
   /**
-   * Créer des notifications pour plusieurs utilisateurs
+   * Create des notifications pour plusieurs utilisateurs
    */
   static async createBulkNotifications(
     userIds: string[],
@@ -89,7 +89,7 @@ export class NotificationService {
    */
   static async notifyEnrollment(userId: string, courseTitle: string, courseId: string) {
     try {
-      // Créer notification in-app
+      // Create notification in-app
       const notificationResult = await this.createNotification({
         userId,
         title: "Inscription confirmée !",
@@ -131,7 +131,7 @@ export class NotificationService {
    */
   static async notifyCourseCompletion(userId: string, courseTitle: string, courseId: string) {
     try {
-      // Créer notification in-app
+      // Create notification in-app
       const notificationResult = await this.createNotification({
         userId,
         title: "🎉 Cours terminé !",
@@ -148,7 +148,7 @@ export class NotificationService {
         select: { firstName: true, email: true }
       });
 
-      // Vérifier s'il y a un certificat associé
+      // Check s'il y a un certificat associé
       const certificate = await prisma.certificate.findFirst({
         where: {
           userId,
@@ -177,7 +177,7 @@ export class NotificationService {
    */
   static async notifyCertificateEarned(userId: string, courseTitle: string, certificateId: string) {
     try {
-      // Créer notification in-app
+      // Create notification in-app
       const notificationResult = await this.createNotification({
         userId,
         title: "🏆 Certificat obtenu !",
@@ -215,14 +215,14 @@ export class NotificationService {
   }
 
   /**
-   * Notifier l'ajout d'une nouvelle leçon
+   * Notifier l'ajout d'une nouvelle lesson
    */
   static async notifyNewLesson(
     courseId: string,
     courseTitle: string,
     lessonTitle: string
   ) {
-    // Récupérer tous les utilisateurs inscrits au cours
+    // Fetch tous les utilisateurs inscrits au cours
     const enrolledUsers = await prisma.enrollment.findMany({
       where: { courseId },
       select: { userId: true }
@@ -233,8 +233,8 @@ export class NotificationService {
     const userIds = enrolledUsers.map(e => e.userId);
 
     return this.createBulkNotifications(userIds, {
-      title: "Nouvelle leçon disponible",
-      message: `Une nouvelle leçon "${lessonTitle}" a été ajoutée au cours "${courseTitle}".`,
+      title: "Nouvelle lesson disponible",
+      message: `Une nouvelle lesson "${lessonTitle}" a été ajoutée au cours "${courseTitle}".`,
       type: NotificationType.NEW_LESSON,
       courseId,
       actionUrl: `/learn/courses/${courseId}`,
@@ -314,7 +314,7 @@ export class NotificationService {
   static async sendLearningReminder(userId: string, daysSinceLastActivity: number) {
     const messages = [
       "Il est temps de reprendre votre apprentissage !",
-      "Vos cours vous attendent. Continuez votre progression !",
+      "Vos cours vous attendent. Continuez votre progress !",
       "Maintenez votre série d'apprentissage. Revenez apprendre !",
       "Quelques minutes d'apprentissage peuvent faire la différence !"
     ];
@@ -363,11 +363,11 @@ export class NotificationService {
    */
   static async sendActivityReminders() {
     try {
-      // Trouver les utilisateurs inactifs depuis plus de 7 jours
+      // Find les utilisateurs inactifs depuis plus de 7 jours
       const inactiveThreshold = new Date();
       inactiveThreshold.setDate(inactiveThreshold.getDate() - 7);
 
-      // Trouver les utilisateurs qui n'ont pas d'activité récente
+      // Find les utilisateurs qui n'ont pas d'activité récente
       const usersWithRecentActivity = await prisma.user.findMany({
         where: {
           status: "ACTIVE",
@@ -399,7 +399,7 @@ export class NotificationService {
 
       const activeUserIds = usersWithRecentActivity.map(u => u.id);
 
-      // Récupérer les utilisateurs actifs mais sans activité récente
+      // Fetch les utilisateurs actifs mais sans activité récente
       const inactiveUsers = await prisma.user.findMany({
         where: {
           status: "ACTIVE",

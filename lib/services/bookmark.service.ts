@@ -30,7 +30,7 @@ export class BookmarkService {
 
   static async addBookmark(userId: string, courseId: string) {
     try {
-      // Vérifier que le cours existe
+      // Check que le cours existe
       const course = await prisma.course.findUnique({
         where: { 
           id: courseId,
@@ -43,7 +43,7 @@ export class BookmarkService {
         throw new Error("Cours non trouvé ou non disponible");
       }
 
-      // Vérifier si le bookmark existe déjà
+      // Check si le bookmark existe déjà
       const existingBookmark = await prisma.courseBookmark.findUnique({
         where: {
           userId_courseId: {
@@ -57,7 +57,7 @@ export class BookmarkService {
         throw new Error("Cours déjà ajouté aux favoris");
       }
 
-      // Créer le bookmark
+      // Create le bookmark
       const bookmark = await prisma.courseBookmark.create({
         data: {
           userId,
@@ -295,7 +295,7 @@ export class BookmarkService {
     limit: number = 6
   ): Promise<BookmarkedCourse[]> {
     try {
-      // Récupérer les types et niveaux des cours bookmarqués
+      // Fetch les types et niveaux des cours bookmarqués
       const userBookmarks = await prisma.courseBookmark.findMany({
         where: { userId },
         include: {
@@ -319,10 +319,10 @@ export class BookmarkService {
       const preferredLevels = Array.from(new Set(userBookmarks.map(b => b.course.level)));
       const preferredLanguages = Array.from(new Set(userBookmarks.map(b => b.course.languageTaught)));
 
-      // Récupérer les IDs des cours déjà bookmarqués
+      // Fetch les IDs des cours déjà bookmarqués
       const bookmarkedCourseIds = userBookmarks.map(b => b.courseId);
 
-      // Trouver des cours similaires
+      // Find des cours similaires
       const similarCourses = await prisma.course.findMany({
         where: {
           AND: [

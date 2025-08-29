@@ -135,7 +135,7 @@ export default function ModernLearnCoursePage() {
       });
 
       if (!response.ok) {
-        throw new Error("Erreur lors du chargement de la leçon");
+        throw new Error("Erreur lors du chargement de la lesson");
       }
 
       const lessonData = await response.json();
@@ -148,7 +148,7 @@ export default function ModernLearnCoursePage() {
 
       await updateProgress(lessonId, "IN_PROGRESS", 0);
     } catch (error: any) {
-      console.error("Erreur chargement leçon:", error);
+      console.error("Erreur chargement lesson:", error);
     }
   };
 
@@ -197,7 +197,7 @@ export default function ModernLearnCoursePage() {
         setUserProgress(progressData);
       }
     } catch (error) {
-      console.error("Erreur mise à jour progression:", error);
+      console.error("Erreur mise à jour progress:", error);
     }
   };
 
@@ -254,7 +254,7 @@ export default function ModernLearnCoursePage() {
 
   const calculateOverallProgress = () => {
     if (!course) return 0;
-    // TODO: Calculer basé sur les leçons complétées
+    // TODO: Calculer basé sur les lessons complétées
     return userProgress?.progressPercentage || 0;
   };
 
@@ -272,7 +272,7 @@ export default function ModernLearnCoursePage() {
 
     const contentCard = (
       <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-xl overflow-hidden">
-        {/* Header de la leçon */}
+        {/* Header de la lesson */}
         <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-6">
           <div className="flex items-center justify-between">
             <div>
@@ -317,12 +317,12 @@ export default function ModernLearnCoursePage() {
           </div>
         </div>
 
-        {/* Contenu de la leçon */}
+        {/* Contenu de la lesson */}
         <div className="p-8">
           {renderLessonContent()}
         </div>
 
-        {/* Actions de la leçon */}
+        {/* Actions de la lesson */}
         <div className="border-t border-gray-200 dark:border-gray-700 px-8 py-6 bg-gray-50 dark:bg-gray-800/50">
           <div className="flex items-center justify-between">
             <Button
@@ -343,7 +343,7 @@ export default function ModernLearnCoursePage() {
                 size="lg"
                 className="px-8"
               >
-                Marquer comme terminé
+                Mark comme terminé
               </Button>
             )}
 
@@ -385,7 +385,7 @@ export default function ModernLearnCoursePage() {
                   controls
                   className="w-full h-full"
                   src={currentLesson.videoUrl}
-                  poster="/api/placeholder/800/450"
+                  poster="/api/v1/placeholder/800/450"
                   preload="metadata"
                 >
                   Votre navigateur ne supporte pas la lecture vidéo.
@@ -517,7 +517,7 @@ export default function ModernLearnCoursePage() {
                 Contenu interactif invalide
               </p>
               <p className="text-gray-500">
-                Le contenu de cette leçon ne peut pas être affiché correctement.
+                Le contenu de cette lesson ne peut pas être affiché correctement.
               </p>
             </div>
           );
@@ -562,7 +562,7 @@ export default function ModernLearnCoursePage() {
         </div>
       </div>
 
-      {/* Liste des modules et leçons */}
+      {/* Liste des modules et lessons */}
       <div className="overflow-y-auto h-[calc(100vh-200px)]">
         {course?.modules.map((module, moduleIndex) => (
           <div key={module.id} className="border-b border-gray-100 dark:border-gray-800">
@@ -577,13 +577,13 @@ export default function ModernLearnCoursePage() {
                     {module.title}
                   </h3>
                   <p className="text-xs text-gray-500 mt-1">
-                    {module.lessons.length} leçon{module.lessons.length > 1 ? 's' : ''}
+                    {module.lessons.length} lesson{module.lessons.length > 1 ? 's' : ''}
                   </p>
                 </div>
               </div>
             </div>
             
-            {/* Liste des leçons */}
+            {/* Liste des lessons */}
             <div className="divide-y divide-gray-100 dark:divide-gray-800">
               {module.lessons.map((lesson, lessonIndex) => {
                 const isActive = currentLesson?.id === lesson.id;
@@ -667,12 +667,12 @@ export default function ModernLearnCoursePage() {
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Prenez des notes pendant la leçon..."
+            placeholder="Prenez des notes pendant la lesson..."
             className="w-full h-96 p-3 border border-gray-200 dark:border-gray-700 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:text-white"
           />
           <Button variant="primary" size="sm" className="w-full mt-3">
             <Icons.save className="w-4 h-4 mr-2" />
-            Sauvegarder
+            Save
           </Button>
         </div>
       </div>
@@ -799,7 +799,7 @@ export default function ModernLearnCoursePage() {
                             🎉 Félicitations !
                           </h3>
                           <p className="text-gray-600 dark:text-gray-400 mb-6 max-w-md">
-                            Vous avez terminé toutes les leçons de ce cours avec succès. 
+                            Vous avez terminé toutes les lessons de ce cours avec succès. 
                             Il est temps de célébrer votre accomplissement !
                           </p>
                           <Button

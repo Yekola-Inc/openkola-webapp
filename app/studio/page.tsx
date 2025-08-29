@@ -50,7 +50,7 @@ export default function StudioPage() {
   const t = useTranslations();
   const { openDrawer } = useCourseDrawer();
 
-  // Vérifier les permissions
+  // Check permissions
   useEffect(() => {
     if (!user) {
       router.push("/auth/login");
@@ -70,10 +70,10 @@ export default function StudioPage() {
       setIsLoading(true);
       setError(null);
 
-      // Charger statistiques et cours en parallèle
+      // Load statistics and courses in parallel
       const [statsResponse, coursesResponse] = await Promise.all([
-        fetch("/api/studio/stats", { credentials: "include" }),
-        fetch("/api/studio/courses?limit=6", { credentials: "include" })
+        fetch("/api/v1/studio/stats", { credentials: "include" }),
+        fetch("/api/v1/studio/courses?limit=6", { credentials: "include" })
       ]);
 
       if (!statsResponse.ok || !coursesResponse.ok) {

@@ -31,7 +31,7 @@ export interface OTPEmailData {
 // ========================================
 
 const createTransporter = () => {
-  // Configuration exacte qui fonctionne dans le script debug
+  // Configuration exacte qui fonctionne in the script debug
   const config = {
     host: process.env.SMTP_HOST || 'email-smtp.us-east-1.amazonaws.com',
     port: Number(process.env.SMTP_PORT || '587'),
@@ -196,7 +196,7 @@ class EmailService {
    */
   private htmlToText(html: string): string {
     return html
-      .replace(/<[^>]*>/g, '') // Supprimer les balises HTML
+      .replace(/<[^>]*>/g, '') // Delete les balises HTML
       .replace(/&nbsp;/g, ' ') // Remplacer les espaces insécables
       .replace(/&amp;/g, '&')
       .replace(/&lt;/g, '<')
