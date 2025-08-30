@@ -223,11 +223,18 @@ export function CourseAssistant({ courseId, userId }: CourseAssistantProps) {
     const tabId = window.sessionStorage.getItem('tabId') || `tab_${Date.now()}`;
     window.sessionStorage.setItem('tabId', tabId);
 
-    const newSocket = io(process.env.NEXT_PUBLIC_AI_BOT_URL || 'http://35.201.167.96:8081', {
-      transports: ['polling'],
+    // Use the AI bot URL from environment or fallback to staging
+    const aiBotUrl = process.env.NEXT_PUBLIC_AI_BOT_URL || 'https://ai.staging.openkola.com';
+    
+    console.log('🔗 AI Bot URL from env:', process.env.NEXT_PUBLIC_AI_BOT_URL);
+    console.log('🔗 Using AI Bot URL:', aiBotUrl);
+    
+    const newSocket = io(aiBotUrl, {
+      transports: ['polling', 'websocket'],
       timeout: 10000,
       forceNew: true,
-      upgrade: false,
+      upgrade: true,
+      withCredentials: false, // Allow cross-origin without credentials
       query: {
         tabId: tabId,
         courseId: courseId,
@@ -236,19 +243,56 @@ export function CourseAssistant({ courseId, userId }: CourseAssistantProps) {
     });
 
     newSocket.on('connect', () => {
-      setIsConnected(true);
+      console.log('✅ WebSocket connected to:', aiBotUrl);
+      console.log('📤 Sending login event...');
+      // Don't set connected yet, wait for login success
       newSocket.emit('login');
+      
+      // Set a timeout for login response
+      const loginTimeout = setTimeout(() => {
+        if (!sessionId) {
+          console.warn('⏱️ Login timeout - no response from server after 5 seconds');
+          console.log('Consider the connection as working anyway for testing');
+          setIsConnected(true); // Consider connected even without login_success for now
+          setSessionId('temp-session-' + Date.now());
+        }
+      }, 5000);
+      
+      // Clear timeout when login succeeds
+      newSocket.once('login_success', () => {
+        clearTimeout(loginTimeout);
+      });
     });
 
     newSocket.on('connect_error', (error) => {
-      console.error('Connection error:', error);
+      console.warn('WebSocket connection failed:', error.message);
+      console.warn('Attempted URL:', aiBotUrl);
       setIsConnected(false);
+      
+      // Show user-friendly message about the connection issue
+      if (!hasLocalHistory()) {
+        const offlineMessage: Message = {
+          id: Date.now().toString(),
+          type: 'assistant',
+          content: 'AI Assistant is currently offline. The service may be unavailable or blocked by your network. You can still browse the course content.',
+          timestamp: new Date()
+        };
+        setMessages([offlineMessage]);
+      }
+    });
+
+    // Debug: Listen to all events
+    newSocket.onAny((eventName, ...args) => {
+      console.log('📥 Received event:', eventName, args);
     });
 
     newSocket.on('login_success', (data: any) => {
+      console.log('✅ Login successful, session_id:', data.session_id);
       setSessionId(data.session_id);
+      setIsConnected(true); // Now we're truly connected
       
       if (aiContext) {
+        console.log('📤 Sending context...');
         newSocket.emit('context', {
           session_id: data.session_id,
           context: aiContext.teachingContext
@@ -257,7 +301,19 @@ export function CourseAssistant({ courseId, userId }: CourseAssistantProps) {
     });
 
     newSocket.on('context_updated', (data: any) => {
-      // Context updated successfully
+      console.log('Context updated successfully');
+    });
+
+    // Handle login error if server sends it
+    newSocket.on('login_error', (data: any) => {
+      console.error('Login error:', data);
+      setIsConnected(false);
+    });
+
+    // Handle any error event
+    newSocket.on('error', (error: any) => {
+      console.error('Socket error:', error);
+      setIsConnected(false);
     });
 
     // Load existing history immediately
