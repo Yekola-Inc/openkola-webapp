@@ -1,13 +1,42 @@
 {
-  "name": "next-app-template",
+  "name": "openkola-platform",
   "version": "0.0.1",
+  "description": "A culturally rooted learning platform for African languages and cultures",
   "private": true,
+  "license": "GPL-3.0",
   "type": "module",
+  "author": {
+    "name": "Yekola Inc.",
+    "email": "contact@openkola.com",
+    "url": "https://openkola.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Yekola-Inc/openkola-platform.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Yekola-Inc/openkola-platform/issues"
+  },
+  "homepage": "https://openkola.com",
+  "keywords": [
+    "education",
+    "african-languages",
+    "e-learning",
+    "cultural-preservation",
+    "nextjs",
+    "typescript",
+    "ai-powered",
+    "multilingual",
+    "open-source"
+  ],
   "scripts": {
     "dev": "next dev --turbopack",
+    "dev:https": "node scripts/dev-https.js && next dev --turbopack --experimental-https",
     "build": "next build",
     "start": "next start",
     "lint": "eslint --fix",
+    "security:audit": "npm audit && npm audit fix",
+    "security:check": "npm audit --audit-level moderate",
     "db:seed": "tsx scripts/seed.ts",
     "db:studio": "prisma studio",
     "test:e2e": "node tests/e2e/full-app-test.js",

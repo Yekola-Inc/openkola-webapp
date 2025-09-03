@@ -73,3 +73,10 @@ docker-compose.test.yml
 *.swp
 *.swo
 *.drawio
+
+# HTTPS certificates for development
+.certs/
+
+# Security and audit reports
+npm-audit.json
+security-report.json
