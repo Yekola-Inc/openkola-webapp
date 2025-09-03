@@ -1,5 +1,11 @@
 # 📚 OpenKola Platform
 
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+[![Next.js](https://img.shields.io/badge/Next.js-15-black)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)](https://www.typescriptlang.org/)
+[![Prisma](https://img.shields.io/badge/Prisma-ORM-2D3748)](https://www.prisma.io/)
+[![Build Status](https://img.shields.io/badge/build-passing-brightgreen)](https://github.com/Yekola-Inc/openkola-platform)
+
 > A culturally rooted learning platform for African languages and cultures
 
 ## 🌍 Vision & Mission
@@ -409,6 +415,18 @@ We welcome contributions from the community! Here's how to get started:
 - **Caching**: Static and dynamic content
 - **CDN**: Global content delivery
 - **Lazy Loading**: On-demand resource loading
+
+## 📄 License
+
+This project is licensed under the GNU General Public License v3.0 - see the [LICENSE](LICENSE) file for details.
+
+### Why GPL v3?
+
+OpenKola Platform is committed to keeping education open and accessible. The GPL v3 license ensures that:
+- All improvements and modifications remain open source
+- Educational institutions can freely use and adapt the platform
+- The African language preservation mission stays community-driven
+- Commercial derivatives must also be open source
 
 ## 🙏 Acknowledgments
 
