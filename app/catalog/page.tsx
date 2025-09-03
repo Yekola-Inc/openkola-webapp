@@ -4,16 +4,10 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/auth-context";
 import { useRouter } from "next/navigation";
 import { Icons } from "@/shared/components/icons";
-import { Button } from "@/shared/components/ui/button";
-import { Card, CardBody, CardHeader } from "@heroui/card";
 import { Input } from "@heroui/input";
 import { Select, SelectItem } from "@heroui/select";
-import { Chip } from "@heroui/chip";
 import { useTranslations } from "@/contexts/i18n-context";
-import { CourseAssistant } from "@/shared/components/ai/course-assistant";
-import { SearchBar } from "@/shared/components/catalog/search-bar";
-import { AdvancedFilters } from "@/shared/components/catalog/advanced-filters";
-import { useRef } from "react";
+import { OpenKolaAIErgonomic } from "@/shared/components/openkola-ai";
 
 // ========================================
 // TYPES
@@ -70,36 +64,60 @@ interface SearchFilters {
 }
 
 // ========================================
-// COMPOSANT PRINCIPAL
+// CATALOG AI ASSISTANT COMPONENT
 // ========================================
 
-// AI Assistant Sidebar Component pour le Catalog
 function CatalogAIAssistant({ user }: { user: any }) {
   if (!user?.id) {
     return (
-      <div className="fixed right-0 top-16 w-96 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 flex flex-col h-[calc(100vh-4rem)] z-10 font-mono">
-        <div className="p-4 text-center">
-          <p className="text-gray-500">Please log in to use AI Assistant</p>
+      <div className="fixed right-0 top-16 w-96 bg-white dark:bg-[#0E0E13] border-l border-gray-200 dark:border-[#27272A] flex flex-col h-[calc(100vh-4rem)] z-10">
+        <div className="flex flex-col items-center justify-center h-full p-6 text-center">
+          <div className="w-16 h-16 bg-gray-100 dark:bg-[#27272A] rounded-lg flex items-center justify-center mb-6">
+            <div className="w-8 h-8 bg-gray-400 dark:bg-[#71717A] rounded-sm opacity-60" />
+          </div>
+          <p className="text-gray-500 dark:text-[#71717A] font-light">Please log in to use OpenKola AI</p>
         </div>
       </div>
     );
   }
   
   return (
-    <CourseAssistant
-      courseId="catalog"
-      userId={user.id}
+    <OpenKolaAIErgonomic
+      context={{
+        courseId: "catalog",
+        userId: user.id
+      }}
+      config={{
+        welcomeMessage: `Hello! I'm your AI course discovery assistant. I can help you:
+
+• Find courses matching your interests
+• Recommend learning paths for African languages  
+• Answer questions about course levels and content
+• Suggest courses based on your goals
+
+What type of course are you looking for today?`,
+        placeholder: "Ask about courses, languages, or learning paths...",
+        apiUrl: process.env.NEXT_PUBLIC_AI_BOT_URL,
+        enableHistory: true,
+        enableTypingIndicator: true
+      }}
+      width="400px"
+      height="calc(100vh - 4rem)"
+      className="fixed right-4 top-20 z-10 shadow-xl"
     />
   );
 }
+
+// ========================================
+// MAIN COMPONENT
+// ========================================
 
 export default function CatalogPage() {
   const { user, isLoading } = useAuth();
   const router = useRouter();
   const t = useTranslations();
-  const messagesEndRef = useRef<HTMLDivElement>(null);
   
-  // État des cours
+  // Course state
   const [courses, setCourses] = useState<Course[]>([]);
   const [popularCourses, setPopularCourses] = useState<Course[]>([]);
   const [isLoadingCourses, setIsLoadingCourses] = useState(true);
@@ -146,7 +164,7 @@ export default function CatalogPage() {
         setTotalPages(data.pagination?.totalPages || 1);
       }
     } catch (error) {
-      console.error("Erreur chargement cours:", error);
+      console.error("Error loading courses:", error);
     } finally {
       setIsLoadingCourses(false);
     }
@@ -163,7 +181,7 @@ export default function CatalogPage() {
         setPopularCourses(data.data || []);
       }
     } catch (error) {
-      console.error("Erreur chargement cours populaires:", error);
+      console.error("Error loading popular courses:", error);
     }
   };
 
@@ -193,28 +211,18 @@ export default function CatalogPage() {
         lessonTotal + (lesson.duration || 0), 0);
     }, 0);
     
-    if (totalMinutes < 60) return `${totalMinutes} min`;
+    if (totalMinutes < 60) return `${totalMinutes}m`;
     const hours = Math.floor(totalMinutes / 60);
     const minutes = totalMinutes % 60;
-    return minutes > 0 ? `${hours}h ${minutes}min` : `${hours}h`;
+    return minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
   };
-
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-white dark:bg-black flex items-center justify-center">
+      <div className="min-h-screen bg-white dark:bg-[#0E0E13] flex items-center justify-center transition-colors duration-200">
         <div className="flex flex-col items-center gap-6">
-          <div className="relative">
-            <div className="w-8 h-8 border-2 border-gray-200 dark:border-gray-700 border-t-gray-800 dark:border-t-gray-300 rounded-full animate-spin"></div>
-          </div>
-          <div className="text-center">
-            <p className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-              Loading courses...
-            </p>
-            <p className="text-sm text-gray-600 dark:text-gray-400">
-              Preparing your learning experience
-            </p>
-          </div>
+          <div className="animate-spin h-6 w-6 border border-black dark:border-white border-t-transparent rounded-full"></div>
+          <p className="text-gray-500 dark:text-[#71717A] font-light text-lg tracking-wide">Loading courses...</p>
         </div>
       </div>
     );
@@ -225,273 +233,227 @@ export default function CatalogPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50/50 dark:bg-gray-950">
+    <div className="min-h-screen bg-white dark:bg-[#0E0E13] transition-colors duration-200">
       <div className="max-w-8xl mx-auto">
-        {/* Header */}
-        <div className="px-6 lg:px-8 py-8 border-b border-gray-200 dark:border-gray-800 bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm">
-          <div className="max-w-2xl">
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4 tracking-tight">
-              {t('catalog.courseCatalog')}
+        {/* Header - Vapi inspired minimal style */}
+        <div className="px-6 lg:px-8 py-16 border-b border-gray-200 dark:border-[#27272A]">
+          <div className="max-w-3xl">
+            <h1 className="text-6xl font-light tracking-tighter text-black dark:text-white mb-6 leading-[1.1]">
+              Course Catalog
             </h1>
-            <p className="text-lg text-gray-600 dark:text-gray-400 leading-relaxed">
-              {t('catalog.discoverDescription')}
+            <p className="text-xl text-gray-600 dark:text-[#A1A1AA] font-light leading-relaxed">
+              Discover African languages and cultures through our expertly crafted courses
             </p>
           </div>
         </div>
 
         <div className="flex min-h-[calc(100vh-theme(spacing.32))]">
           {/* Left Sidebar - Filters */}
-          <aside className="hidden lg:block w-72 flex-shrink-0 border-r border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
-            <div className="sticky top-0 p-6 space-y-8">
+          <aside className="hidden lg:block w-80 flex-shrink-0 border-r border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]">
+            <div className="sticky top-0 p-8 space-y-8">
               {/* Search */}
               <div>
-                <label className="block text-sm font-medium text-gray-900 dark:text-white mb-3">
-                  {t('catalog.searchCourses')}
+                <label className="block text-sm text-gray-500 dark:text-[#71717A] font-medium uppercase tracking-wider mb-4">
+                  Search Courses
                 </label>
                 <div className="relative">
                   <Input
                     type="text"
-                    placeholder={t('catalog.searchPlaceholder')}
+                    placeholder="Search by title, topic, or language..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-                    startContent={<Icons.search className="w-4 h-4 text-gray-400" />}
-                    className="w-full"
+                    startContent={<Icons.search className="w-4 h-4 text-gray-400 dark:text-[#71717A]" />}
+                    classNames={{
+                      base: "w-full",
+                      inputWrapper: "border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13] hover:border-gray-300 dark:hover:border-[#3F3F46] group-data-[focus=true]:border-black dark:group-data-[focus=true]:border-white"
+                    }}
                   />
                 </div>
               </div>
 
               {/* Quick Filters */}
               <div>
-                <h3 className="text-sm font-medium text-gray-900 dark:text-white mb-3">
-                  {t('catalog.quickFilters')}
+                <h3 className="text-sm text-gray-500 dark:text-[#71717A] font-medium uppercase tracking-wider mb-4">
+                  Quick Filters
                 </h3>
                 <div className="space-y-2">
                   <button
                     onClick={() => handleFilterChange('isFree', true)}
-                    className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
+                    className={`w-full text-left px-4 py-3 text-sm transition-colors duration-200 ${
                       filters.isFree === true
-                        ? 'bg-ai-50 dark:bg-ai-900/20 text-ai-700 dark:text-ai-300'
-                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800'
+                        ? 'bg-gray-100 dark:bg-[#18181B] text-black dark:text-white'
+                        : 'text-gray-600 dark:text-[#A1A1AA] hover:text-black dark:hover:text-white hover:bg-gray-50 dark:hover:bg-[#18181B]/50'
                     }`}
                   >
-{t('catalog.freeCourses')}
+                    Free Courses
                   </button>
                   <button
                     onClick={() => handleFilterChange('type', 'LANGUAGE')}
-                    className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
+                    className={`w-full text-left px-4 py-3 text-sm transition-colors duration-200 ${
                       filters.type === 'LANGUAGE'
-                        ? 'bg-warning/10 text-warning dark:bg-warning/20 dark:text-warning'
-                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800'
+                        ? 'bg-gray-100 dark:bg-[#18181B] text-black dark:text-white'
+                        : 'text-gray-600 dark:text-[#A1A1AA] hover:text-black dark:hover:text-white hover:bg-gray-50 dark:hover:bg-[#18181B]/50'
                     }`}
                   >
-{t('catalog.languageCourses')}
+                    Language Courses
                   </button>
                   <button
                     onClick={() => handleFilterChange('type', 'CULTURE')}
-                    className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
+                    className={`w-full text-left px-4 py-3 text-sm transition-colors duration-200 ${
                       filters.type === 'CULTURE'
-                        ? 'bg-ai-50 dark:bg-ai-900/20 text-ai-700 dark:text-ai-300'
-                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800'
+                        ? 'bg-gray-100 dark:bg-[#18181B] text-black dark:text-white'
+                        : 'text-gray-600 dark:text-[#A1A1AA] hover:text-black dark:hover:text-white hover:bg-gray-50 dark:hover:bg-[#18181B]/50'
                     }`}
                   >
-{t('catalog.culturalStudies')}
+                    Cultural Studies
                   </button>
                 </div>
               </div>
 
               {/* Level Filter */}
               <div>
-                <h3 className="text-sm font-medium text-gray-900 dark:text-white mb-3">
-                  {t('catalog.difficultyLevel')}
+                <h3 className="text-sm text-gray-500 dark:text-[#71717A] font-medium uppercase tracking-wider mb-4">
+                  Difficulty Level
                 </h3>
                 <Select
-                  placeholder={t('catalog.selectLevel')}
+                  placeholder="Select level"
                   value={filters.level || ""}
                   onChange={(value) => handleFilterChange('level', value)}
+                  classNames={{
+                    trigger: "border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13] hover:border-gray-300 dark:hover:border-[#3F3F46]"
+                  }}
                 >
-                  <SelectItem key="BEGINNER">
-{t('catalog.beginner')}
-                  </SelectItem>
-                  <SelectItem key="INTERMEDIATE">
-{t('catalog.intermediate')}
-                  </SelectItem>
-                  <SelectItem key="ADVANCED">
-{t('catalog.advanced')}
-                  </SelectItem>
+                  <SelectItem key="BEGINNER">Beginner</SelectItem>
+                  <SelectItem key="INTERMEDIATE">Intermediate</SelectItem>
+                  <SelectItem key="ADVANCED">Advanced</SelectItem>
                 </Select>
               </div>
 
               {/* Language Filter */}
               <div>
-                <h3 className="text-sm font-medium text-gray-900 dark:text-white mb-3">
-                  {t('catalog.language')}
+                <h3 className="text-sm text-gray-500 dark:text-[#71717A] font-medium uppercase tracking-wider mb-4">
+                  Language
                 </h3>
                 <Select
-                  placeholder={t('catalog.selectLanguage')}
+                  placeholder="Select language"
                   value={filters.language || ""}
                   onChange={(value) => handleFilterChange('language', value)}
+                  classNames={{
+                    trigger: "border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13] hover:border-gray-300 dark:hover:border-[#3F3F46]"
+                  }}
                 >
                   {["Français", "Lingala", "Swahili", "Wolof", "Bambara"].map((lang) => (
-                    <SelectItem key={lang}>
-                      {lang}
-                    </SelectItem>
+                    <SelectItem key={lang}>{lang}</SelectItem>
                   ))}
                 </Select>
               </div>
 
               {/* Clear Filters */}
               {(Object.keys(filters).length > 0 || searchQuery) && (
-                <Button
-                  variant="outline"
+                <button
                   onClick={() => {
                     setFilters({});
                     setSearchQuery("");
                     setCurrentPage(1);
                   }}
-                  className="w-full"
-                  startContent={<Icons.refresh className="w-4 h-4" />}
+                  className="w-full px-4 py-3 border border-gray-200 dark:border-[#27272A] text-black dark:text-white bg-white dark:bg-[#0E0E13] hover:bg-gray-50 dark:hover:bg-[#18181B] transition-colors duration-200 text-sm font-medium tracking-wide flex items-center justify-center gap-2"
                 >
-{t('catalog.clearAllFilters')}
-                </Button>
+                  <Icons.refresh className="w-4 h-4" />
+                  Clear All Filters
+                </button>
               )}
             </div>
           </aside>
 
           {/* Main Content */}
-          <main className="flex-1 px-6 py-6 max-w-none xl:mr-96">
+          <main className="flex-1 px-6 py-8 max-w-none xl:mr-96">
 
             {/* Popular courses */}
             {popularCourses.length > 0 && (
-              <div className="mb-12">
-                <div className="flex items-center justify-between mb-6">
-                  <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">
-{t('catalog.popularCourses')}
+              <div className="mb-20">
+                <div className="flex items-center justify-between mb-12">
+                  <h2 className="text-3xl font-light text-black dark:text-white tracking-tight">
+                    Popular Courses
                   </h2>
-                  <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-                    <Icons.star className="w-4 h-4 text-yellow-500" />
-                    <span>{t('catalog.trendingNow')}</span>
+                  <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-[#71717A]">
+                    <Icons.star className="w-4 h-4 text-amber-400" />
+                    <span>Trending now</span>
                   </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {popularCourses.map((course) => (
                     <div
                       key={course.id}
                       onClick={() => router.push(`/courses/${course.id}`)}
-                      className="group cursor-pointer bg-white dark:bg-gray-900 rounded-2xl overflow-hidden border border-gray-100 dark:border-gray-800 hover:border-gray-200 dark:hover:border-gray-700 transition-all duration-300 hover:shadow-xl hover:shadow-gray-900/10 dark:hover:shadow-gray-900/30 hover:-translate-y-1 relative"
+                      className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13] hover:border-gray-300 dark:hover:border-[#3F3F46] transition-all duration-200 cursor-pointer group overflow-hidden"
                     >
                       {/* Popular badge */}
                       <div className="absolute top-4 right-4 z-10">
-                        <div className="flex items-center gap-1 px-3 py-1.5 bg-warning text-warning-foreground text-xs font-medium rounded-full shadow-lg">
-                          <Icons.fire className="w-3 h-3" />
-                          <span>Popular</span>
+                        <div className="px-2 py-1 bg-amber-500 text-white text-xs font-medium tracking-wider uppercase rounded">
+                          Popular
                         </div>
                       </div>
 
                       {/* Course Image */}
-                      <div className="aspect-[4/3] relative overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900">
+                      <div className="aspect-[16/9] bg-gray-50 dark:bg-[#18181B] relative overflow-hidden">
                         {course.coverImage || course.thumbnail ? (
                           <img
                             src={course.coverImage || course.thumbnail}
                             alt={course.title}
-                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                            className="w-full h-full object-cover"
                           />
                         ) : (
                           <div className="flex items-center justify-center h-full">
-                            <Icons.bookOpen className="w-16 h-16 text-gray-300 dark:text-gray-600" />
+                            <Icons.bookOpen className="w-12 h-12 text-gray-300 dark:text-[#52525B]" />
                           </div>
                         )}
-                        
-                        {/* Overlay gradient */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-black/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                         
                         {/* Free badge */}
                         {course.isFree && (
                           <div className="absolute top-4 left-4">
-                            <div className="px-3 py-1.5 bg-ai text-ai-foreground text-sm font-medium rounded-full shadow-lg">
+                            <div className="px-2 py-1 bg-black dark:bg-white text-white dark:text-black text-xs font-medium tracking-wider uppercase rounded">
                               Free
                             </div>
                           </div>
                         )}
-
-                        {/* Play button overlay */}
-                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                          <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center border border-white/30">
-                            <Icons.play className="w-6 h-6 text-white ml-1" />
-                          </div>
-                        </div>
                       </div>
                       
                       {/* Course Content */}
                       <div className="p-6">
-                        {/* Level badge */}
-                        <div className="mb-3">
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                            course.level === 'BEGINNER' 
-                              ? 'bg-ai-100 text-ai-800 dark:bg-ai-900/20 dark:text-ai-400'
-                              : course.level === 'INTERMEDIATE'
-                              ? 'bg-warning/10 text-warning dark:bg-warning/20 dark:text-warning'
-                              : 'bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-destructive'
-                          }`}>
-                            {getDifficultyLabel(course.level)}
-                          </span>
-                        </div>
-
-                        {/* Title */}
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3 line-clamp-2 leading-snug group-hover:text-ai dark:group-hover:text-ai transition-colors">
+                        <h3 className="text-lg font-light text-black dark:text-white mb-3 tracking-tight">
                           {course.title}
                         </h3>
                         
-                        {/* Description */}
-                        <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2 mb-4 leading-relaxed">
+                        <div className="flex items-center gap-3 mb-4">
+                          <span className="text-xs text-gray-500 dark:text-[#71717A] font-medium uppercase tracking-wider">
+                            {getDifficultyLabel(course.level)}
+                          </span>
+                          <div className="w-1 h-1 bg-gray-300 dark:bg-[#52525B] rounded-full" />
+                          <span className="text-xs text-gray-500 dark:text-[#71717A] font-medium uppercase tracking-wider">
+                            {course.languageTaught}
+                          </span>
+                        </div>
+
+                        <p className="text-sm text-gray-600 dark:text-[#A1A1AA] mb-4 font-light leading-relaxed line-clamp-2">
                           {course.shortDescription || course.description}
                         </p>
                         
                         {/* Creator */}
-                        <div className="flex items-center gap-3 mb-4">
-                          <div className="w-8 h-8 bg-warning rounded-full flex items-center justify-center text-warning-foreground text-sm font-medium overflow-hidden">
-                            {course.creator.avatar ? (
-                              <img
-                                src={course.creator.avatar}
-                                alt={course.creator.firstName || "Creator"}
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <span>
-                                {(course.creator.firstName?.[0] || course.creator.lastName?.[0] || 'U').toUpperCase()}
+                        <div className="flex items-center justify-between text-xs text-gray-400 dark:text-[#71717A]">
+                          <div className="flex items-center gap-2">
+                            <div className="w-6 h-6 bg-gray-200 dark:bg-[#27272A] rounded-full flex items-center justify-center">
+                              <span className="text-xs font-medium text-black dark:text-white">
+                                {course.creator.firstName?.charAt(0) || 'I'}
                               </span>
-                            )}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
-                              {course.creator.firstName} {course.creator.lastName}
-                            </p>
-                            <p className="text-xs text-gray-500 dark:text-gray-400">
-                              Instructor
-                            </p>
-                          </div>
-                        </div>
-                        
-                        {/* Stats */}
-                        <div className="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-gray-800">
-                          <div className="flex items-center gap-4">
-                            <div className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
-                              <Icons.users className="w-4 h-4" />
-                              <span>{course._count.enrollments}</span>
                             </div>
-                            {getCourseDuration(course) && (
-                              <div className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
-                                <Icons.clock className="w-4 h-4" />
-                                <span>{getCourseDuration(course)}</span>
-                              </div>
-                            )}
-                          </div>
-                          
-                          <div className="flex items-center gap-1">
-                            <Icons.globe className="w-4 h-4 text-gray-400" />
-                            <span className="text-xs text-gray-500 dark:text-gray-400 max-w-[100px] truncate">
-                              {course.languageTaught}
+                            <span className="font-medium">
+                              {`${course.creator.firstName || ""} ${course.creator.lastName || ""}`.trim() || "Instructor"}
                             </span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <Icons.users className="w-4 h-4" />
+                            <span>{course._count.enrollments} students</span>
                           </div>
                         </div>
                       </div>
@@ -502,14 +464,14 @@ export default function CatalogPage() {
             )}
 
             {/* Results Header */}
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center justify-between mb-12">
               <div className="flex items-center gap-4">
-                <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+                <h2 className="text-3xl font-light text-black dark:text-white tracking-tight">
                   All Courses
                 </h2>
                 {!isLoadingCourses && (
-                  <span className="text-sm text-gray-500 dark:text-gray-400">
-{courses.length} {t('catalog.coursesFound')}
+                  <span className="text-sm text-gray-500 dark:text-[#71717A]">
+                    {courses.length} courses found
                   </span>
                 )}
               </div>
@@ -518,17 +480,14 @@ export default function CatalogPage() {
                   placeholder="Sort by"
                   value={filters.sortBy || ""}
                   onChange={(value) => handleFilterChange('sortBy', value)}
-                  className="w-40"
+                  classNames={{
+                    base: "w-40",
+                    trigger: "border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13] hover:border-gray-300 dark:hover:border-[#3F3F46]"
+                  }}
                 >
-                  <SelectItem key="newest">
-                    Newest
-                  </SelectItem>
-                  <SelectItem key="popular">
-                    Most Popular
-                  </SelectItem>
-                  <SelectItem key="rating">
-                    Highest Rated
-                  </SelectItem>
+                  <SelectItem key="newest">Newest</SelectItem>
+                  <SelectItem key="popular">Most Popular</SelectItem>
+                  <SelectItem key="rating">Highest Rated</SelectItem>
                 </Select>
               </div>
             </div>
@@ -537,46 +496,43 @@ export default function CatalogPage() {
             {isLoadingCourses ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
                 {[1, 2, 3, 4, 5, 6].map((i) => (
-                  <Card key={i} className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
-                    <div className="aspect-[16/10] bg-gray-100 dark:bg-gray-800 animate-pulse" />
-                    <CardBody className="p-6">
-                      <div className="h-5 bg-gray-200 dark:bg-gray-700 rounded-md mb-3 animate-pulse" />
-                      <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded-md mb-2 animate-pulse" />
-                      <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded-md w-2/3 animate-pulse" />
-                    </CardBody>
-                  </Card>
+                  <div key={i} className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]">
+                    <div className="aspect-[16/9] bg-gray-100 dark:bg-[#18181B] animate-pulse" />
+                    <div className="p-6">
+                      <div className="h-5 bg-gray-200 dark:bg-[#27272A] rounded mb-3 animate-pulse" />
+                      <div className="h-4 bg-gray-200 dark:bg-[#27272A] rounded mb-2 animate-pulse" />
+                      <div className="h-4 bg-gray-200 dark:bg-[#27272A] rounded w-2/3 animate-pulse" />
+                    </div>
+                  </div>
                 ))}
               </div>
             ) : courses.length > 0 ? (
               <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
                   {courses.map((course) => (
                     <div
                       key={course.id}
                       onClick={() => router.push(`/courses/${course.id}`)}
-                      className="group cursor-pointer bg-white dark:bg-gray-900 rounded-2xl overflow-hidden border border-gray-100 dark:border-gray-800 hover:border-gray-200 dark:hover:border-gray-700 transition-all duration-300 hover:shadow-xl hover:shadow-gray-900/10 dark:hover:shadow-gray-900/30 hover:-translate-y-1"
+                      className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13] hover:border-gray-300 dark:hover:border-[#3F3F46] transition-all duration-200 cursor-pointer group overflow-hidden"
                     >
                       {/* Course Image */}
-                      <div className="aspect-[4/3] relative overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900">
+                      <div className="aspect-[16/9] bg-gray-50 dark:bg-[#18181B] relative overflow-hidden">
                         {course.coverImage || course.thumbnail ? (
                           <img
                             src={course.coverImage || course.thumbnail}
                             alt={course.title}
-                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                            className="w-full h-full object-cover"
                           />
                         ) : (
                           <div className="flex items-center justify-center h-full">
-                            <Icons.bookOpen className="w-16 h-16 text-gray-300 dark:text-gray-600" />
+                            <Icons.bookOpen className="w-12 h-12 text-gray-300 dark:text-[#52525B]" />
                           </div>
                         )}
-                        
-                        {/* Overlay gradient */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-black/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                         
                         {/* Free badge */}
                         {course.isFree && (
                           <div className="absolute top-4 left-4">
-                            <div className="px-3 py-1.5 bg-ai text-ai-foreground text-sm font-medium rounded-full shadow-lg">
+                            <div className="px-2 py-1 bg-black dark:bg-white text-white dark:text-black text-xs font-medium tracking-wider uppercase rounded">
                               Free
                             </div>
                           </div>
@@ -585,112 +541,78 @@ export default function CatalogPage() {
                         {/* Rating badge */}
                         {course.rating && (
                           <div className="absolute top-4 right-4">
-                            <div className="flex items-center gap-1 px-2 py-1 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm rounded-full">
-                              <Icons.star className="w-4 h-4 text-ai-600 fill-current" />
-                              <span className="text-sm font-semibold text-gray-900 dark:text-white">
+                            <div className="flex items-center gap-1 px-2 py-1 bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded">
+                              <Icons.star className="w-4 h-4 text-amber-400 fill-current" />
+                              <span className="text-sm font-medium text-black dark:text-white">
                                 {course.rating.toFixed(1)}
                               </span>
                             </div>
                           </div>
                         )}
-
-                        {/* Play button overlay */}
-                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                          <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center border border-white/30">
-                            <Icons.play className="w-6 h-6 text-white ml-1" />
-                          </div>
-                        </div>
                       </div>
                       
                       {/* Course Content */}
                       <div className="p-6">
-                        {/* Level badge */}
-                        <div className="mb-3">
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                            course.level === 'BEGINNER' 
-                              ? 'bg-ai-100 text-ai-800 dark:bg-ai-900/20 dark:text-ai-400'
-                              : course.level === 'INTERMEDIATE'
-                              ? 'bg-warning/10 text-warning dark:bg-warning/20 dark:text-warning'
-                              : 'bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-destructive'
-                          }`}>
-                            {getDifficultyLabel(course.level)}
-                          </span>
-                        </div>
-
-                        {/* Title */}
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3 line-clamp-2 leading-snug group-hover:text-ai dark:group-hover:text-ai transition-colors">
+                        <h3 className="text-lg font-light text-black dark:text-white mb-3 tracking-tight">
                           {course.title}
                         </h3>
                         
-                        {/* Description */}
-                        <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2 mb-4 leading-relaxed">
+                        <div className="flex items-center gap-3 mb-4">
+                          <span className="text-xs text-gray-500 dark:text-[#71717A] font-medium uppercase tracking-wider">
+                            {getDifficultyLabel(course.level)}
+                          </span>
+                          <div className="w-1 h-1 bg-gray-300 dark:bg-[#52525B] rounded-full" />
+                          <span className="text-xs text-gray-500 dark:text-[#71717A] font-medium uppercase tracking-wider">
+                            {course.languageTaught}
+                          </span>
+                        </div>
+
+                        <p className="text-sm text-gray-600 dark:text-[#A1A1AA] mb-4 font-light leading-relaxed line-clamp-2">
                           {course.shortDescription || course.description}
                         </p>
                         
-                        {/* Creator */}
-                        <div className="flex items-center gap-3 mb-4">
-                          <div className="w-8 h-8 bg-ai rounded-full flex items-center justify-center text-ai-foreground text-sm font-medium overflow-hidden">
-                            {course.creator.avatar ? (
-                              <img
-                                src={course.creator.avatar}
-                                alt={course.creator.firstName || "Creator"}
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <span>
-                                {(course.creator.firstName?.[0] || course.creator.lastName?.[0] || 'U').toUpperCase()}
-                              </span>
-                            )}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
-                              {course.creator.firstName} {course.creator.lastName}
-                            </p>
-                            <p className="text-xs text-gray-500 dark:text-gray-400">
-                              Instructor
-                            </p>
-                          </div>
-                        </div>
-                        
                         {/* Stats */}
-                        <div className="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-gray-800">
+                        <div className="flex items-center justify-between text-xs text-gray-400 dark:text-[#71717A]">
+                          <div className="flex items-center gap-2">
+                            <div className="w-6 h-6 bg-gray-200 dark:bg-[#27272A] rounded-full flex items-center justify-center">
+                              <span className="text-xs font-medium text-black dark:text-white">
+                                {course.creator.firstName?.charAt(0) || 'I'}
+                              </span>
+                            </div>
+                            <span className="font-medium">
+                              {`${course.creator.firstName || ""} ${course.creator.lastName || ""}`.trim() || "Instructor"}
+                            </span>
+                          </div>
+
                           <div className="flex items-center gap-4">
-                            <div className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
+                            <div className="flex items-center gap-1">
                               <Icons.users className="w-4 h-4" />
                               <span>{course._count.enrollments}</span>
                             </div>
                             {getCourseDuration(course) && (
-                              <div className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
+                              <div className="flex items-center gap-1">
                                 <Icons.clock className="w-4 h-4" />
                                 <span>{getCourseDuration(course)}</span>
                               </div>
                             )}
                           </div>
-                          
-                          <div className="flex items-center gap-1">
-                            <Icons.globe className="w-4 h-4 text-gray-400" />
-                            <span className="text-xs text-gray-500 dark:text-gray-400 max-w-[100px] truncate">
-                              {course.languageTaught}
-                            </span>
-                          </div>
                         </div>
                       </div>
                     </div>
                   ))}
-            </div>
+                </div>
 
                 {/* Pagination */}
                 {totalPages > 1 && (
                   <div className="flex justify-center items-center space-x-4 mt-12">
-                    <Button
-                      variant="outline"
+                    <button
                       onClick={() => setCurrentPage(currentPage - 1)}
                       disabled={currentPage === 1}
-                      startContent={<Icons.chevronLeft className="w-4 h-4" />}
-                      className="border border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-600 transition-colors"
+                      className="px-4 py-2 border border-gray-200 dark:border-[#27272A] text-black dark:text-white bg-white dark:bg-[#0E0E13] hover:bg-gray-50 dark:hover:bg-[#18181B] transition-colors duration-200 text-sm font-medium tracking-wide disabled:opacity-50 flex items-center gap-2"
                     >
+                      <Icons.chevronLeft className="w-4 h-4" />
                       Previous
-                    </Button>
+                    </button>
                     
                     <div className="flex items-center gap-2">
                       {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
@@ -700,10 +622,10 @@ export default function CatalogPage() {
                           <button
                             key={page}
                             onClick={() => setCurrentPage(page)}
-                            className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${
+                            className={`w-10 h-10 text-sm font-medium transition-colors duration-200 ${
                               isActive
-                                ? 'bg-ai text-ai-foreground'
-                                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
+                                ? 'bg-black dark:bg-white text-white dark:text-black'
+                                : 'text-gray-600 dark:text-[#71717A] hover:bg-gray-100 dark:hover:bg-[#18181B]'
                             }`}
                           >
                             {page}
@@ -712,48 +634,44 @@ export default function CatalogPage() {
                       })}
                     </div>
                     
-                    <Button
-                      variant="outline"
+                    <button
                       onClick={() => setCurrentPage(currentPage + 1)}
                       disabled={currentPage === totalPages}
-                      endContent={<Icons.chevronRight className="w-4 h-4" />}
-                      className="border border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-600 transition-colors"
+                      className="px-4 py-2 border border-gray-200 dark:border-[#27272A] text-black dark:text-white bg-white dark:bg-[#0E0E13] hover:bg-gray-50 dark:hover:bg-[#18181B] transition-colors duration-200 text-sm font-medium tracking-wide disabled:opacity-50 flex items-center gap-2"
                     >
                       Next
-                    </Button>
+                      <Icons.chevronRight className="w-4 h-4" />
+                    </button>
                   </div>
                 )}
-          </>
-              ) : (
-                <Card className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
-                  <CardBody className="p-16 text-center">
-                    <div className="max-w-md mx-auto">
-                      <div className="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-6">
-                        <Icons.search className="w-10 h-10 text-gray-400" />
-                      </div>
-                      <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">
-{t('catalog.noCoursesFound')}
-                      </h3>
-                      <p className="text-gray-600 dark:text-gray-400 leading-relaxed mb-6">
-                        We couldn't find any courses matching your criteria. Try adjusting your filters or search terms.
-                      </p>
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          setFilters({});
-                          setSearchQuery("");
-                          setCurrentPage(1);
-                        }}
-                        startContent={<Icons.refresh className="w-4 h-4" />}
-                      >
-      {t('catalog.clearAllFilters')}
-                      </Button>
-                    </div>
-                  </CardBody>
-                </Card>
-              )}
+              </>
+            ) : (
+              <div className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13] p-16 text-center">
+                <div className="max-w-md mx-auto">
+                  <div className="w-20 h-20 bg-gray-100 dark:bg-[#18181B] rounded-lg flex items-center justify-center mx-auto mb-6">
+                    <Icons.search className="w-10 h-10 text-gray-300 dark:text-[#52525B]" />
+                  </div>
+                  <h3 className="text-2xl font-light text-black dark:text-white mb-3 tracking-tight">
+                    No courses found
+                  </h3>
+                  <p className="text-gray-500 dark:text-[#71717A] font-light leading-relaxed mb-6">
+                    We couldn't find any courses matching your criteria. Try adjusting your filters or search terms.
+                  </p>
+                  <button
+                    onClick={() => {
+                      setFilters({});
+                      setSearchQuery("");
+                      setCurrentPage(1);
+                    }}
+                    className="px-6 py-3 border border-gray-200 dark:border-[#27272A] text-black dark:text-white bg-white dark:bg-[#0E0E13] hover:bg-gray-50 dark:hover:bg-[#18181B] transition-colors duration-200 text-sm font-medium tracking-wide flex items-center gap-2 mx-auto"
+                  >
+                    <Icons.refresh className="w-4 h-4" />
+                    Clear All Filters
+                  </button>
+                </div>
+              </div>
+            )}
           </main>
-
         </div>
         
         {/* AI Chat Sidebar - Fixed */}
@@ -762,17 +680,11 @@ export default function CatalogPage() {
 
       {/* Mobile Filter Button */}
       <div className="lg:hidden fixed bottom-6 left-6 z-50">
-        <Button
-          className="bg-ai text-ai-foreground shadow-lg"
-          startContent={<Icons.filter className="w-4 h-4" />}
-          onClick={() => {
-            // TODO: Implement mobile filter modal
-          }}
-        >
+        <button className="px-4 py-3 bg-black dark:bg-white text-white dark:text-black hover:bg-gray-900 dark:hover:bg-gray-100 transition-colors duration-200 text-sm font-medium tracking-wide flex items-center gap-2 shadow-lg">
+          <Icons.filter className="w-4 h-4" />
           Filters
-        </Button>
+        </button>
       </div>
-
     </div>
   );
 }

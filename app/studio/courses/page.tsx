@@ -159,15 +159,15 @@ export default function CoursesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white dark:bg-black">
+    <div className="min-h-screen bg-white dark:bg-[#0E0E13]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* En-tête */}
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-ai-title font-bold text-black dark:text-white">
+            <h1 className="text-3xl font-light text-black dark:text-white tracking-tight">
               Mes cours
             </h1>
-            <p className="text-gray-600 dark:text-gray-400 font-ai-body mt-1">
+            <p className="text-gray-500 dark:text-[#71717A] font-light mt-1">
               Gérez et organisez tous vos cours
             </p>
           </div>
@@ -181,7 +181,7 @@ export default function CoursesPage() {
         </div>
 
         {/* Filtres et recherche */}
-        <Card className="mb-6 border border-gray-200 dark:border-gray-800">
+        <Card className="mb-6 border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]">
           <CardBody className="p-6">
             <div className="flex flex-col md:flex-row gap-4">
               <div className="flex-1">
@@ -191,7 +191,7 @@ export default function CoursesPage() {
                   onValueChange={setSearchQuery}
                   startContent={<Icons.search className="w-4 h-4 text-gray-400" />}
                   classNames={{
-                    inputWrapper: "border-gray-300 dark:border-gray-600"
+                    inputWrapper: "border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]"
                   }}
                 />
               </div>
@@ -201,7 +201,7 @@ export default function CoursesPage() {
                   selectedKeys={[statusFilter]}
                   onSelectionChange={(keys) => setStatusFilter(Array.from(keys)[0] as string)}
                   classNames={{
-                    trigger: "border-gray-300 dark:border-gray-600"
+                    trigger: "border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]"
                   }}
                 >
                   <SelectItem key="all">Tous</SelectItem>
@@ -217,14 +217,14 @@ export default function CoursesPage() {
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-              <Card key={i} className="animate-pulse">
-                <div className="aspect-video bg-gray-200 dark:bg-gray-800 rounded-t-lg" />
+              <Card key={i} className="animate-pulse border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]">
+                <div className="aspect-video bg-gray-200 dark:bg-[#18181B] rounded-t-lg" />
                 <CardBody className="p-4">
-                  <div className="h-5 bg-gray-200 dark:bg-gray-800 rounded mb-2" />
-                  <div className="h-4 bg-gray-200 dark:bg-gray-800 rounded mb-4" />
+                  <div className="h-5 bg-gray-200 dark:bg-[#27272A] rounded mb-2" />
+                  <div className="h-4 bg-gray-200 dark:bg-[#27272A] rounded mb-4" />
                   <div className="flex justify-between items-center">
-                    <div className="h-4 bg-gray-200 dark:bg-gray-800 rounded w-16" />
-                    <div className="h-6 bg-gray-200 dark:bg-gray-800 rounded w-20" />
+                    <div className="h-4 bg-gray-200 dark:bg-[#27272A] rounded w-16" />
+                    <div className="h-6 bg-gray-200 dark:bg-[#27272A] rounded w-20" />
                   </div>
                 </CardBody>
               </Card>
@@ -238,10 +238,10 @@ export default function CoursesPage() {
                   key={course.id}
                   isPressable
                   onPress={() => router.push(`/studio/courses/${course.id}`)}
-                  className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-black hover:shadow-lg transition-all group cursor-pointer"
+                  className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13] hover:shadow-lg transition-all group cursor-pointer"
                 >
                   {/* Image du cours */}
-                  <div className="aspect-video bg-gray-100 dark:bg-gray-900 rounded-t-lg flex items-center justify-center relative overflow-hidden">
+                  <div className="aspect-video bg-gray-100 dark:bg-[#18181B] rounded-t-lg flex items-center justify-center relative overflow-hidden">
                     {course.imageUrl ? (
                       <img
                         src={course.imageUrl}
@@ -254,41 +254,34 @@ export default function CoursesPage() {
                     
                     {/* Status badge */}
                     <div className="absolute top-3 right-3">
-                      <Chip
-                        size="sm"
-                        color={getStatusColor(course.status)}
-                        variant="flat"
-                        classNames={{
-                          base: "font-ai-body text-xs",
-                        }}
-                      >
+                      <div className="px-2 py-1 text-xs font-light rounded-full bg-gray-100 dark:bg-[#27272A] text-gray-500 dark:text-[#71717A]">
                         {getStatusLabel(course.status)}
-                      </Chip>
+                      </div>
                     </div>
                   </div>
 
                   <CardBody className="p-4">
                     <div className="mb-2">
-                      <h3 className="font-ai-title font-semibold text-black dark:text-white line-clamp-1 mb-1">
+                      <h3 className="font-light tracking-tight text-black dark:text-white line-clamp-1 mb-1">
                         {course.title}
                       </h3>
-                      <p className="text-sm font-ai-body text-gray-600 dark:text-gray-400 line-clamp-2">
+                      <p className="text-sm font-light text-gray-500 dark:text-[#71717A] line-clamp-2">
                         {course.description}
                       </p>
                     </div>
 
                     {/* Métadonnées */}
                     <div className="flex items-center gap-2 mb-3">
-                      <Chip size="sm" variant="flat" className="font-ai-body text-xs">
+                      <div className="px-2 py-1 text-xs font-light rounded-full bg-gray-100 dark:bg-[#27272A] text-gray-500 dark:text-[#71717A]">
                         {course.targetLanguage}
-                      </Chip>
-                      <Chip size="sm" variant="flat" className="font-ai-body text-xs">
+                      </div>
+                      <div className="px-2 py-1 text-xs font-light rounded-full bg-gray-100 dark:bg-[#27272A] text-gray-500 dark:text-[#71717A]">
                         {getDifficultyLabel(course.difficulty)}
-                      </Chip>
+                      </div>
                     </div>
 
                     {/* Statistiques */}
-                    <div className="flex items-center justify-between text-xs font-ai-body text-gray-500 dark:text-gray-500 mb-3">
+                    <div className="flex items-center justify-between text-xs font-light text-gray-500 dark:text-[#71717A] mb-3">
                       <span>{course._count.modules} modules</span>
                       <span>{course._count.enrollments} étudiants</span>
                       <span>
@@ -297,7 +290,7 @@ export default function CoursesPage() {
                     </div>
 
                     {/* Date de modification */}
-                    <p className="text-xs font-ai-body text-gray-500 dark:text-gray-500">
+                    <p className="text-xs font-light text-gray-500 dark:text-[#71717A]">
                       Modifié le {formatDate(course.updatedAt)}
                     </p>
                   </CardBody>
@@ -317,7 +310,7 @@ export default function CoursesPage() {
                   Précédent
                 </Button>
                 
-                <span className="font-ai-body text-gray-600 dark:text-gray-400">
+                <span className="font-light text-gray-500 dark:text-[#71717A]">
                   Page {currentPage} sur {pagination.pages}
                 </span>
                 
@@ -333,16 +326,16 @@ export default function CoursesPage() {
             )}
           </>
         ) : (
-          <Card className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-black">
+          <Card className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]">
             <CardBody className="p-12 text-center">
               <Icons.bookOpen className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-xl font-ai-title font-semibold text-black dark:text-white mb-2">
+              <h3 className="text-xl font-light text-black dark:text-white mb-2 tracking-tight">
                 {searchQuery || statusFilter !== "all" 
                   ? "Aucun cours trouvé" 
                   : "Aucun cours pour le moment"
                 }
               </h3>
-              <p className="text-gray-600 dark:text-gray-400 font-ai-body mb-6">
+              <p className="text-gray-500 dark:text-[#71717A] font-light mb-6">
                 {searchQuery || statusFilter !== "all"
                   ? "Essayez de modifier vos filtres de recherche."
                   : "Créez votre premier cours et commencez à partager vos connaissances."

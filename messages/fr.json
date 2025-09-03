@@ -75,6 +75,8 @@
     "allNotifications": "Voir toutes les notifications",
     "markAllAsRead": "Tout marquer comme lu",
     "loading": "Chargement...",
+    "previous": "Précédent",
+    "next": "Suivant",
     "online": "En ligne",
     "offline": "Hors ligne",
     "noNotifications": "Aucune notification"
@@ -130,7 +132,7 @@
     "westAfricaCulture": "Montrez-moi des cours de culture d'Afrique de l'Ouest",
     "businessBambara": "Je veux apprendre le bambara des affaires",
     "you": "Vous",
-    "ai": "IA",
+    "aiLabel": "IA",
     "now": "maintenant",
     "popularCourses": "Cours Populaires",
     "coursesFound": "cours trouvés",
@@ -178,6 +180,7 @@
     "pass": "Réussi",
     "fail": "Échoué",
     "retry": "Réessayer",
+    "complete": "Terminer",
     "nextLesson": "Leçon Suivante",
     "previousLesson": "Leçon Précédente",
     "description": "Suivez votre progression d'apprentissage et continuez où vous vous êtes arrêté",
@@ -479,5 +482,87 @@
     "privacyProtection": "Protection et confidentialité",
     "gdprCompliance": "Conformément au RGPD, vous avez le droit d'accéder et de télécharger toutes vos données personnelles.",
     "accountDeletion": "Si vous souhaitez supprimer votre compte et toutes vos données, contactez notre support."
+  },
+  "studio": {
+    "title": "Studio",
+    "description": "Créez et gérez vos cours",
+    "createCourse": "Créer un Cours",
+    "recentCourses": "Cours Récents",
+    "viewAllCourses": "Voir Tous les Cours",
+    "noCourses": "Aucun cours pour le moment",
+    "noCoursesDescription": "Commencez par créer votre premier cours pour partager vos connaissances.",
+    "stats": {
+      "totalCourses": "Total des Cours",
+      "publishedCourses": "Cours Publiés",
+      "students": "Étudiants",
+      "averageRating": "Note Moyenne"
+    },
+    "courseStatus": {
+      "published": "Publié",
+      "draft": "Brouillon"
+    },
+    "courseInfo": {
+      "lastModified": "Dernière modification le",
+      "modules": "modules",
+      "students": "étudiants"
+    },
+    "quickActions": {
+      "createCourse": "Créer un Cours",
+      "createCourseDesc": "Commencez un nouveau cours depuis zéro",
+      "manageCourses": "Gérer les Cours",
+      "manageCoursesDesc": "Modifier et organiser votre contenu",
+      "analytics": "Analyses",
+      "analyticsDesc": "Suivre les performances de vos cours"
+    },
+    "error": {
+      "retry": "Réessayer"
+    }
+  },
+  "interactive": {
+    "flashcards": {
+      "cardCounter": "Carte {current} / {total}",
+      "masteredCounter": "Maîtrisées : {mastered} / {total}",
+      "clickToFlip": "Cliquez pour retourner",
+      "previousCard": "Carte précédente",
+      "nextCard": "Carte suivante",
+      "iKnowThis": "Je connais cette carte",
+      "congratulationsAllMastered": "Félicitations ! Vous avez maîtrisé toutes les cartes."
+    },
+    "matching": {
+      "instruction": "Associez les paires correspondantes",
+      "foundCounter": "Trouvées : {found} / {total}",
+      "excellent": "Excellent ! Vous avez trouvé toutes les paires en {attempts} tentatives."
+    },
+    "fillBlanks": {
+      "title": "Complétez le texte",
+      "placeholder": "...",
+      "progress": "Progression :",
+      "autoValidating": "Vérification automatique...",
+      "checkNow": "Vérifier maintenant",
+      "score": "Score : {score}%"
+    },
+    "errors": {
+      "invalidContent": "Erreur de contenu interactif",
+      "cannotRead": "Le contenu ne peut pas être lu correctement.",
+      "unsupportedType": "Type de contenu interactif non supporté : {type}"
+    }
+  },
+  "ai": {
+    "assistant": {
+      "title": "Assistant IA",
+      "assistantName": "ASSISTANT_OPENAI",
+      "welcome": "👋 Salut {learnerName} ! Je suis ton assistant IA pour le cours \"{courseTitle}\".",
+      "catalogWelcome": "Bonjour, besoin d'aide ?",
+      "thinking": "L'assistant réfléchit...",
+      "placeholder": "Posez votre question sur le cours...",
+      "contextUsed": "Contexte utilisé",
+      "ready": "Assistant prêt",
+      "connecting": "Connexion...",
+      "loadingContext": "Chargement du contexte...",
+      "suggestionHelp": "J'ai des difficultés avec les quiz, peux-tu m'aider ?",
+      "suggestionPronunciation": "Comment prononcer correctement en {language} ?",
+      "suggestionExercises": "Donne-moi des exercices supplémentaires",
+      "strugglingAreas": "{count} zone(s) de difficulté"
+    }
   }
 }

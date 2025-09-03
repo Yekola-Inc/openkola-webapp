@@ -70,7 +70,7 @@ const SimplePopover: React.FC<SimplePopoverProps> = ({
         {trigger}
       </div>
       {isOpen && (
-        <div className="absolute top-full left-0 z-50 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg">
+        <div className="absolute top-full left-0 z-50 mt-1 bg-white dark:bg-[#0E0E13] border border-gray-200 dark:border-[#27272A] rounded-lg shadow-lg">
           {children}
         </div>
       )}
@@ -213,11 +213,11 @@ const ImageUploadPopover: React.FC<{ editor: Editor }> = ({ editor }) => {
     >
       <div className="p-4 min-w-80">
         <div className="flex flex-col gap-3">
-          <h4 className="text-sm font-semibold">Ajouter une image</h4>
+          <h4 className="text-sm font-light">Ajouter une image</h4>
           
           {/* Upload de fichier */}
           <div className="space-y-2">
-            <label className="text-xs text-gray-600 dark:text-gray-400">
+            <label className="text-xs text-gray-500 dark:text-[#71717A]">
               Uploader depuis votre ordinateur
             </label>
             <input
@@ -225,7 +225,7 @@ const ImageUploadPopover: React.FC<{ editor: Editor }> = ({ editor }) => {
               accept="image/*"
               onChange={handleFileUpload}
               disabled={isUploading}
-              className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 disabled:opacity-50"
+              className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-light file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 disabled:opacity-50"
             />
           </div>
 
@@ -234,13 +234,13 @@ const ImageUploadPopover: React.FC<{ editor: Editor }> = ({ editor }) => {
               <span className="w-full border-t border-gray-300" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-white px-2 text-gray-500">Ou</span>
+              <span className="bg-white dark:bg-[#0E0E13] px-2 text-gray-500 dark:text-[#71717A]">Ou</span>
             </div>
           </div>
 
           {/* URL manuelle */}
           <div className="space-y-2">
-            <label className="text-xs text-gray-600 dark:text-gray-400">
+            <label className="text-xs text-gray-500 dark:text-[#71717A]">
               Coller une URL d'image
             </label>
             <Input
@@ -315,7 +315,7 @@ const LinkPopover: React.FC<{ editor: Editor }> = ({ editor }) => {
     >
       <div className="p-4 min-w-80">
         <div className="flex flex-col gap-3">
-          <h4 className="text-sm font-semibold">Ajouter un lien</h4>
+          <h4 className="text-sm font-light">Ajouter un lien</h4>
           <Input
             placeholder="URL du lien"
             value={linkUrl}
@@ -379,7 +379,7 @@ const YoutubePopover: React.FC<{ editor: Editor }> = ({ editor }) => {
     >
       <div className="p-4 min-w-80">
         <div className="flex flex-col gap-3">
-          <h4 className="text-sm font-semibold">Ajouter une vidéo YouTube</h4>
+          <h4 className="text-sm font-light">Ajouter une vidéo YouTube</h4>
           <Input
             placeholder="URL YouTube"
             value={youtubeUrl}
@@ -441,7 +441,7 @@ export const RichEditor: React.FC<RichEditorProps> = ({
       FontFamily,
       CodeBlock.configure({
         HTMLAttributes: {
-          class: 'bg-gray-100 dark:bg-gray-800 rounded-lg p-4 font-mono text-sm',
+          class: 'bg-gray-100 dark:bg-[#18181B] rounded-lg p-4 font-mono text-sm',
         },
       }),
       Youtube.configure({
@@ -476,11 +476,11 @@ export const RichEditor: React.FC<RichEditorProps> = ({
   }
 
   return (
-    <div className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
+    <div className="border border-gray-200 dark:border-[#27272A] rounded-lg overflow-hidden bg-white dark:bg-[#0E0E13]">
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-1 p-3 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+      <div className="flex flex-wrap items-center gap-1 p-3 border-b border-gray-200 dark:border-[#27272A] bg-gray-50 dark:bg-[#18181B]">
         {/* Text Formatting */}
-        <div className="flex items-center gap-1 border-r border-gray-300 dark:border-gray-600 pr-2">
+        <div className="flex items-center gap-1 border-r border-gray-200 dark:border-[#27272A] pr-2">
           <ToolbarButton
             editor={editor}
             action="bold"
@@ -508,7 +508,7 @@ export const RichEditor: React.FC<RichEditorProps> = ({
         </div>
 
         {/* Lists */}
-        <div className="flex items-center gap-1 border-r border-gray-300 dark:border-gray-600 pr-2">
+        <div className="flex items-center gap-1 border-r border-gray-200 dark:border-[#27272A] pr-2">
           <ToolbarButton
             editor={editor}
             action="bulletList"
@@ -533,7 +533,7 @@ export const RichEditor: React.FC<RichEditorProps> = ({
         </div>
 
         {/* Alignment */}
-        <div className="flex items-center gap-1 border-r border-gray-300 dark:border-gray-600 pr-2">
+        <div className="flex items-center gap-1 border-r border-gray-200 dark:border-[#27272A] pr-2">
           <ToolbarButton
             editor={editor}
             action="alignLeft"
@@ -558,14 +558,14 @@ export const RichEditor: React.FC<RichEditorProps> = ({
         </div>
 
         {/* Media */}
-        <div className="flex items-center gap-1 border-r border-gray-300 dark:border-gray-600 pr-2">
+        <div className="flex items-center gap-1 border-r border-gray-200 dark:border-[#27272A] pr-2">
           <ImageUploadPopover editor={editor} />
           <LinkPopover editor={editor} />
           <YoutubePopover editor={editor} />
         </div>
 
         {/* Code */}
-        <div className="flex items-center gap-1 border-r border-gray-300 dark:border-gray-600 pr-2">
+        <div className="flex items-center gap-1 border-r border-gray-200 dark:border-[#27272A] pr-2">
           <ToolbarButton
             editor={editor}
             action="codeBlock"

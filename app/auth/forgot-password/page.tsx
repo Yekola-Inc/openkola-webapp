@@ -19,7 +19,7 @@ export default function ForgotPasswordPage() {
   // Rediriger si déjà connecté
   useEffect(() => {
     if (!authLoading && user) {
-      router.push("/catalog");
+      router.push("/openkola-ai");
     }
   }, [user, authLoading, router]);
 

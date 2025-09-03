@@ -63,7 +63,7 @@ interface Certificate {
 }
 
 // ========================================
-// COMPOSANT PRINCIPAL
+// MAIN COMPONENT
 // ========================================
 
 export default function DashboardPage() {
@@ -110,7 +110,7 @@ export default function DashboardPage() {
         setCertificates(certificatesData.certificates || []);
       }
     } catch (error) {
-      console.error("Erreur chargement dashboard:", error);
+      console.error("Dashboard loading error:", error);
     } finally {
       setIsLoading(false);
     }
@@ -131,15 +131,15 @@ export default function DashboardPage() {
 
   const getDifficultyLabel = (level: string) => {
     switch (level) {
-      case "BEGINNER": return "Débutant";
-      case "INTERMEDIATE": return "Intermédiaire";
-      case "ADVANCED": return "Avancé";
+      case "BEGINNER": return "Beginner";
+      case "INTERMEDIATE": return "Intermediate";
+      case "ADVANCED": return "Advanced";
       default: return level;
     }
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("fr-FR", {
+    return new Date(dateString).toLocaleDateString("en-US", {
       year: "numeric",
       month: "long",
       day: "numeric"
@@ -155,167 +155,326 @@ export default function DashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-white dark:bg-black flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="animate-spin h-8 w-8 border-2 border-black dark:border-white border-t-transparent rounded-full"></div>
-          <p className="font-ai-body text-gray-600 dark:text-gray-400">Chargement de votre tableau de bord...</p>
+      <div className="min-h-screen bg-white dark:bg-[#0E0E13] flex items-center justify-center transition-colors duration-200">
+        <div className="flex flex-col items-center gap-6">
+          <div className="animate-spin h-6 w-6 border border-black dark:border-white border-t-transparent rounded-full"></div>
+          <p className="text-gray-500 dark:text-[#71717A] font-light text-lg tracking-wide">Loading dashboard...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white dark:bg-black">
-      <div className="max-w-7xl mx-auto px-6 py-12">
-        {/* En-tête - Vercel flat style */}
-        <div className="mb-12">
-          <div className="flex items-center gap-4 mb-6">
-            <div className="w-14 h-14 bg-black dark:bg-white rounded-2xl flex items-center justify-center shadow-lg">
-              <Icons.dashboard className="h-7 w-7 text-white dark:text-black" />
-            </div>
-            <div>
-              <h1 className="text-4xl font-medium text-black dark:text-white mb-2">
-                Tableau de bord
-              </h1>
-              <p className="text-xl text-gray-600 dark:text-gray-400">
-                Bienvenue {user?.firstName || user?.email} ! Suivez votre progress d'apprentissage.
-              </p>
-            </div>
+    <div className="min-h-screen bg-white dark:bg-[#0E0E13] transition-colors duration-200">
+      <div className="max-w-6xl mx-auto px-6 py-16">
+        {/* Header - Vapi inspired minimal style */}
+        <div className="mb-20">
+          <div className="max-w-3xl">
+            <h1 className="text-6xl font-light tracking-tighter text-black dark:text-white mb-6 leading-[1.1]">
+              Dashboard
+            </h1>
+            <p className="text-xl text-gray-600 dark:text-[#A1A1AA] font-light leading-relaxed">
+              Welcome back, {user?.firstName || 'there'}. Track your learning progress and continue your journey.
+            </p>
           </div>
         </div>
 
-        {/* Statistiques globales - Modern flat cards */}
+        {/* Stats Grid - Vapi minimal style */}
         {userStats && (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-12">
-            <div className="bg-gray-50/50 dark:bg-gray-900/50 rounded-2xl border border-gray-200/50 dark:border-gray-800/50 p-8 backdrop-blur-xl hover:shadow-lg transition-all duration-200 group">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-14 h-14 bg-blue-500 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
-                  <Icons.bookOpen className="w-6 h-6 text-white" />
+          <div className="mb-20">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-gray-200 dark:bg-[#27272A] rounded-lg overflow-hidden">
+              <div className="bg-white dark:bg-[#0E0E13] p-8 hover:bg-gray-50 dark:hover:bg-[#18181B] transition-colors duration-200">
+                <div className="text-4xl font-light text-black dark:text-white mb-2 tracking-tight">
+                  {userStats.totalCoursesEnrolled}
                 </div>
-                <div>
-                  <h3 className="text-3xl font-medium text-black dark:text-white">
-                    {userStats.totalCoursesEnrolled}
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-400 font-medium">
-                    Cours inscrits
-                  </p>
+                <div className="text-sm text-gray-500 dark:text-[#71717A] font-medium uppercase tracking-wider">
+                  Enrolled
                 </div>
               </div>
-            </div>
-
-            <div className="bg-gray-50/50 dark:bg-gray-900/50 rounded-2xl border border-gray-200/50 dark:border-gray-800/50 p-8 backdrop-blur-xl hover:shadow-lg transition-all duration-200 group">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-14 h-14 bg-green-500 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
-                  <Icons.checkCircle className="w-6 h-6 text-white" />
+              
+              <div className="bg-white dark:bg-[#0E0E13] p-8 hover:bg-gray-50 dark:hover:bg-[#18181B] transition-colors duration-200">
+                <div className="text-4xl font-light text-black dark:text-white mb-2 tracking-tight">
+                  {userStats.coursesCompleted}
                 </div>
-                <div>
-                  <h3 className="text-3xl font-medium text-black dark:text-white">
-                    {userStats.coursesCompleted}
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-400 font-medium">
-                    Cours terminés
-                  </p>
+                <div className="text-sm text-gray-500 dark:text-[#71717A] font-medium uppercase tracking-wider">
+                  Completed
                 </div>
               </div>
-            </div>
-
-            <div className="bg-gray-50/50 dark:bg-gray-900/50 rounded-2xl border border-gray-200/50 dark:border-gray-800/50 p-8 backdrop-blur-xl hover:shadow-lg transition-all duration-200 group">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-14 h-14 bg-orange-500 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
-                  <Icons.play className="w-6 h-6 text-white" />
+              
+              <div className="bg-white dark:bg-[#0E0E13] p-8 hover:bg-gray-50 dark:hover:bg-[#18181B] transition-colors duration-200">
+                <div className="text-4xl font-light text-black dark:text-white mb-2 tracking-tight">
+                  {userStats.coursesInProgress}
                 </div>
-                <div>
-                  <h3 className="text-3xl font-medium text-black dark:text-white">
-                    {userStats.coursesInProgress}
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-400 font-medium">
-                    En cours
-                  </p>
+                <div className="text-sm text-gray-500 dark:text-[#71717A] font-medium uppercase tracking-wider">
+                  In Progress
                 </div>
               </div>
-            </div>
-
-            <div className="bg-gray-50/50 dark:bg-gray-900/50 rounded-2xl border border-gray-200/50 dark:border-gray-800/50 p-8 backdrop-blur-xl hover:shadow-lg transition-all duration-200 group">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-14 h-14 bg-purple-500 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
-                  <Icons.clock className="w-6 h-6 text-white" />
+              
+              <div className="bg-white dark:bg-[#0E0E13] p-8 hover:bg-gray-50 dark:hover:bg-[#18181B] transition-colors duration-200">
+                <div className="text-4xl font-light text-black dark:text-white mb-2 tracking-tight">
+                  {userStats.totalHoursLearned}h
                 </div>
-                <div>
-                  <h3 className="text-3xl font-medium text-black dark:text-white">
-                    {userStats.totalHoursLearned}h
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-400 font-medium">
-                    Heures d'apprentissage
-                  </p>
+                <div className="text-sm text-gray-500 dark:text-[#71717A] font-medium uppercase tracking-wider">
+                  Hours Learned
                 </div>
               </div>
             </div>
           </div>
         )}
 
-        {/* Actions rapides - Modern flat design */}
-        <div className="bg-gradient-to-r from-blue-50/50 to-indigo-50/50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-3xl border border-blue-200/30 dark:border-blue-800/30 p-8 mb-12 backdrop-blur-xl">
-          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
-            <div className="flex items-center gap-6">
-              <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-2xl flex items-center justify-center shadow-lg">
-                <Icons.rocket className="w-8 h-8 text-white" />
+        {/* My Courses - Vapi minimal style */}
+        <div className="mb-20">
+          <div className="mb-12">
+            <h2 className="text-3xl font-light text-black dark:text-white mb-4 tracking-tight">
+              My Courses
+            </h2>
+          </div>
+          
+          {enrolledCourses.length > 0 ? (
+            <>
+              {/* Vapi-style minimal tabs */}
+              <div className="flex flex-wrap gap-2 mb-8 border-b border-gray-200 dark:border-[#27272A] pb-4">
+                {[
+                  { key: 'all', label: `All (${enrolledCourses.length})` },
+                  { key: 'in-progress', label: `In Progress (${enrolledCourses.filter(c => c.progress.percentage > 0 && c.progress.percentage < 100).length})` },
+                  { key: 'completed', label: `Completed (${enrolledCourses.filter(c => c.progress.percentage === 100).length})` },
+                  { key: 'not-started', label: `Not Started (${enrolledCourses.filter(c => c.progress.percentage === 0).length})` },
+                  { key: 'certificates', label: `Certificates (${certificates.length})` }
+                ].map(tab => (
+                  <button
+                    key={tab.key}
+                    onClick={() => setActiveTab(tab.key)}
+                    className={`px-4 py-2 text-sm font-medium tracking-wide transition-colors duration-200 ${
+                      activeTab === tab.key 
+                        ? 'text-black dark:text-white bg-gray-100 dark:bg-[#18181B]' 
+                        : 'text-gray-500 dark:text-[#71717A] hover:text-black dark:hover:text-white hover:bg-gray-50 dark:hover:bg-[#18181B]/50'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
               </div>
+
+              {activeTab === "certificates" ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {certificates.map((cert) => (
+                    <div
+                      key={cert.id}
+                      onClick={() => router.push(`/certificate/${cert.id}`)}
+                      className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13] hover:border-gray-300 dark:hover:border-[#3F3F46] transition-all duration-200 cursor-pointer group overflow-hidden"
+                    >
+                      <div className="aspect-[16/9] bg-gradient-to-br from-amber-50 to-amber-100 dark:from-amber-900/20 dark:to-amber-800/20 relative overflow-hidden flex items-center justify-center">
+                        <Icons.award className="w-16 h-16 text-amber-500" />
+                        <div className="absolute top-4 right-4">
+                          <div className="px-2 py-1 text-xs font-medium tracking-wider uppercase bg-amber-500 text-white rounded">
+                            Certificate
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="p-6">
+                        <h3 className="text-lg font-light text-black dark:text-white mb-3 tracking-tight">
+                          {cert.course.title}
+                        </h3>
+                        
+                        <div className="flex items-center gap-3 mb-4">
+                          <span className="text-xs text-gray-500 dark:text-[#71717A] font-medium uppercase tracking-wider">
+                            {getDifficultyLabel(cert.course.level)}
+                          </span>
+                          <div className="w-1 h-1 bg-gray-300 dark:bg-[#52525B] rounded-full" />
+                          <span className="text-xs text-gray-500 dark:text-[#71717A] font-medium uppercase tracking-wider">
+                            {cert.course.languageTaught}
+                          </span>
+                        </div>
+
+                        {cert.finalScore && (
+                          <div className="mb-4">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-sm text-gray-500 dark:text-[#71717A] font-medium">Final Score</span>
+                              <span className="text-sm font-medium text-black dark:text-white">{Math.round(cert.finalScore)}%</span>
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="text-xs text-gray-400 dark:text-[#71717A] space-y-1">
+                          <p>Completed {formatDate(cert.completedAt)}</p>
+                          <p>Certificate #{cert.certificateNumber}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {getFilteredCourses().map((course) => (
+                    <div
+                      key={course.id}
+                      onClick={() => router.push(`/courses/${course.id}`)}
+                      className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13] hover:border-gray-300 dark:hover:border-[#3F3F46] transition-all duration-200 cursor-pointer group overflow-hidden"
+                    >
+                      <div className="aspect-[16/9] bg-gray-50 dark:bg-[#18181B] relative overflow-hidden">
+                        {course.coverImage || course.thumbnail ? (
+                          <img
+                            src={course.coverImage || course.thumbnail}
+                            alt={course.title}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex items-center justify-center h-full">
+                            <Icons.bookOpen className="w-12 h-12 text-gray-300 dark:text-[#52525B]" />
+                          </div>
+                        )}
+                        
+                        <div className="absolute top-4 right-4">
+                          <div className={`px-2 py-1 text-xs font-medium tracking-wider uppercase rounded ${
+                            course.progress.percentage === 100 ? 'bg-black text-white dark:bg-white dark:text-black' :
+                            course.progress.percentage > 0 ? 'bg-gray-200 dark:bg-[#27272A] text-black dark:text-white' :
+                            'bg-white dark:bg-[#18181B] text-gray-500 dark:text-[#71717A] border border-gray-200 dark:border-[#27272A]'
+                          }`}>
+                            {course.progress.percentage === 100 ? 'Complete' :
+                             course.progress.percentage > 0 ? 'In Progress' : 'New'}
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="p-6">
+                        <h3 className="text-lg font-light text-black dark:text-white mb-3 tracking-tight">
+                          {course.title}
+                        </h3>
+                        
+                        <div className="flex items-center gap-3 mb-4">
+                          <span className="text-xs text-gray-500 dark:text-[#71717A] font-medium uppercase tracking-wider">
+                            {getDifficultyLabel(course.level)}
+                          </span>
+                          <div className="w-1 h-1 bg-gray-300 dark:bg-[#52525B] rounded-full" />
+                          <span className="text-xs text-gray-500 dark:text-[#71717A] font-medium uppercase tracking-wider">
+                            {course.languageTaught}
+                          </span>
+                        </div>
+
+                        <div className="mb-4">
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="text-sm text-gray-500 dark:text-[#71717A] font-medium">Progress</span>
+                            <span className="text-sm font-medium text-black dark:text-white">{course.progress.percentage}%</span>
+                          </div>
+                          <div className="w-full bg-gray-200 dark:bg-[#27272A] h-1 rounded-full overflow-hidden">
+                            <div 
+                              className="h-full bg-black dark:bg-white transition-all duration-300"
+                              style={{ width: `${course.progress.percentage}%` }}
+                            />
+                          </div>
+                          <p className="text-xs text-gray-500 dark:text-[#71717A] mt-2 font-medium">
+                            {course.progress.completedLessons} of {course.progress.totalLessons} lessons
+                          </p>
+                        </div>
+
+                        <div className="text-xs text-gray-400 dark:text-[#71717A] space-y-1">
+                          <p>Enrolled {formatDate(course.enrollmentDate)}</p>
+                          {course.progress.lastAccessed && (
+                            <p>Last accessed {formatDate(course.progress.lastAccessed)}</p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Empty state for certificates */}
+              {activeTab === "certificates" && certificates.length === 0 && (
+                <div className="text-center py-16">
+                  <Icons.award className="w-16 h-16 text-gray-300 dark:text-[#52525B] mx-auto mb-6" />
+                  <h3 className="text-2xl font-light text-black dark:text-white mb-3 tracking-tight">
+                    No certificates yet
+                  </h3>
+                  <p className="text-gray-500 dark:text-[#71717A] font-light text-lg leading-relaxed">
+                    Complete your courses to earn certificates of completion
+                  </p>
+                </div>
+              )}
+
+              {/* Empty state for course filters */}
+              {activeTab !== "certificates" && getFilteredCourses().length === 0 && activeTab !== "all" && (
+                <div className="text-center py-16">
+                  <Icons.bookOpen className="w-16 h-16 text-gray-300 dark:text-[#52525B] mx-auto mb-6" />
+                  <h3 className="text-2xl font-light text-black dark:text-white mb-3 tracking-tight">
+                    No courses in this category
+                  </h3>
+                  <p className="text-gray-500 dark:text-[#71717A] font-light text-lg leading-relaxed">
+                    Continue learning to see your courses here
+                  </p>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="text-center py-20">
+              <Icons.bookOpen className="w-20 h-20 text-gray-300 dark:text-[#52525B] mx-auto mb-8" />
+              <h3 className="text-3xl font-light text-black dark:text-white mb-4 tracking-tight">
+                No courses enrolled
+              </h3>
+              <p className="text-gray-500 dark:text-[#71717A] font-light text-lg leading-relaxed mb-8 max-w-md mx-auto">
+                Start your learning journey by exploring our course catalog
+              </p>
+              <button
+                onClick={() => router.push("/catalog")}
+                className="px-6 py-3 bg-black dark:bg-white text-white dark:text-black hover:bg-gray-900 dark:hover:bg-gray-100 transition-colors duration-200 text-sm font-medium tracking-wide"
+              >
+                Explore Catalog →
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Quick Actions - Vapi minimal style */}
+        <div className="mb-20">
+          <div className="border border-gray-200 dark:border-[#27272A] rounded-lg p-8 bg-white dark:bg-[#0E0E13] hover:border-gray-300 dark:hover:border-[#3F3F46] transition-colors duration-200">
+            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
               <div>
-                <h2 className="text-2xl font-medium text-black dark:text-white mb-2">
-                  Prêt à apprendre ?
+                <h2 className="text-2xl font-light text-black dark:text-white mb-3 tracking-tight">
+                  Ready to learn?
                 </h2>
-                <p className="text-gray-600 dark:text-gray-400 text-lg">
-                  Découvrez de nouveaux cours ou continuez là où vous vous êtes arrêté
+                <p className="text-gray-600 dark:text-[#A1A1AA] text-lg font-light leading-relaxed">
+                  Discover new courses or continue where you left off
                 </p>
               </div>
-            </div>
-            
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Button
-                variant="outline"
-                size="lg"
-                onClick={() => router.push("/catalog")}
-                className="px-8 py-4 rounded-xl border-2 hover:shadow-lg transition-all duration-200"
-                icon={<Icons.search className="w-4 h-4" />}
-              >
-                Parcourir les cours
-              </Button>
-              {enrolledCourses.length > 0 && (
-                <Button
-                  size="lg"
-                  onClick={() => {
-                    const inProgressCourse = enrolledCourses.find(c => c.progress.percentage > 0 && c.progress.percentage < 100);
-                    if (inProgressCourse) {
-                      router.push(`/learn/courses/${inProgressCourse.id}`);
-                    } else {
-                      router.push(`/learn/courses/${enrolledCourses[0].id}`);
-                    }
-                  }}
-                  className="bg-gradient-to-r from-blue-500 to-indigo-500 text-white border-0 px-8 py-4 rounded-xl hover:shadow-lg transition-all duration-200"
-                  icon={<Icons.play className="w-4 h-4" />}
+              
+              <div className="flex flex-col sm:flex-row gap-3">
+                <button
+                  onClick={() => router.push("/catalog")}
+                  className="px-6 py-3 border border-gray-200 dark:border-[#27272A] text-black dark:text-white bg-white dark:bg-[#0E0E13] hover:bg-gray-50 dark:hover:bg-[#18181B] transition-colors duration-200 text-sm font-medium tracking-wide"
                 >
-                  Continuer l'apprentissage
-                </Button>
-              )}
+                  Browse Catalog
+                </button>
+                {enrolledCourses.length > 0 && (
+                  <button
+                    onClick={() => {
+                      const inProgressCourse = enrolledCourses.find(c => c.progress.percentage > 0 && c.progress.percentage < 100);
+                      if (inProgressCourse) {
+                        router.push(`/courses/${inProgressCourse.id}`);
+                      } else {
+                        router.push(`/courses/${enrolledCourses[0].id}`);
+                      }
+                    }}
+                    className="px-6 py-3 bg-black dark:bg-white text-white dark:text-black hover:bg-gray-900 dark:hover:bg-gray-100 transition-colors duration-200 text-sm font-medium tracking-wide"
+                  >
+                    Continue Learning →
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Recommandations personnalisées */}
+        {/* Recommendations - Vapi minimal style */}
         {enrolledCourses.length > 0 && (
-          <div className="mb-12">
-            <div className="flex items-center gap-4 mb-8">
-              <div className="w-12 h-12 bg-black dark:bg-white rounded-xl flex items-center justify-center">
-                <Icons.sparkles className="h-5 w-5 text-white dark:text-black" />
-              </div>
-              <div>
-                <h2 className="text-2xl font-medium text-black dark:text-white">
-                  Recommandé pour vous
-                </h2>
-                <p className="text-gray-600 dark:text-gray-400">
-                  Basé sur vos cours suivis et vos préférences
-                </p>
-              </div>
+          <div className="mb-20">
+            <div className="mb-12">
+              <h2 className="text-3xl font-light text-black dark:text-white mb-4 tracking-tight">
+                Recommended
+              </h2>
+              <p className="text-gray-600 dark:text-[#A1A1AA] text-lg font-light leading-relaxed">
+                Based on your learning history and preferences
+              </p>
             </div>
             <RecommendationsSection
               title=""
@@ -325,211 +484,6 @@ export default function DashboardPage() {
             />
           </div>
         )}
-
-        {/* Mes cours - Modern flat design */}
-        <div className="bg-gray-50/50 dark:bg-gray-900/50 rounded-3xl border border-gray-200/50 dark:border-gray-800/50 backdrop-blur-xl">
-          <div className="p-8 pb-6 border-b border-gray-200/50 dark:border-gray-800/50">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-black dark:bg-white rounded-xl flex items-center justify-center">
-                <Icons.book className="h-5 w-5 text-white dark:text-black" />
-              </div>
-              <h2 className="text-2xl font-medium text-black dark:text-white">
-                Mes cours
-              </h2>
-            </div>
-          </div>
-          <div className="p-8 pt-6">
-            {enrolledCourses.length > 0 ? (
-              <>
-                <Tabs 
-                  selectedKey={activeTab} 
-                  onSelectionChange={(key) => setActiveTab(key as string)}
-                  className="w-full mb-6"
-                >
-                  <Tab key="all" title={`Tous (${enrolledCourses.length})`} />
-                  <Tab key="in-progress" title={`En cours (${enrolledCourses.filter(c => c.progress.percentage > 0 && c.progress.percentage < 100).length})`} />
-                  <Tab key="completed" title={`Terminés (${enrolledCourses.filter(c => c.progress.percentage === 100).length})`} />
-                  <Tab key="not-started" title={`Pas commencé (${enrolledCourses.filter(c => c.progress.percentage === 0).length})`} />
-                  <Tab key="certificates" title={`Certificats (${certificates.length})`} />
-                </Tabs>
-
-                {activeTab === "certificates" ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {certificates.map((cert) => (
-                      <Card
-                        key={cert.id}
-                        isPressable
-                        onPress={() => router.push(`/certificate/${cert.id}`)}
-                        className="border border-gray-200 dark:border-gray-800 hover:shadow-lg transition-all group"
-                      >
-                        <div className="aspect-video bg-gradient-to-br from-ai/10 to-ai/20 relative overflow-hidden flex items-center justify-center">
-                          <Icons.award className="w-16 h-16 text-ai" />
-                          <div className="absolute top-3 right-3">
-                            <Chip
-                              size="sm"
-                              color="warning"
-                              variant="flat"
-                              className="bg-white/90"
-                            >
-                              Certificat
-                            </Chip>
-                          </div>
-                        </div>
-                        
-                        <CardBody className="p-4">
-                          <h3 className="font-ai-title font-semibold text-black dark:text-white line-clamp-2 mb-2">
-                            {cert.course.title}
-                          </h3>
-                          
-                          <div className="flex items-center gap-2 mb-3">
-                            <Chip size="sm" variant="flat">
-                              {getDifficultyLabel(cert.course.level)}
-                            </Chip>
-                            <Chip size="sm" variant="flat">
-                              {cert.course.languageTaught}
-                            </Chip>
-                          </div>
-
-                          {cert.finalScore && (
-                            <div className="mb-3">
-                              <div className="flex justify-between text-sm text-gray-600 dark:text-gray-400 mb-1">
-                                <span>Score final</span>
-                                <span className="font-semibold text-ai">{Math.round(cert.finalScore)}%</span>
-                              </div>
-                            </div>
-                          )}
-
-                          <div className="text-xs text-gray-500 dark:text-gray-500">
-                            <p>Terminé le {formatDate(cert.completedAt)}</p>
-                            <p>N° {cert.certificateNumber}</p>
-                          </div>
-                        </CardBody>
-                      </Card>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {getFilteredCourses().map((course) => (
-                    <Card
-                      key={course.id}
-                      isPressable
-                      onPress={() => router.push(`/learn/courses/${course.id}`)}
-                      className="border border-gray-200 dark:border-gray-800 hover:shadow-lg transition-all group"
-                    >
-                      <div className="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-900 relative overflow-hidden">
-                        {course.coverImage || course.thumbnail ? (
-                          <img
-                            src={course.coverImage || course.thumbnail}
-                            alt={course.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                          />
-                        ) : (
-                          <div className="flex items-center justify-center h-full">
-                            <Icons.bookOpen className="w-12 h-12 text-gray-400" />
-                          </div>
-                        )}
-                        
-                        <div className="absolute top-3 right-3">
-                          <Chip
-                            size="sm"
-                            color={getProgressColor(course.progress.percentage)}
-                            variant="flat"
-                            className="bg-white/90"
-                          >
-                            {course.progress.percentage === 100 ? "Terminé" : 
-                             course.progress.percentage > 0 ? "En cours" : "Pas commencé"}
-                          </Chip>
-                        </div>
-                      </div>
-                      
-                      <CardBody className="p-4">
-                        <h3 className="font-ai-title font-semibold text-black dark:text-white line-clamp-1 mb-2">
-                          {course.title}
-                        </h3>
-                        
-                        <div className="flex items-center gap-2 mb-3">
-                          <Chip size="sm" variant="flat">
-                            {getDifficultyLabel(course.level)}
-                          </Chip>
-                          <Chip size="sm" variant="flat">
-                            {course.languageTaught}
-                          </Chip>
-                        </div>
-
-                        <div className="mb-3">
-                          <div className="flex justify-between text-sm text-gray-600 dark:text-gray-400 mb-1">
-                            <span>Progression</span>
-                            <span>{course.progress.percentage}%</span>
-                          </div>
-                          <Progress 
-                            value={course.progress.percentage}
-                            color={getProgressColor(course.progress.percentage)}
-                            size="sm"
-                            className="w-full"
-                          />
-                          <p className="text-xs text-gray-500 mt-1">
-                            {course.progress.completedLessons} / {course.progress.totalLessons} lessons
-                          </p>
-                        </div>
-
-                        <div className="text-xs text-gray-500 dark:text-gray-500">
-                          <p>Inscrit le {formatDate(course.enrollmentDate)}</p>
-                          {course.progress.lastAccessed && (
-                            <p>Dernier accès : {formatDate(course.progress.lastAccessed)}</p>
-                          )}
-                        </div>
-                      </CardBody>
-                    </Card>
-                    ))}
-                  </div>
-                )}
-
-                {/* Message vide pour certificats */}
-                {activeTab === "certificates" && certificates.length === 0 && (
-                  <div className="text-center py-12">
-                    <Icons.award className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                    <h3 className="text-xl font-ai-title font-semibold text-black dark:text-white mb-2">
-                      Aucun certificat disponible
-                    </h3>
-                    <p className="text-gray-600 dark:text-gray-400 font-ai-body mb-6">
-                      Terminez vos cours pour obtenir des certificats de réussite
-                    </p>
-                  </div>
-                )}
-
-                {/* Message vide pour cours */}
-                {activeTab !== "certificates" && getFilteredCourses().length === 0 && activeTab !== "all" && (
-                  <div className="text-center py-12">
-                    <Icons.bookOpen className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                    <h3 className="text-xl font-ai-title font-semibold text-black dark:text-white mb-2">
-                      Aucun cours dans cette catégorie
-                    </h3>
-                    <p className="text-gray-600 dark:text-gray-400 font-ai-body">
-                      Continuez votre apprentissage pour voir vos cours ici
-                    </p>
-                  </div>
-                )}
-              </>
-            ) : (
-              <div className="text-center py-12">
-                <Icons.bookOpen className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-xl font-ai-title font-semibold text-black dark:text-white mb-2">
-                  Aucun cours inscrit
-                </h3>
-                <p className="text-gray-600 dark:text-gray-400 font-ai-body mb-6">
-                  Commencez votre voyage d'apprentissage en explorant notre catalogue de cours
-                </p>
-                <Button
-                  variant="primary"
-                  onClick={() => router.push("/catalog")}
-                  startContent={<Icons.search className="w-4 h-4" />}
-                >
-                  Découvrir les cours
-                </Button>
-              </div>
-            )}
-          </div>
-        </div>
       </div>
     </div>
   );

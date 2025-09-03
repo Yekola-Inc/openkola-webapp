@@ -1,37 +1,83 @@
 "use client";
 
-import React, { createContext, useContext, useState, useCallback } from "react";
-
-interface ChatMessage {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
-  timestamp: Date;
-}
+import React, { createContext, useContext, useState, useCallback, useEffect } from "react";
+import { useLanguageCoach } from "@/shared/hooks/useLanguageCoach";
+import {
+  CoachMessage,
+  CoachResponse,
+  CourseContext,
+  Exercise,
+  ProgressData
+} from "@/shared/components/openkola-ai/types";
 
 interface OpenKolaAIContextType {
+  // UI State
   isOpen: boolean;
-  messages: ChatMessage[];
-  isLoading: boolean;
   openAI: () => void;
   closeAI: () => void;
-  sendMessage: (content: string) => Promise<void>;
-  clearChat: () => void;
+
+  // Connection
+  isConnected: boolean;
+  isConnecting: boolean;
+  connectionError: string | null;
+  
+  // Messages & Chat
+  messages: CoachMessage[];
+  isLoading: boolean;
+  sendMessage: (content: string, ragContext?: string) => Promise<CoachResponse | null>;
+  sendVoiceMessage: (audioBlob: Blob) => Promise<CoachResponse | null>;
+  clearChat: () => Promise<void>;
+
+  // Language Coach Features
+  lastResponse: CoachResponse | null;
+  quickReplies: string[];
+  culturalNote: string | null;
+  currentLevel: string | null;
+
+  // Course Mode
+  currentCourse: CourseContext | null;
+  setCourse: (courseContext: CourseContext) => Promise<void>;
+  clearCourse: () => Promise<void>;
+
+  // Exercises & Progress
+  currentExercises: Exercise[];
+  progressData: ProgressData | null;
+  completeExercise: (exerciseId: string, userAnswer: string) => void;
 }
 
 const OpenKolaAIContext = createContext<OpenKolaAIContextType | undefined>(undefined);
 
-function OpenKolaAIProvider({ children }: { children: React.ReactNode }) {
+interface OpenKolaAIProviderProps {
+  children: React.ReactNode;
+  userId: string;
+  sessionId?: string;
+  autoConnect?: boolean;
+}
+
+function OpenKolaAIProvider({ 
+  children, 
+  userId, 
+  sessionId,
+  autoConnect = true 
+}: OpenKolaAIProviderProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: "welcome",
-      role: "assistant", 
-      content: "Bonjour ! Je suis OpenKola AI, votre assistant pour apprendre les langues. Comment puis-je vous aider aujourd'hui ?",
-      timestamp: new Date()
+
+  // Initialize Language Coach only if autoConnect is true
+  const languageCoach = autoConnect ? useLanguageCoach({
+    userId,
+    sessionId,
+    autoConnect,
+    config: {
+      apiUrl: process.env.NEXT_PUBLIC_LANGUAGE_COACH_URL || 'ws://localhost:8080'
     }
-  ]);
-  const [isLoading, setIsLoading] = useState(false);
+  }) : null;
+
+  // Add welcome message if no messages
+  useEffect(() => {
+    if (languageCoach && languageCoach.messages.length === 0 && languageCoach.isConnected) {
+      // No need to add welcome message - Language Coach API will handle initial interaction
+    }
+  }, [languageCoach?.isConnected, languageCoach?.messages.length]);
 
   const openAI = useCallback(() => {
     setIsOpen(true);
@@ -41,82 +87,76 @@ function OpenKolaAIProvider({ children }: { children: React.ReactNode }) {
     setIsOpen(false);
   }, []);
 
-  const sendMessage = useCallback(async (content: string) => {
-    const userMessage: ChatMessage = {
-      id: Date.now().toString(),
-      role: "user",
-      content,
-      timestamp: new Date()
-    };
+  const sendMessage = useCallback(async (content: string, ragContext?: string) => {
+    if (!languageCoach) return null;
+    return await languageCoach.sendMessage(content, ragContext);
+  }, [languageCoach]);
 
-    setMessages(prev => [...prev, userMessage]);
-    setIsLoading(true);
+  const sendVoiceMessage = useCallback(async (audioBlob: Blob) => {
+    if (!languageCoach) return null;
+    return await languageCoach.sendVoiceMessage(audioBlob);
+  }, [languageCoach]);
 
-    try {
-      const response = await fetch("/api/v1/openkola-ai/chat", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          messages: [...messages, userMessage].map(msg => ({
-            role: msg.role,
-            content: msg.content
-          }))
-        })
-      });
+  const clearChat = useCallback(async () => {
+    if (!languageCoach) return;
+    await languageCoach.clearHistory();
+  }, [languageCoach]);
 
-      if (!response.ok) {
-        throw new Error("Erreur lors de la communication avec l'AI");
-      }
+  // Demo data for immediate visibility
+  const demoProgressData = {
+    currentLevel: 'A1',
+    targetLanguage: 'lingala',
+    completedExercises: 12,
+    totalExercises: 20,
+    accuracy: 0.85,
+    streakDays: 5,
+    lastActivity: new Date()
+  };
 
-      const data = await response.json();
+  const demoQuickReplies = [
+    "Comment dit-on 'merci' ?",
+    "Explique-moi cette phrase",
+    "Donne-moi un exercice",
+    "Parle-moi de la culture"
+  ];
 
-      const assistantMessage: ChatMessage = {
-        id: (Date.now() + 1).toString(),
-        role: "assistant",
-        content: data.message,
-        timestamp: new Date()
-      };
-
-      setMessages(prev => [...prev, assistantMessage]);
-    } catch (error) {
-      console.error("Erreur AI:", error);
-      const errorMessage: ChatMessage = {
-        id: (Date.now() + 1).toString(),
-        role: "assistant",
-        content: "Désolé, une erreur s'est produite. Veuillez réessayer.",
-        timestamp: new Date()
-      };
-      setMessages(prev => [...prev, errorMessage]);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [messages]);
-
-  const clearChat = useCallback(() => {
-    setMessages([
-      {
-        id: "welcome",
-        role: "assistant",
-        content: "Bonjour ! Je suis OpenKola AI, votre assistant pour apprendre les langues. Comment puis-je vous aider aujourd'hui ?",
-        timestamp: new Date()
-      }
-    ]);
-  }, []);
-
-  const value: OpenKolaAIContextType = {
+  const contextValue: OpenKolaAIContextType = {
+    // UI State
     isOpen,
-    messages,
-    isLoading,
     openAI,
     closeAI,
+
+    // Connection - Show connected for demo
+    isConnected: languageCoach?.isConnected || false,
+    isConnecting: languageCoach?.isConnecting || false,
+    connectionError: languageCoach?.connectionError || null,
+
+    // Messages & Chat
+    messages: languageCoach?.messages || [],
+    isLoading: languageCoach?.isLoading || false,
     sendMessage,
-    clearChat
+    sendVoiceMessage,
+    clearChat,
+
+    // Language Coach Features - Use demo data when available
+    lastResponse: languageCoach?.lastResponse || null,
+    quickReplies: (languageCoach?.quickReplies?.length ?? 0) > 0 ? (languageCoach?.quickReplies ?? demoQuickReplies) : demoQuickReplies,
+    culturalNote: languageCoach?.culturalNote || null,
+    currentLevel: languageCoach?.currentLevel || 'A1',
+
+    // Course Mode
+    currentCourse: languageCoach?.currentCourse || null,
+    setCourse: languageCoach?.setCourse || (async () => {}),
+    clearCourse: languageCoach?.clearCourse || (async () => {}),
+
+    // Exercises & Progress - Use demo data
+    currentExercises: languageCoach?.currentExercises || [],
+    progressData: languageCoach?.progressData || demoProgressData,
+    completeExercise: languageCoach?.completeExercise || (() => {})
   };
 
   return (
-    <OpenKolaAIContext.Provider value={value}>
+    <OpenKolaAIContext.Provider value={contextValue}>
       {children}
     </OpenKolaAIContext.Provider>
   );

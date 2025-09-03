@@ -7,7 +7,6 @@ import { Card, CardBody, CardHeader } from "@heroui/card";
 import { Input } from "@heroui/input";
 import { Select, SelectItem } from "@heroui/select";
 import { Switch } from "@heroui/switch";
-import { Chip } from "@heroui/chip";
 import { Button } from "@/shared/components/ui/button";
 import { Icons } from "@/shared/components/icons";
 import { useAuth } from "@/contexts/auth-context";
@@ -209,17 +208,17 @@ export default function CourseEditPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-white dark:bg-black">
+      <div className="min-h-screen bg-white dark:bg-[#0E0E13]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="animate-pulse space-y-6">
-            <div className="h-8 bg-gray-200 dark:bg-gray-800 rounded w-1/3" />
-            <div className="h-4 bg-gray-200 dark:bg-gray-800 rounded w-1/2" />
+            <div className="h-8 bg-gray-200 dark:bg-[#27272A] rounded w-1/3" />
+            <div className="h-4 bg-gray-200 dark:bg-[#27272A] rounded w-1/2" />
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2 space-y-6">
-                <div className="h-96 bg-gray-200 dark:bg-gray-800 rounded" />
-                <div className="h-64 bg-gray-200 dark:bg-gray-800 rounded" />
+                <div className="h-96 bg-gray-200 dark:bg-[#27272A] rounded" />
+                <div className="h-64 bg-gray-200 dark:bg-[#27272A] rounded" />
               </div>
-              <div className="h-96 bg-gray-200 dark:bg-gray-800 rounded" />
+              <div className="h-96 bg-gray-200 dark:bg-[#27272A] rounded" />
             </div>
           </div>
         </div>
@@ -229,15 +228,15 @@ export default function CourseEditPage() {
 
   if (error && !course) {
     return (
-      <div className="min-h-screen bg-white dark:bg-black">
+      <div className="min-h-screen bg-white dark:bg-[#0E0E13]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <Card className="border border-red-200 bg-red-50 dark:bg-red-950/20">
+          <Card className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]">
             <CardBody className="p-8 text-center">
-              <Icons.warning className="w-12 h-12 text-red-600 mx-auto mb-4" />
-              <h3 className="text-lg font-ai-title font-semibold text-red-600 mb-2">
+              <Icons.warning className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+              <h3 className="text-lg font-light tracking-tight text-black dark:text-white mb-2">
                 Erreur
               </h3>
-              <p className="text-red-600 font-ai-body mb-4">{error}</p>
+              <p className="text-gray-600 dark:text-[#71717A] font-light mb-4">{error}</p>
               <Button
                 variant="outline"
                 onClick={() => router.push("/studio/courses")}
@@ -256,7 +255,7 @@ export default function CourseEditPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white dark:bg-black">
+    <div className="min-h-screen bg-white dark:bg-[#0E0E13]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* En-tête avec actions */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
@@ -270,18 +269,14 @@ export default function CourseEditPage() {
             </Button>
             <div>
               <div className="flex items-center space-x-3">
-                <h1 className="text-2xl font-ai-title font-bold text-black dark:text-white">
+                <h1 className="text-2xl font-light text-black dark:text-white tracking-tight">
                   {course.title}
                 </h1>
-                <Chip
-                  size="sm"
-                  color={course.status === "PUBLISHED" ? "success" : "default"}
-                  variant="flat"
-                >
+                <div className="px-2 py-1 text-xs font-light rounded bg-gray-100 dark:bg-[#27272A] text-gray-600 dark:text-[#71717A]">
                   {course.status === "PUBLISHED" ? "Publié" : "Brouillon"}
-                </Chip>
+                </div>
               </div>
-              <p className="text-gray-600 dark:text-gray-400 font-ai-body mt-1">
+              <p className="text-gray-500 dark:text-[#71717A] font-light mt-1">
                 {course.status === "PUBLISHED" && course.publishedAt
                   ? `Publié le ${formatDate(course.publishedAt)}`
                   : "Brouillon in progress d'édition"
@@ -334,11 +329,11 @@ export default function CourseEditPage() {
 
         {/* Message d'erreur */}
         {error && (
-          <Card className="border border-red-200 bg-red-50 dark:bg-red-950/20 mb-6">
+          <Card className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13] mb-6">
             <CardBody className="p-4">
-              <div className="flex items-center space-x-2 text-red-600">
+              <div className="flex items-center space-x-2 text-gray-600 dark:text-[#71717A]">
                 <Icons.warning className="w-5 h-5 flex-shrink-0" />
-                <span className="font-ai-body">{error}</span>
+                <span className="font-light">{error}</span>
               </div>
             </CardBody>
           </Card>
@@ -349,48 +344,48 @@ export default function CourseEditPage() {
           {/* Colonne principale - Vue du cours et modules */}
           <div className="lg:col-span-2 space-y-6">
             {/* Aperçu du cours */}
-            <Card className="border border-gray-200 dark:border-gray-800">
+            <Card className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]">
               <CardHeader className="pb-3">
-                <h2 className="text-xl font-ai-title font-semibold text-black dark:text-white">
+                <h2 className="text-xl font-light text-black dark:text-white tracking-tight">
                   Aperçu du cours
                 </h2>
               </CardHeader>
               <CardBody className="pt-0 space-y-4">
                 <div>
-                  <h3 className="font-ai-title font-semibold text-black dark:text-white mb-2">
+                  <h3 className="font-light text-black dark:text-white mb-2 tracking-tight">
                     {course.title}
                   </h3>
-                  <p className="text-gray-600 dark:text-gray-400 font-ai-body">
+                  <p className="text-gray-500 dark:text-[#71717A] font-light">
                     {course.description}
                   </p>
                   {course.shortDescription && (
-                    <p className="text-sm text-gray-500 dark:text-gray-500 font-ai-body mt-2">
+                    <p className="text-sm text-gray-500 dark:text-[#71717A] font-light mt-2">
                       {course.shortDescription}
                     </p>
                   )}
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                  <Chip size="sm" variant="flat" color="primary">
+                  <div className="px-2 py-1 text-xs font-light rounded bg-gray-100 dark:bg-[#27272A] text-gray-600 dark:text-[#71717A]">
                     {course.type}
-                  </Chip>
-                  <Chip size="sm" variant="flat">
+                  </div>
+                  <div className="px-2 py-1 text-xs font-light rounded bg-gray-100 dark:bg-[#27272A] text-gray-600 dark:text-[#71717A]">
                     {course.languageTaught}
-                  </Chip>
-                  <Chip size="sm" variant="flat">
+                  </div>
+                  <div className="px-2 py-1 text-xs font-light rounded bg-gray-100 dark:bg-[#27272A] text-gray-600 dark:text-[#71717A]">
                     {course.level}
-                  </Chip>
+                  </div>
                   {course.region && (
-                    <Chip size="sm" variant="flat">
+                    <div className="px-2 py-1 text-xs font-light rounded bg-gray-100 dark:bg-[#27272A] text-gray-600 dark:text-[#71717A]">
                       {course.region}
-                    </Chip>
+                    </div>
                   )}
-                  <Chip size="sm" variant="flat" color={course.isFree ? "success" : "warning"}>
+                  <div className="px-2 py-1 text-xs font-light rounded bg-gray-100 dark:bg-[#27272A] text-gray-600 dark:text-[#71717A]">
                     {course.isFree ? "Gratuit" : "Payant"}
-                  </Chip>
-                  <Chip size="sm" variant="flat" color={course.isPublic ? "success" : "default"}>
+                  </div>
+                  <div className="px-2 py-1 text-xs font-light rounded bg-gray-100 dark:bg-[#27272A] text-gray-600 dark:text-[#71717A]">
                     {course.isPublic ? "Public" : "Privé"}
-                  </Chip>
+                  </div>
                 </div>
 
                 {course.tags && Array.isArray(course.tags) && course.tags.length > 0 && (
@@ -398,7 +393,7 @@ export default function CourseEditPage() {
                     {course.tags.map((tag, index) => (
                       <span
                         key={index}
-                        className="px-2 py-1 text-xs bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded"
+                        className="px-2 py-1 text-xs bg-gray-100 dark:bg-[#27272A] text-gray-500 dark:text-[#71717A] rounded"
                       >
                         {tag}
                       </span>
@@ -420,42 +415,42 @@ export default function CourseEditPage() {
           {/* Sidebar - Statistiques et actions */}
           <div className="space-y-6">
             {/* Statistiques */}
-            <Card className="border border-gray-200 dark:border-gray-800">
+            <Card className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]">
               <CardHeader className="pb-3">
-                <h3 className="text-lg font-ai-title font-semibold text-black dark:text-white">
+                <h3 className="text-lg font-light text-black dark:text-white tracking-tight">
                   Statistiques
                 </h3>
               </CardHeader>
               <CardBody className="pt-0 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-ai-body text-gray-600 dark:text-gray-400">
+                  <span className="text-sm font-light text-gray-500 dark:text-[#71717A]">
                     Modules
                   </span>
-                  <span className="font-ai-title font-semibold text-black dark:text-white">
+                  <span className="font-light tracking-tight text-black dark:text-white">
                     {course.modules.length}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-ai-body text-gray-600 dark:text-gray-400">
+                  <span className="text-sm font-light text-gray-500 dark:text-[#71717A]">
                     Leçons
                   </span>
-                  <span className="font-ai-title font-semibold text-black dark:text-white">
+                  <span className="font-light tracking-tight text-black dark:text-white">
                     {course.modules.reduce((total, module) => total + module.lessons.length, 0)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-ai-body text-gray-600 dark:text-gray-400">
+                  <span className="text-sm font-light text-gray-500 dark:text-[#71717A]">
                     Étudiants inscrits
                   </span>
-                  <span className="font-ai-title font-semibold text-black dark:text-white">
+                  <span className="font-light tracking-tight text-black dark:text-white">
                     {course._count.enrollments}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-ai-body text-gray-600 dark:text-gray-400">
+                  <span className="text-sm font-light text-gray-500 dark:text-[#71717A]">
                     Avis
                   </span>
-                  <span className="font-ai-title font-semibold text-black dark:text-white">
+                  <span className="font-light tracking-tight text-black dark:text-white">
                     {course._count.reviews}
                   </span>
                 </div>
@@ -463,14 +458,14 @@ export default function CourseEditPage() {
             </Card>
 
             {/* Actions rapides */}
-            <Card className="border border-gray-200 dark:border-gray-800">
+            <Card className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]">
               <CardHeader className="pb-3">
-                <h3 className="text-lg font-ai-title font-semibold text-black dark:text-white">
+                <h3 className="text-lg font-light text-black dark:text-white tracking-tight">
                   Actions
                 </h3>
               </CardHeader>
               <CardBody className="pt-0 space-y-3">
-                <Button
+                {/* <Button
                   variant="outline"
                   className="w-full justify-start"
                   startContent={<Icons.plus className="w-4 h-4" />}
@@ -494,15 +489,15 @@ export default function CourseEditPage() {
                   onClick={() => router.push(`/courses/${course.id}`)}
                 >
                   Prévisualiser
-                </Button>
+                </Button> */}
                 
                 <Button
                   variant="outline"
-                  className="w-full justify-start text-red-600 hover:text-red-700"
+                  className="w-full justify-start text-gray-600 dark:text-[#71717A] hover:text-black dark:hover:text-white"
                   startContent={<Icons.delete className="w-4 h-4" />}
                   onClick={deleteCourse}
                 >
-                  Delete le cours
+                  Delete Course
                 </Button>
               </CardBody>
             </Card>

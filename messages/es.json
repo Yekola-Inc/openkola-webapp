@@ -113,7 +113,7 @@
     "westAfricaCulture": "Muéstrame cursos culturales de África Occidental",
     "businessBambara": "Quiero aprender bambara de negocios",
     "you": "Tú",
-    "ai": "IA",
+    "aiLabel": "IA",
     "now": "ahora",
     "popularCourses": "Cursos Populares",
     "coursesFound": "cursos encontrados",
@@ -361,5 +361,23 @@
     "estimatedSize": "Tamaño estimado de datos",
     "loadingExportData": "Cargando datos de exportación...",
     "errorLoadingData": "Error cargando datos"
+  },
+  "ai": {
+    "assistant": {
+      "title": "Asistente IA",
+      "assistantName": "ASISTENTE_OPENAI",
+      "welcome": "👋 ¡Hola {learnerName}! Soy tu asistente IA para el curso \"{courseTitle}\".",
+      "catalogWelcome": "Hola, ¿necesitas ayuda?",
+      "thinking": "El asistente está pensando...",
+      "placeholder": "Haz tu pregunta sobre el curso...",
+      "contextUsed": "Contexto utilizado",
+      "ready": "Asistente listo",
+      "connecting": "Conectando...",
+      "loadingContext": "Cargando contexto...",
+      "suggestionHelp": "Tengo problemas con los cuestionarios, ¿puedes ayudar?",
+      "suggestionPronunciation": "¿Cómo pronunciar correctamente en {language}?",
+      "suggestionExercises": "Dame ejercicios adicionales",
+      "strugglingAreas": "{count} área(s) de dificultad"
+    }
   }
 }

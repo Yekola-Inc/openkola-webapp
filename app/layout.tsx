@@ -5,10 +5,12 @@ import { AuthProvider } from "@/contexts/auth-context";
 import { ProfileEditProvider } from "@/contexts/profile-edit-context";
 import { CourseDrawerProvider } from "@/contexts/course-drawer-context";
 import { ModuleLessonDrawerProvider } from "@/contexts/module-lesson-drawer-context";
-import { OpenKolaAIProvider } from "@/contexts/openkola-ai-context";
+import { OpenKolaAIProviderWrapper } from "@/components/providers/openkola-ai-provider-wrapper";
 import { GlobalProfileEditDrawer } from "@/shared/components/ui/global-profile-edit-drawer";
 import { GlobalCourseDrawer } from "@/shared/components/studio/global-course-drawer";
 import { GlobalModuleLessonDrawer } from "@/shared/components/studio/global-module-lesson-drawer";
+import { OpenKolaAIFab } from "@/shared/components/ai/openkola-ai-fab";
+import { OpenKolaAIDrawer } from "@/shared/components/ai/openkola-ai-drawer";
 import { Navbar } from "@/components/navbar";
 import { siteConfig } from "@/config/site";
 import { fontSans, fontMono } from "@/config/fonts";
@@ -68,7 +70,7 @@ export default function RootLayout({
         <I18nProvider>
           <Providers themeProps={{ attribute: "class", defaultTheme: "light" }}>
             <AuthProvider>
-              <OpenKolaAIProvider>
+              <OpenKolaAIProviderWrapper>
                 <ProfileEditProvider>
                   <CourseDrawerProvider>
                     <ModuleLessonDrawerProvider>
@@ -78,11 +80,13 @@ export default function RootLayout({
                         <GlobalProfileEditDrawer />
                         <GlobalCourseDrawer />
                         <GlobalModuleLessonDrawer />
+                        <OpenKolaAIFab />
+                        <OpenKolaAIDrawer />
                       </div>
                     </ModuleLessonDrawerProvider>
                   </CourseDrawerProvider>
                 </ProfileEditProvider>
-              </OpenKolaAIProvider>
+              </OpenKolaAIProviderWrapper>
             </AuthProvider>
           </Providers>
         </I18nProvider>

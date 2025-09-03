@@ -62,7 +62,7 @@ export const Navbar = () => {
               <div className="w-7 h-7 bg-black dark:bg-white rounded-lg flex items-center justify-center group-hover:scale-105 transition-transform duration-200">
                 <Icons.triangle className="h-4 w-4 text-white dark:text-black" />
               </div>
-              <div className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-green-500 rounded-full border border-white dark:border-black" />
+              <div className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-gray-600 dark:bg-gray-400 rounded-full border border-white dark:border-black" />
             </div>
             <div className="hidden sm:block">
               <span className="font-bold text-lg text-black dark:text-white tracking-tight">
@@ -84,6 +84,24 @@ export const Navbar = () => {
         <NavbarContent className="hidden lg:flex gap-1" justify="start">
           <NavbarItem>
             <NextLink 
+              href="/openkola-ai"
+              className={`relative px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200 group ${
+                isActive('/openkola-ai') 
+                  ? 'bg-gray-100 dark:bg-[#27272A] text-black dark:text-white shadow-sm' 
+                  : 'text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:bg-gray-50 dark:hover:bg-[#27272A]'
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <Icons.sparkles className="w-4 h-4" />
+                OpenKola AI
+              </div>
+              {isActive('/openkola-ai') && (
+                <div className="absolute inset-x-0 bottom-0 h-0.5 bg-black dark:bg-white rounded-full" />
+              )}
+            </NextLink>
+          </NavbarItem>
+          <NavbarItem>
+            <NextLink 
               href="/dashboard"
               className={`relative px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200 group ${
                 isActive('/dashboard') 
@@ -91,7 +109,7 @@ export const Navbar = () => {
                   : 'text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-900'
               }`}
             >
-{t('navigation.dashboard')}
+              {t('navigation.dashboard')}
               {isActive('/dashboard') && (
                 <div className="absolute inset-x-0 bottom-0 h-0.5 bg-black dark:bg-white rounded-full" />
               )}
@@ -106,7 +124,7 @@ export const Navbar = () => {
                   : 'text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-900'
               }`}
             >
-{t('navigation.catalog')}
+              {t('navigation.catalog')}
               {isActive('/catalog') && (
                 <div className="absolute inset-x-0 bottom-0 h-0.5 bg-black dark:bg-white rounded-full" />
               )}
@@ -122,7 +140,7 @@ export const Navbar = () => {
                     : 'text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-900'
                 }`}
               >
-{t('navigation.studio')}
+                {t('navigation.studio')}
                 {isActive('/studio') && (
                   <div className="absolute inset-x-0 bottom-0 h-0.5 bg-black dark:bg-white rounded-full" />
                 )}
@@ -139,7 +157,7 @@ export const Navbar = () => {
                     : 'text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-900'
                 }`}
               >
-{t('navigation.admin')}
+                {t('navigation.admin')}
                 {isActive('/admin') && (
                   <div className="absolute inset-x-0 bottom-0 h-0.5 bg-black dark:bg-white rounded-full" />
                 )}
@@ -201,13 +219,13 @@ export const Navbar = () => {
                 href="/auth/login"
                 className="px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200"
               >
-{t('navigation.signIn')}
+                {t('navigation.signIn')}
               </NextLink>
               <NextLink
                 href="/auth/register"
                 className="px-4 py-2 bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 text-sm font-medium rounded-lg transition-all duration-200 shadow-sm hover:shadow-md"
               >
-{t('navigation.signUp')}
+                {t('navigation.signUp')}
               </NextLink>
             </div>
           )}
@@ -260,6 +278,21 @@ export const Navbar = () => {
               <div className="space-y-1">
                 <NavbarMenuItem>
                   <NextLink
+                    href="/openkola-ai"
+                    className={`block w-full px-3 py-2 text-sm font-medium rounded-md transition-colors ${
+                      isActive('/openkola-ai') 
+                        ? 'bg-gray-100 dark:bg-[#27272A] text-black dark:text-white' 
+                        : 'text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:bg-gray-50 dark:hover:bg-[#27272A]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <Icons.sparkles className="w-4 h-4" />
+                      OpenKola AI
+                    </div>
+                  </NextLink>
+                </NavbarMenuItem>
+                <NavbarMenuItem>
+                  <NextLink
                     href="/dashboard"
                     className={`block w-full px-3 py-2 text-sm font-medium rounded-md transition-colors ${
                       isActive('/dashboard') 
@@ -267,7 +300,7 @@ export const Navbar = () => {
                         : 'text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-900'
                     }`}
                   >
-    {t('navigation.dashboard')}
+                    {t('navigation.dashboard')}
                   </NextLink>
                 </NavbarMenuItem>
                 <NavbarMenuItem>
@@ -279,7 +312,7 @@ export const Navbar = () => {
                         : 'text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-900'
                     }`}
                   >
-      {t('navigation.catalog')}
+                    {t('navigation.catalog')}
                   </NextLink>
                 </NavbarMenuItem>
                 {(user.role === "CREATOR" || user.role === "ADMIN") && (
@@ -292,7 +325,7 @@ export const Navbar = () => {
                           : 'text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-900'
                       }`}
                     >
-      {t('navigation.studio')}
+                      {t('navigation.studio')}
                     </NextLink>
                   </NavbarMenuItem>
                 )}
@@ -323,7 +356,7 @@ export const Navbar = () => {
                 <NavbarMenuItem>
                   <button 
                     onClick={logout}
-                    className="block w-full px-3 py-2 text-left text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition-colors"
+                    className="block w-full px-3 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#27272A] rounded-md transition-colors"
                   >
                     Sign Out
                   </button>
@@ -337,7 +370,7 @@ export const Navbar = () => {
                   href="/auth/login"
                   className="block w-full px-3 py-2 text-center text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-900 rounded-md transition-colors"
                 >
-{t('navigation.signIn')}
+                  {t('navigation.signIn')}
                 </NextLink>
               </NavbarMenuItem>
               <NavbarMenuItem>
@@ -345,7 +378,7 @@ export const Navbar = () => {
                   href="/auth/register"
                   className="block w-full px-3 py-2 text-center text-sm font-medium bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 rounded-md transition-colors"
                 >
-{t('navigation.signUp')}
+                  {t('navigation.signUp')}
                 </NextLink>
               </NavbarMenuItem>
             </div>

@@ -1,0 +1,147 @@
+/* 🤖 AI Background Patterns pour OpenKola Chat */
+
+/* 1. Neural Network Pattern */
+.ai-bg-neural {
+  background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8Y2lyY2xlIGN4PSI4IiBjeT0iOCIgcj0iMiIgZmlsbD0icmdiKDIzOSAyNDEgMjQ1KSIgZmlsbC1vcGFjaXR5PSIwLjMiLz4KICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjgiIHI9IjIiIGZpbGw9InJnYigyMzkgMjQxIDI0NSkiIGZpbGwtb3BhY2l0eT0iMC4zIi8+CiAgPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMiIgZmlsbD0icmdiKDIzOSAyNDEgMjQ1KSIgZmlsbC1vcGFjaXR5PSIwLjMiLz4KICA8Y2lyY2xlIGN4PSI4IiBjeT0iMzIiIHI9IjIiIGZpbGw9InJnYigyMzkgMjQxIDI0NSkiIGZpbGwtb3BhY2l0eT0iMC4zIi8+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iMiIgZmlsbD0icmdiKDIzOSAyNDEgMjQ1KSIgZmlsbC1vcGFjaXR5PSIwLjMiLz4KICA8bGluZSB4MT0iOCIgeTE9IjgiIHgyPSIyMCIgeTI9IjIwIiBzdHJva2U9InJnYigyMzkgMjQxIDI0NSkiIHN0cm9rZS1vcGFjaXR5PSIwLjIiIHN0cm9rZS13aWR0aD0iMSIvPgogIDxsaW5lIHgxPSIzMiIgeTE9IjgiIHgyPSIyMCIgeTI9IjIwIiBzdHJva2U9InJnYigyMzkgMjQxIDI0NSkiIHN0cm9rZS1vcGFjaXR5PSIwLjIiIHN0cm9rZS13aWR0aD0iMSIvPgogIDxsaW5lIHgxPSIyMCIgeTE9IjIwIiB4Mj0iOCIgeTI9IjMyIiBzdHJva2U9InJnYigyMzkgMjQxIDI0NSkiIHN0cm9rZS1vcGFjaXR5PSIwLjIiIHN0cm9rZS13aWR0aD0iMSIvPgogIDxsaW5lIHgxPSIyMCIgeTE9IjIwIiB4Mj0iMzIiIHkyPSIzMiIgc3Ryb2tlPSJyZ2IoMjM5IDI0MSAyNDUpIiBzdHJva2Utb3BhY2l0eT0iMC4yIiBzdHJva2Utd2lkdGg9IjEiLz4KPC9zdmc+');
+  background-size: 50px 50px;
+  background-repeat: repeat;
+  background-attachment: fixed;
+}
+
+/* 2. Circuit Board Pattern */
+.ai-bg-circuit {
+  background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8bGluZSB4MT0iMCIgeTE9IjIwIiB4Mj0iMTAiIHkyPSIyMCIgc3Ryb2tlPSJyZ2IoMjM5IDI0MSAyNDUpIiBzdHJva2Utb3BhY2l0eT0iMC4yIiBzdHJva2Utd2lkdGg9IjEiLz4KICA8bGluZSB4MT0iMzAiIHkxPSIyMCIgeDI9IjQwIiB5Mj0iMjAiIHN0cm9rZT0icmdiKDIzOSAyNDEgMjQ1KSIgc3Ryb2tlLW9wYWNpdHk9IjAuMiIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgPGxpbmUgeDE9IjIwIiB5MT0iMCIgeDI9IjIwIiB5Mj0iMTAiIHN0cm9rZT0icmdiKDIzOSAyNDEgMjQ1KSIgc3Ryb2tlLW9wYWNpdHk9IjAuMiIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgPGxpbmUgeDE9IjIwIiB5MT0iMzAiIHgyPSIyMCIgeTI9IjQwIiBzdHJva2U9InJnYigyMzkgMjQxIDI0NSkiIHN0cm9rZS1vcGFjaXR5PSIwLjIiIHN0cm9rZS13aWR0aD0iMSIvPgogIDxyZWN0IHg9IjE1IiB5PSIxNSIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiBmaWxsPSJub25lIiBzdHJva2U9InJnYigyMzkgMjQxIDI0NSkiIHN0cm9rZS1vcGFjaXR5PSIwLjMiIHN0cm9rZS13aWR0aD0iMSIvPgogIDxjaXJjbGUgY3g9IjEwIiBjeT0iMjAiIHI9IjIiIGZpbGw9InJnYigyMzkgMjQxIDI0NSkiIGZpbGwtb3BhY2l0eT0iMC4yIi8+CiAgPGNpcmNsZSBjeD0iMzAiIGN5PSIyMCIgcj0iMiIgZmlsbD0icmdiKDIzOSAyNDEgMjQ1KSIgZmlsbC1vcGFjaXR5PSIwLjIiLz4KICA8Y2lyY2xlIGN4PSIyMCIgY3k9IjEwIiByPSIyIiBmaWxsPSJyZ2IoMjM5IDI0MSAyNDUpIiBmaWxsLW9wYWNpdHk9IjAuMiIvPgogIDxjaXJjbGUgY3g9IjIwIiBjeT0iMzAiIHI9IjIiIGZpbGw9InJnYigyMzkgMjQxIDI0NSkiIGZpbGwtb3BhY2l0eT0iMC4yIi8+Cjwvc3ZnPg==');
+  background-size: 60px 60px;
+  background-repeat: repeat;
+  background-attachment: fixed;
+}
+
+/* 3. Ultra-Subtle AI Dots */
+.ai-bg-dots {
+  background-image: radial-gradient(circle, rgba(156, 163, 175, 0.08) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-position: 0 0;
+}
+
+/* 4. Brain Synapses (Ultra-subtil) */
+.ai-bg-synapses {
+  background-image: 
+    radial-gradient(circle at 25% 25%, rgba(156, 163, 175, 0.03) 1px, transparent 1px),
+    radial-gradient(circle at 75% 75%, rgba(156, 163, 175, 0.03) 1px, transparent 1px),
+    linear-gradient(45deg, transparent 48%, rgba(156, 163, 175, 0.02) 49%, rgba(156, 163, 175, 0.02) 51%, transparent 52%);
+  background-size: 60px 60px, 60px 60px, 80px 80px;
+  background-position: 0 0, 30px 30px, 0 0;
+}
+
+/* 5. Neural Connections (Très subtil) */
+.ai-bg-neural-subtle {
+  background-image: 
+    radial-gradient(circle at 20% 20%, rgba(156, 163, 175, 0.04) 1px, transparent 1px),
+    radial-gradient(circle at 80% 80%, rgba(156, 163, 175, 0.04) 1px, transparent 1px),
+    linear-gradient(135deg, transparent 49%, rgba(156, 163, 175, 0.01) 50%, transparent 51%);
+  background-size: 50px 50px, 50px 50px, 100px 100px;
+}
+
+/* 6. AI Grid (Presque invisible) */
+.ai-bg-grid-subtle {
+  background-image: 
+    linear-gradient(rgba(156, 163, 175, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(156, 163, 175, 0.02) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+/* 7. Algorithmic Noise (Ultra-subtil) */
+.ai-bg-noise {
+  background-image: 
+    radial-gradient(circle at 12% 34%, rgba(156, 163, 175, 0.02) 1px, transparent 1px),
+    radial-gradient(circle at 67% 23%, rgba(156, 163, 175, 0.03) 1px, transparent 1px),
+    radial-gradient(circle at 89% 78%, rgba(156, 163, 175, 0.02) 1px, transparent 1px),
+    radial-gradient(circle at 23% 89%, rgba(156, 163, 175, 0.025) 1px, transparent 1px);
+  background-size: 70px 70px, 80px 80px, 90px 90px, 60px 60px;
+}
+
+/* 4. Geometric AI Pattern */
+.ai-bg-geometric {
+  background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8cG9seWdvbiBwb2ludHM9IjIwLDUgMzAsMTUgMjAsMjUgMTAsMTUiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiKDIzOSAyNDEgMjQ1KSIgc3Ryb2tlLW9wYWNpdHk9IjAuMiIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgPHBvbHlnb24gcG9pbnRzPSIyMCwxNSAzMCwyNSAyMCwzNSAxMCwyNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJyZ2IoMjM5IDI0MSAyNDUpIiBzdHJva2Utb3BhY2l0eT0iMC4xNSIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgPGNpcmNsZSBjeD0iMjAiIGN5PSIxNSIgcj0iMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJyZ2IoMjM5IDI0MSAyNDUpIiBzdHJva2Utb3BhY2l0eT0iMC4yNSIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgPGNpcmNsZSBjeD0iMjAiIGN5PSIyNSIgcj0iMiIgZmlsbD0icmdiKDIzOSAyNDEgMjQ1KSIgZmlsbC1vcGFjaXR5PSIwLjIiLz4KICA8bGluZSB4MT0iNSIgeTE9IjUiIHgyPSIxNSIgeTI9IjE1IiBzdHJva2U9InJnYigyMzkgMjQxIDI0NSkiIHN0cm9rZS1vcGFjaXR5PSIwLjE1IiBzdHJva2Utd2lkdGg9IjAuNSIgc3Ryb2tlLWRhc2hhcnJheT0iMiAyIi8+CiAgPGxpbmUgeDE9IjI1IiB5MT0iNSIgeDI9IjM1IiB5Mj0iMTUiIHN0cm9rZT0icmdiKDIzOSAyNDEgMjQ1KSIgc3Ryb2tlLW9wYWNpdHk9IjAuMTUiIHN0cm9rZS13aWR0aD0iMC41IiBzdHJva2UtZGFzaGFycmF5PSIyIDIiLz4KICA8bGluZSB4MT0iNSIgeTE9IjI1IiB4Mj0iMTUiIHkyPSIzNSIgc3Ryb2tlPSJyZ2IoMjM5IDI0MSAyNDUpIiBzdHJva2Utb3BhY2l0eT0iMC4xNSIgc3Ryb2tlLXdpZHRoPSIwLjUiIHN0cm9rZS1kYXNoYXJyYXk9IjIgMiIvPgogIDxsaW5lIHgxPSIyNSIgeTE9IjI1IiB4Mj0iMzUiIHkyPSIzNSIgc3Ryb2tlPSJyZ2IoMjM5IDI0MSAyNDUpIiBzdHJva2Utb3BhY2l0eT0iMC4xNSIgc3Ryb2tlLXdpZHRoPSIwLjUiIHN0cm9rZS1kYXNoYXJyYXk9IjIgMiIvPgo8L3N2Zz4=');
+  background-size: 70px 70px;
+  background-repeat: repeat;
+  background-attachment: fixed;
+}
+
+/* 5. Matrix Grid Pattern */
+.ai-bg-matrix {
+  background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8ZGVmcz4KICAgIDxwYXR0ZXJuIGlkPSJncmlkIiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8cGF0aCBkPSJNIDEwIDAgTCAwIDAgMCAxMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJyZ2IoMjM5IDI0MSAyNDUpIiBzdHJva2Utb3BhY2l0eT0iMC4xIiBzdHJva2Utd2lkdGg9IjAuNSIvPgogICAgPC9wYXR0ZXJuPgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIGZpbGw9InVybCgjZ3JpZCkiLz4KICA8Y2lyY2xlIGN4PSI1IiBjeT0iNSIgcj0iMS41IiBmaWxsPSJyZ2IoMjM5IDI0MSAyNDUpIiBmaWxsLW9wYWNpdHk9IjAuMyIvPgogIDxjaXJjbGUgY3g9IjE1IiBjeT0iMTUiIHI9IjEuNSIgZmlsbD0icmdiKDIzOSAyNDEgMjQ1KSIgZmlsbC1vcGFjaXR5PSIwLjMiLz4KICA8Y2lyY2xlIGN4PSIyNSIgY3k9IjI1IiByPSIxLjUiIGZpbGw9InJnYigyMzkgMjQxIDI0NSkiIGZpbGwtb3BhY2l0eT0iMC4zIi8+CiAgPGNpcmNsZSBjeD0iMzUiIGN5PSIzNSIgcj0iMS41IiBmaWxsPSJyZ2IoMjM5IDI0MSAyNDUpIiBmaWxsLW9wYWNpdHk9IjAuMyIvPgogIDxjaXJjbGUgY3g9IjM1IiBjeT0iNSIgcj0iMS41IiBmaWxsPSJyZ2IoMjM5IDI0MSAyNDUpIiBmaWxsLW9wYWNpdHk9IjAuMiIvPgogIDxjaXJjbGUgY3g9IjUiIGN5PSIzNSIgcj0iMS41IiBmaWxsPSJyZ2IoMjM5IDI0MSAyNDUpIiBmaWxsLW9wYWNpdHk9IjAuMiIvPgo8L3N2Zz4=');
+  background-size: 100px 100px;
+  background-repeat: repeat;
+  background-attachment: fixed;
+}
+
+/* Dark Mode Versions */
+.dark .ai-bg-neural,
+.dark .ai-bg-circuit, 
+.dark .ai-bg-dots,
+.dark .ai-bg-geometric,
+.dark .ai-bg-matrix {
+  opacity: 0.4;
+}
+
+/* Classes utilitaires pour l'application */
+.ai-chat-container {
+  position: relative;
+  min-height: 100vh;
+}
+
+.ai-chat-container::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Appliquer le motif avec une classe */
+.ai-chat-container.pattern-neural::before {
+  background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8Y2lyY2xlIGN4PSI4IiBjeT0iOCIgcj0iMiIgZmlsbD0icmdiKDIzOSAyNDEgMjQ1KSIgZmlsbC1vcGFjaXR5PSIwLjMiLz4KICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjgiIHI9IjIiIGZpbGw9InJnYigyMzkgMjQxIDI0NSkiIGZpbGwtb3BhY2l0eT0iMC4zIi8+CiAgPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMiIgZmlsbD0icmdiKDIzOSAyNDEgMjQ1KSIgZmlsbC1vcGFjaXR5PSIwLjMiLz4KICA8Y2lyY2xlIGN4PSI4IiBjeT0iMzIiIHI9IjIiIGZpbGw9InJnYigyMzkgMjQxIDI0NSkiIGZpbGwtb3BhY2l0eT0iMC4zIi8+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iMiIgZmlsbD0icmdiKDIzOSAyNDEgMjQ1KSIgZmlsbC1vcGFjaXR5PSIwLjMiLz4KICA8bGluZSB4MT0iOCIgeTE9IjgiIHgyPSIyMCIgeTI9IjIwIiBzdHJva2U9InJnYigyMzkgMjQxIDI0NSkiIHN0cm9rZS1vcGFjaXR5PSIwLjIiIHN0cm9rZS13aWR0aD0iMSIvPgogIDxsaW5lIHgxPSIzMiIgeTE9IjgiIHgyPSIyMCIgeTI9IjIwIiBzdHJva2U9InJnYigyMzkgMjQxIDI0NSkiIHN0cm9rZS1vcGFjaXR5PSIwLjIiIHN0cm9rZS13aWR0aD0iMSIvPgogIDxsaW5lIHgxPSIyMCIgeTE9IjIwIiB4Mj0iOCIgeTI9IjMyIiBzdHJva2U9InJnYigyMzkgMjQxIDI0NSkiIHN0cm9rZS1vcGFjaXR5PSIwLjIiIHN0cm9rZS13aWR0aD0iMSIvPgogIDxsaW5lIHgxPSIyMCIgeTE9IjIwIiB4Mj0iMzIiIHkyPSIzMiIgc3Ryb2tlPSJyZ2IoMjM5IDI0MSAyNDUpIiBzdHJva2Utb3BhY2l0eT0iMC4yIiBzdHJva2Utd2lkdGg9IjEiLz4KPC9zdmc+');
+  background-size: 50px 50px;
+  background-repeat: repeat;
+}
+
+.ai-chat-container.pattern-dots::before {
+  background-image: radial-gradient(circle, rgba(0, 0, 0, 0.3) 2px, transparent 2px);
+  background-size: 25px 25px;
+  background-position: 0 0;
+}
+
+/* Dark mode ajustments */
+.dark .ai-chat-container::before {
+  opacity: 0.3;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .ai-bg-neural,
+  .ai-bg-circuit,
+  .ai-bg-dots,
+  .ai-bg-geometric,
+  .ai-bg-matrix {
+    background-size: 40px 40px;
+  }
+  
+  .ai-chat-container.pattern-neural::before,
+  .ai-chat-container.pattern-dots::before {
+    background-size: 40px 40px;
+  }
+}
+
+/* Animation subtile (optionnel) */
+@keyframes ai-pattern-pulse {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 0.4; }
+}
+
+.ai-bg-animated {
+  animation: ai-pattern-pulse 10s ease-in-out infinite;
+}

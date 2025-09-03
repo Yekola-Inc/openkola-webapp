@@ -13,7 +13,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { QuizPlayer } from "@/shared/components/quiz/quiz-player";
 import { InteractiveContent } from "@/shared/components/interactive/interactive-content";
-import { CourseAssistant } from "@/shared/components/ai/course-assistant";
+import { OpenKolaAI } from "@/shared/components/openkola-ai";
 
 // ========================================
 // TYPES
@@ -1099,11 +1099,28 @@ export default function ModernLearningPage() {
           {renderNotesPanel()}
         </div>
           
-        {/* Assistant IA Sidebar */}
+        {/* OpenKola AI Sidebar */}
         {course && user && (
-          <CourseAssistant
-            courseId={courseId}
-            userId={user.id}
+          <OpenKolaAI
+            context={{
+              courseId: courseId,
+              userId: user.id
+            }}
+            config={{
+              welcomeMessage: `Hello! I'm your AI learning assistant for "${course.title}".
+
+I'm here to help you learn ${(course as any).languageTaught || 'this subject'} effectively. I can:
+
+• Answer questions about lessons and vocabulary
+• Help with pronunciation and grammar  
+• Provide cultural context and insights
+• Suggest additional practice exercises
+• Explain difficult concepts
+
+What would you like to learn about today?`,
+              placeholder: "Ask about this lesson, vocabulary, or concepts..."
+            }}
+            position="sidebar"
           />
         )}
       </div>

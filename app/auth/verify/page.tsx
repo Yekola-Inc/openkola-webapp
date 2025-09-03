@@ -83,7 +83,7 @@ function VerifyContent() {
         // Refresh l'état utilisateur
         await refreshUser();
         setTimeout(() => {
-          router.push("/catalog");
+          router.push("/openkola-ai");
         }, 2000);
       } else {
         setError(result.error || "Code de vérification invalide");

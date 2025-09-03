@@ -92,7 +92,7 @@ export function ModuleManager({
     <div className="space-y-4">
       {/* Titre de section */}
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-ai-title font-semibold text-black dark:text-white">
+        <h3 className="text-lg font-light text-black dark:text-white tracking-tight">
           Contenu du cours ({modules.length} modules)
         </h3>
         {isEditable && (
@@ -102,7 +102,7 @@ export function ModuleManager({
             onClick={handleAddModule}
             startContent={<Icons.plus className="w-4 h-4" />}
           >
-            Ajouter un module
+            Add Module
           </Button>
         )}
       </div>
@@ -110,14 +110,14 @@ export function ModuleManager({
 
       {/* Liste des modules */}
       {modules.length === 0 ? (
-        <Card className="border border-gray-200 dark:border-gray-800">
+        <Card className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]">
           <CardBody className="p-8 text-center">
             <Icons.bookOpen className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <h4 className="text-lg font-ai-title font-semibold text-black dark:text-white mb-2">
+            <h4 className="text-lg font-light text-black dark:text-white mb-2 tracking-tight">
               Aucun module pour le moment
             </h4>
-            <p className="text-gray-600 dark:text-gray-400 font-ai-body mb-4">
-              Commencez par créer un premier module pour structurer votre cours.
+            <p className="text-gray-500 dark:text-[#71717A] font-light mb-4">
+              Start by creating a first module to structure your course.
             </p>
             {isEditable && (
               <Button
@@ -125,7 +125,7 @@ export function ModuleManager({
                 onClick={handleAddModule}
                 startContent={<Icons.plus className="w-4 h-4" />}
               >
-                Create le premier module
+                Create First Module
               </Button>
             )}
           </CardBody>
@@ -135,28 +135,28 @@ export function ModuleManager({
           {modules.map((module, moduleIndex) => (
             <Card
               key={module.id}
-              className="border border-gray-200 dark:border-gray-800"
+              className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]"
             >
               {/* En-tête du module */}
               <CardHeader
-                className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900/50 transition-colors"
+                className="cursor-pointer hover:bg-gray-50 dark:hover:bg-[#18181B]/50 transition-colors"
                 onClick={() => setExpandedModule(
                   expandedModule === module.id ? null : module.id
                 )}
               >
                 <div className="flex items-center justify-between w-full">
                   <div className="flex items-center space-x-3">
-                    <div className="w-8 h-8 bg-ai/10 rounded-lg flex items-center justify-center">
-                      <span className="text-sm font-ai-title font-bold text-ai">
+                    <div className="w-8 h-8 bg-gray-100 dark:bg-[#27272A] rounded-lg flex items-center justify-center">
+                      <span className="text-sm font-light tracking-tight text-black dark:text-white">
                         {moduleIndex + 1}
                       </span>
                     </div>
                     <div>
-                      <h4 className="font-ai-title font-semibold text-black dark:text-white">
+                      <h4 className="font-light text-black dark:text-white tracking-tight">
                         {module.title}
                       </h4>
                       {module.description && (
-                        <p className="text-sm text-gray-600 dark:text-gray-400 font-ai-body">
+                        <p className="text-sm text-gray-500 dark:text-[#71717A] font-light">
                           {module.description}
                         </p>
                       )}
@@ -164,7 +164,7 @@ export function ModuleManager({
                   </div>
                   
                   <div className="flex items-center space-x-2">
-                    <span className="text-sm text-gray-500 dark:text-gray-500 font-ai-body">
+                    <span className="text-sm text-gray-500 dark:text-[#71717A] font-light">
                       {module.lessons.length} lesson{module.lessons.length !== 1 ? "s" : ""}
                     </span>
                     <Icons.chevronDown className={`w-5 h-5 text-gray-400 transition-transform ${
@@ -176,36 +176,36 @@ export function ModuleManager({
 
               {/* Contenu du module (lessons) */}
               {expandedModule === module.id && (
-                <CardBody className="pt-0 border-t border-gray-200 dark:border-gray-800">
+                <CardBody className="pt-0 border-t border-gray-200 dark:border-[#27272A]">
                   <div className="space-y-3">
                     {/* Liste des lessons */}
                     {module.lessons.map((lesson, lessonIndex) => (
                       <div
                         key={lesson.id}
-                        className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-900/50 rounded-lg"
+                        className="flex items-center justify-between p-3 bg-gray-50 dark:bg-[#18181B]/50 rounded-lg"
                       >
                         <div className="flex items-center space-x-3">
-                          <div className="w-6 h-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded flex items-center justify-center">
-                            <span className="text-xs font-ai-title text-gray-600 dark:text-gray-400">
+                          <div className="w-6 h-6 bg-white dark:bg-[#18181B] border border-gray-200 dark:border-[#27272A] rounded flex items-center justify-center">
+                            <span className="text-xs font-medium text-gray-600 dark:text-[#71717A]">
                               {lessonIndex + 1}
                             </span>
                           </div>
                           
                           <div className="flex items-center space-x-2">
                             {getContentTypeIcon(lesson.type)}
-                            <span className="font-ai-body text-black dark:text-white">
+                            <span className="font-light text-black dark:text-white">
                               {lesson.title}
                             </span>
                           </div>
                           
                           {lesson.isPreview && (
-                            <span className="px-2 py-0.5 text-xs bg-blue-100 dark:bg-blue-900/20 text-blue-600 rounded font-ai-body">
+                            <span className="px-2 py-0.5 text-xs bg-gray-100 dark:bg-[#27272A] text-gray-600 dark:text-[#71717A] rounded font-medium">
                               Aperçu
                             </span>
                           )}
                         </div>
                         
-                        <div className="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-500 font-ai-body">
+                        <div className="flex items-center space-x-2 text-sm text-gray-500 dark:text-[#71717A] font-light">
                           <span>{getContentTypeLabel(lesson.type)}</span>
                           {lesson.duration && (
                             <>
@@ -238,7 +238,7 @@ export function ModuleManager({
                         onClick={() => handleAddLesson(module.id)}
                         startContent={<Icons.plus className="w-4 h-4" />}
                       >
-                        Ajouter une lesson à ce module
+                        Add Lesson to Module
                       </Button>
                     )}
                   </div>

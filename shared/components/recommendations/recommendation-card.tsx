@@ -1,8 +1,5 @@
 "use client";
 
-import { Card, CardBody } from "@heroui/card";
-import { Chip } from "@heroui/chip";
-import { Avatar } from "@heroui/avatar";
 import { Button } from "@/shared/components/ui/button";
 import { Icons } from "@/shared/components/icons";
 import { CourseRecommendation } from "@/lib/services/recommendation.service";
@@ -20,7 +17,7 @@ interface RecommendationCardProps {
 }
 
 // ========================================
-// COMPOSANT PRINCIPAL
+// MAIN COMPONENT
 // ========================================
 
 export function RecommendationCard({
@@ -37,27 +34,14 @@ export function RecommendationCard({
     }
   };
 
-  const getLevelColor = (level: string) => {
-    switch (level) {
-      case "BEGINNER":
-        return "success";
-      case "INTERMEDIATE":
-        return "warning";
-      case "ADVANCED":
-        return "danger";
-      default:
-        return "default";
-    }
-  };
-
   const getLevelLabel = (level: string) => {
     switch (level) {
       case "BEGINNER":
-        return "Débutant";
+        return "Beginner";
       case "INTERMEDIATE":
-        return "Intermédiaire";
+        return "Intermediate";
       case "ADVANCED":
-        return "Avancé";
+        return "Advanced";
       default:
         return level;
     }
@@ -66,148 +50,102 @@ export function RecommendationCard({
   const getTypeLabel = (type: string) => {
     switch (type) {
       case "LANGUAGE":
-        return "Langue";
+        return "Language";
       case "CULTURE":
         return "Culture";
       case "OTHER":
-        return "Autre";
+        return "Other";
       default:
         return type;
     }
   };
 
   return (
-    <Card
-      className={`h-full hover:shadow-lg transition-all duration-300 cursor-pointer border ${
-        isHovered 
-          ? "border-ai/30 shadow-ai/10" 
-          : "border-gray-200 dark:border-gray-800"
-      }`}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      <Link href={`/courses/${recommendation.id}`} className="block h-full">
-        <CardBody className="p-0 h-full flex flex-col">
-          {/* Image de couverture */}
-          <div className="relative h-40 w-full bg-gradient-to-br from-ai/10 to-ai/30 flex-shrink-0">
-            {recommendation.coverImage ? (
-              <img
-                src={recommendation.coverImage}
-                alt={recommendation.title}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center">
-                <Icons.bookOpen className="w-12 h-12 text-ai/40" />
-              </div>
-            )}
-            
-            {/* Score de recommandation */}
-            {recommendation.score > 0 && (
-              <div className="absolute top-3 right-3">
-                <Chip
-                  size="sm"
-                  color="secondary"
-                  variant="solid"
-                  className="text-xs font-medium bg-ai text-white"
-                >
-                  {Math.round(recommendation.score)}% match
-                </Chip>
-              </div>
-            )}
-
-            {/* Badges de niveau et type */}
-            <div className="absolute top-3 left-3 flex gap-2">
-              <Chip
-                size="sm"
-                color={getLevelColor(recommendation.level)}
-                variant="flat"
-                className="text-xs"
-              >
-                {getLevelLabel(recommendation.level)}
-              </Chip>
-              <Chip
-                size="sm"
-                color="primary"
-                variant="flat"
-                className="text-xs"
-              >
-                {getTypeLabel(recommendation.type)}
-              </Chip>
+    <Link href={`/courses/${recommendation.id}`}>
+      <div
+        className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13] hover:border-gray-300 dark:hover:border-[#3F3F46] transition-all duration-200 cursor-pointer group overflow-hidden"
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      >
+        <div className="aspect-[16/9] bg-gray-50 dark:bg-[#18181B] relative overflow-hidden">
+          {recommendation.coverImage ? (
+            <img
+              src={recommendation.coverImage}
+              alt={recommendation.title}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="flex items-center justify-center h-full">
+              <Icons.bookOpen className="w-12 h-12 text-gray-300 dark:text-[#52525B]" />
             </div>
+          )}
+          
+          {/* Match percentage */}
+          {recommendation.score > 0 && (
+            <div className="absolute top-4 right-4">
+              <div className="px-2 py-1 text-xs font-medium tracking-wider uppercase bg-black dark:bg-white text-white dark:text-black rounded">
+                {Math.round(recommendation.score)}% match
+              </div>
+            </div>
+          )}
+        </div>
+        
+        <div className="p-6">
+          <h3 className="text-lg font-light text-black dark:text-white mb-3 tracking-tight">
+            {recommendation.title}
+          </h3>
+          
+          <div className="flex items-center gap-3 mb-4">
+            <span className="text-xs text-gray-500 dark:text-[#71717A] font-medium uppercase tracking-wider">
+              {getLevelLabel(recommendation.level)}
+            </span>
+            <div className="w-1 h-1 bg-gray-300 dark:bg-[#52525B] rounded-full" />
+            <span className="text-xs text-gray-500 dark:text-[#71717A] font-medium uppercase tracking-wider">
+              {getTypeLabel(recommendation.type)}
+            </span>
           </div>
 
-          {/* Contenu */}
-          <div className="p-4 flex-1 flex flex-col">
-            {/* Titre et rating */}
-            <div className="mb-3">
-              <h3 className="text-lg font-ai-title font-semibold text-black dark:text-white line-clamp-2 mb-2">
-                {recommendation.title}
-              </h3>
-              
-              <div className="flex items-center gap-3 text-sm">
-                <div className="flex items-center gap-1">
-                  <Icons.star className="w-4 h-4 text-yellow-400 fill-current" />
-                  <span className="font-medium">{recommendation.rating.toFixed(1)}</span>
-                </div>
-                <div className="flex items-center gap-1 text-gray-600 dark:text-gray-400">
-                  <Icons.users className="w-4 h-4" />
-                  <span>{recommendation.enrollmentsCount} étudiants</span>
-                </div>
+          <p className="text-sm text-gray-600 dark:text-[#A1A1AA] mb-4 font-light leading-relaxed line-clamp-2">
+            {recommendation.shortDescription || recommendation.description}
+          </p>
+
+          <div className="mb-4">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm text-gray-500 dark:text-[#71717A] font-medium">Rating</span>
+              <div className="flex items-center gap-2">
+                <Icons.star className="w-4 h-4 text-amber-400 fill-current" />
+                <span className="text-sm font-medium text-black dark:text-white">{recommendation.rating.toFixed(1)}</span>
               </div>
             </div>
-
-            {/* Description */}
-            <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-3 mb-4 flex-1">
-              {recommendation.shortDescription || recommendation.description}
+            <p className="text-xs text-gray-500 dark:text-[#71717A] mt-2 font-medium">
+              {recommendation.enrollmentsCount} students enrolled
             </p>
+          </div>
 
-            {/* Raisons de recommandation */}
-            {recommendation.reasons.length > 0 && (
-              <div className="mb-4">
-                <div className="flex items-center gap-1 mb-2">
-                  <Icons.target className="w-4 h-4 text-ai" />
-                  <span className="text-sm font-medium text-ai">Recommandé car:</span>
-                </div>
-                <ul className="text-xs text-gray-600 dark:text-gray-400 space-y-1">
-                  {recommendation.reasons.slice(0, 2).map((reason, index) => (
-                    <li key={index} className="flex items-start gap-2">
-                      <span className="text-ai mt-0.5">•</span>
-                      <span>{reason}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {/* Footer avec instructeur et bouton */}
-            <div className="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-800">
-              <div className="flex items-center gap-2">
-                <Avatar
-                  size="sm"
-                  name={`${recommendation.creator.firstName || ""} ${recommendation.creator.lastName || ""}`.trim()}
-                  className="w-6 h-6 text-xs"
-                />
-                <span className="text-sm text-gray-600 dark:text-gray-400 truncate">
-                  {`${recommendation.creator.firstName || ""} ${recommendation.creator.lastName || ""}`.trim() || "Instructeur"}
+          <div className="flex items-center justify-between text-xs text-gray-400 dark:text-[#71717A]">
+            <div className="flex items-center gap-2">
+              <div className="w-6 h-6 bg-gray-200 dark:bg-[#27272A] rounded-full flex items-center justify-center">
+                <span className="text-xs font-medium text-black dark:text-white">
+                  {recommendation.creator.firstName?.charAt(0) || 'I'}
                 </span>
               </div>
-
-              {onEnroll && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={handleEnroll}
-                  isLoading={isEnrolling}
-                  className="text-xs px-3 py-1"
-                >
-                  {isEnrolling ? "Inscription..." : "S'inscrire"}
-                </Button>
-              )}
+              <span className="font-medium">
+                {`${recommendation.creator.firstName || ""} ${recommendation.creator.lastName || ""}`.trim() || "Instructor"}
+              </span>
             </div>
+
+            {onEnroll && (
+              <button
+                onClick={handleEnroll}
+                disabled={isEnrolling}
+                className="px-3 py-1 bg-black dark:bg-white text-white dark:text-black hover:bg-gray-900 dark:hover:bg-gray-100 transition-colors duration-200 text-xs font-medium tracking-wide disabled:opacity-50"
+              >
+                {isEnrolling ? "Enrolling..." : "Enroll →"}
+              </button>
+            )}
           </div>
-        </CardBody>
-      </Link>
-    </Card>
+        </div>
+      </div>
+    </Link>
   );
 }

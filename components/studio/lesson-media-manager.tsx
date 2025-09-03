@@ -24,7 +24,7 @@ const Modal: React.FC<SimpleModalProps> = ({ isOpen, onClose, children }) => {
         className="absolute inset-0 bg-black/50 backdrop-blur-sm"
         onClick={onClose}
       />
-      <div className="relative bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-6xl w-full mx-4 max-h-[90vh] overflow-hidden">
+      <div className="relative bg-white dark:bg-[#0E0E13] rounded-xl shadow-2xl max-w-6xl w-full mx-4 max-h-[90vh] overflow-hidden">
         {children}
       </div>
     </div>
@@ -37,7 +37,7 @@ const ModalContent: React.FC<{ children: React.ReactNode }> = ({ children }) => 
 
 const ModalHeader: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
-    <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+    <div className="px-6 py-4 border-b border-gray-200 dark:border-[#27272A]">
       {children}
     </div>
   );
@@ -53,7 +53,7 @@ const ModalBody: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
 const ModalFooter: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
-    <div className="px-6 py-4 border-t border-gray-200 dark:border-gray-700 flex justify-end gap-2">
+    <div className="px-6 py-4 border-t border-gray-200 dark:border-[#27272A] flex justify-end gap-2">
       {children}
     </div>
   );
@@ -259,7 +259,7 @@ export function LessonMediaManager({
     <div className="space-y-4">
       {/* Header avec boutons d'action */}
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold">Médias de la lesson</h3>
+        <h3 className="text-lg font-light text-black dark:text-white tracking-tight">Médias de la lesson</h3>
         <div className="flex items-center gap-2">
           <input
             type="file"
@@ -293,9 +293,9 @@ export function LessonMediaManager({
 
       {/* Progress bar d'upload */}
       {uploading && (
-        <div className="w-full bg-gray-200 rounded-full h-2">
+        <div className="w-full bg-gray-200 dark:bg-[#27272A] rounded-full h-2">
           <div 
-            className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+            className="bg-black dark:bg-white h-2 rounded-full transition-all duration-300"
             style={{ width: `${uploadProgress}%` }}
           />
         </div>
@@ -305,14 +305,14 @@ export function LessonMediaManager({
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredMediaFiles.map((media) => {
           const IconComponent = CATEGORY_ICONS[media.category as keyof typeof CATEGORY_ICONS] || FileText;
-          const colorClass = CATEGORY_COLORS[media.category as keyof typeof CATEGORY_COLORS] || "text-gray-600 bg-gray-100";
+          const colorClass = CATEGORY_COLORS[media.category as keyof typeof CATEGORY_COLORS] || "text-black dark:text-white bg-gray-100 dark:bg-[#27272A]";
           const isSelected = selectedMediaIds.includes(media.id);
 
           return (
             <Card 
               key={media.id} 
-              className={`cursor-pointer transition-all ${
-                isSelected ? "ring-2 ring-blue-500 bg-blue-50" : "hover:shadow-md"
+              className={`cursor-pointer transition-all border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13] ${
+                isSelected ? "ring-2 ring-black dark:ring-white bg-gray-50 dark:bg-[#18181B]" : "hover:shadow-lg"
               }`}
               onClick={() => onMediaSelect?.(media)}
             >
@@ -329,7 +329,7 @@ export function LessonMediaManager({
                       e.stopPropagation();
                       handleDeleteMedia(media.id);
                     }}
-                    className="text-red-500 hover:bg-red-50"
+                    className="text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20"
                   >
                     <Trash2 className="w-4 h-4" />
                   </Button>
@@ -339,7 +339,7 @@ export function LessonMediaManager({
               <CardBody className="pt-0">
                 {/* Preview pour les images */}
                 {media.category === "image" && (
-                  <div className="mb-3 rounded-lg overflow-hidden bg-gray-100">
+                  <div className="mb-3 rounded-lg overflow-hidden bg-gray-100 dark:bg-[#18181B]">
                     <img 
                       src={media.url} 
                       alt={media.originalName}
@@ -350,11 +350,11 @@ export function LessonMediaManager({
                 )}
 
                 <div className="space-y-2">
-                  <h4 className="font-medium text-sm truncate" title={media.originalName}>
+                  <h4 className="font-light text-sm truncate text-black dark:text-white" title={media.originalName}>
                     {media.originalName}
                   </h4>
                   
-                  <div className="flex items-center justify-between text-xs text-gray-500">
+                  <div className="flex items-center justify-between text-xs text-gray-500 dark:text-[#71717A]">
                     <span>{formatFileSize(media.size)}</span>
                     <span className="capitalize">{media.category}</span>
                   </div>
@@ -382,7 +382,7 @@ export function LessonMediaManager({
 
       {/* État vide */}
       {filteredMediaFiles.length === 0 && !loading && (
-        <div className="text-center py-12 text-gray-500">
+        <div className="text-center py-12 text-gray-500 dark:text-[#71717A]">
           <Upload className="w-12 h-12 mx-auto mb-4 opacity-50" />
           <p>Aucun média attaché à cette lesson</p>
           <p className="text-sm">Uploadez des fichiers pour commencer</p>
@@ -398,7 +398,7 @@ export function LessonMediaManager({
       >
         <ModalContent>
           <ModalHeader>
-            <h3>Parcourir tous les médias</h3>
+            <h3 className="text-lg font-light text-black dark:text-white tracking-tight">Parcourir tous les médias</h3>
           </ModalHeader>
           <ModalBody>
             {/* Filtres in the modal */}
@@ -429,12 +429,12 @@ export function LessonMediaManager({
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 min-h-96">
               {mediaFiles.map((media) => {
                 const IconComponent = CATEGORY_ICONS[media.category as keyof typeof CATEGORY_ICONS] || FileText;
-                const colorClass = CATEGORY_COLORS[media.category as keyof typeof CATEGORY_COLORS] || "text-gray-600 bg-gray-100";
+                const colorClass = CATEGORY_COLORS[media.category as keyof typeof CATEGORY_COLORS] || "text-black dark:text-white bg-gray-100 dark:bg-[#27272A]";
 
                 return (
                   <Card 
                     key={media.id}
-                    className="cursor-pointer hover:shadow-md transition-all"
+                    className="cursor-pointer hover:shadow-lg transition-all border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]"
                     onClick={() => {
                       onMediaSelect?.(media);
                       setIsModalOpen(false);
@@ -453,10 +453,10 @@ export function LessonMediaManager({
                         </div>
                       )}
                       
-                      <p className="text-xs font-medium truncate" title={media.originalName}>
+                      <p className="text-xs font-light truncate text-black dark:text-white" title={media.originalName}>
                         {media.originalName}
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-gray-500 dark:text-[#71717A]">
                         {formatFileSize(media.size)}
                       </p>
                     </CardBody>
