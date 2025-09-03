@@ -18,6 +18,7 @@ const nextConfig = {
       'staging-openkola.s3.amazonaws.com', 
       'staging-openkola.s3.us-east-1.amazonaws.com',
       'images.unsplash.com',
+      'images.pexels.com',
       'commondatastorage.googleapis.com',
       'sample-videos.com'
     ],

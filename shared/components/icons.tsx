@@ -23,6 +23,7 @@ import {
   StopIcon,
   SpeakerWaveIcon,
   SpeakerXMarkIcon,
+  MicrophoneIcon,
   DocumentTextIcon,
   VideoCameraIcon,
   PhotoIcon,
@@ -78,6 +79,7 @@ import {
   XCircleIcon as XCircleIconSolid,
   PlayIcon as PlayIconSolid,
   PauseIcon as PauseIconSolid,
+  MicrophoneIcon as MicrophoneIconSolid,
 } from "@heroicons/react/24/solid";
 
 // Icônes supplémentaires de Lucide pour compléter
@@ -179,6 +181,8 @@ export const Icons = {
   stop: StopIcon,
   speaker: SpeakerWaveIcon,
   speakerOff: SpeakerXMarkIcon,
+  microphone: MicrophoneIcon,
+  microphoneFilled: MicrophoneIconSolid,
   volume: Volume2,
   volumeOff: VolumeX,
   document: DocumentTextIcon,

@@ -48,6 +48,24 @@ export async function GET(
                     size: true,
                     category: true,
                   }
+                },
+                quiz: {
+                  select: {
+                    id: true,
+                    title: true,
+                    description: true,
+                    passScore: true,
+                    questions: {
+                      select: {
+                        id: true,
+                        question: true,
+                        type: true,
+                        options: true,
+                        correctAnswer: true,
+                        explanation: true
+                      }
+                    }
+                  }
                 }
               }
             }

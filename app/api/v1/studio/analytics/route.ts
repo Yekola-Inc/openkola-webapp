@@ -159,19 +159,32 @@ export async function GET(request: NextRequest) {
     });
 
     // 7. Évolution des inscriptions par jour (pour les graphiques)
-    const enrollmentsByDay = await prisma.$queryRaw`
-      SELECT 
-        DATE(created_at) as date,
-        COUNT(*) as enrollments
-      FROM enrollments e
-      JOIN courses c ON e.course_id = c.id
-      WHERE c.creator_id = ${authResult.userId}
-        ${courseId ? `AND c.id = ${courseId}` : ''}
-        AND e.created_at >= ${startDate}
-        AND e.created_at <= ${endDate}
-      GROUP BY DATE(created_at)
-      ORDER BY DATE(created_at)
-    `;
+    const enrollmentsByDay = courseId 
+      ? await prisma.$queryRaw`
+          SELECT 
+            DATE(created_at) as date,
+            COUNT(*) as enrollments
+          FROM enrollments e
+          JOIN courses c ON e.course_id = c.id
+          WHERE c.creator_id = ${authResult.userId}
+            AND c.id = ${courseId}
+            AND e.created_at >= ${startDate}
+            AND e.created_at <= ${endDate}
+          GROUP BY DATE(created_at)
+          ORDER BY DATE(created_at)
+        `
+      : await prisma.$queryRaw`
+          SELECT 
+            DATE(created_at) as date,
+            COUNT(*) as enrollments
+          FROM enrollments e
+          JOIN courses c ON e.course_id = c.id
+          WHERE c.creator_id = ${authResult.userId}
+            AND e.created_at >= ${startDate}
+            AND e.created_at <= ${endDate}
+          GROUP BY DATE(created_at)
+          ORDER BY DATE(created_at)
+        `;
 
     // 8. Top cours par inscriptions
     const topCourses = await prisma.course.findMany({

@@ -1,10 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Card, CardBody } from "@heroui/card";
-import { Button } from "@/shared/components/ui/button";
 import { Icons } from "@/shared/components/icons";
-import { Progress } from "@heroui/progress";
 
 interface QuizQuestion {
   id: string;
@@ -196,16 +193,16 @@ export function QuizPlayer({ lessonId, onComplete }: QuizPlayerProps) {
           <button
             key={index}
             onClick={() => handleAnswerSelect(index)}
-            className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
+            className={`w-full text-left p-4 rounded-lg border-2 transition-all cursor-pointer ${
               selectedAnswers[currentQuestionIndex] === index
-                ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
-                : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
+                ? 'border-ai bg-ai/5'
+                : 'border-gray-200 dark:border-gray-700 hover:border-ai/30'
             }`}
           >
             <div className="flex items-center gap-3">
               <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
                 selectedAnswers[currentQuestionIndex] === index
-                  ? 'border-blue-500 bg-blue-500'
+                  ? 'border-ai bg-ai'
                   : 'border-gray-400'
               }`}>
                 {selectedAnswers[currentQuestionIndex] === index && (
@@ -222,16 +219,16 @@ export function QuizPlayer({ lessonId, onComplete }: QuizPlayerProps) {
           <button
             key={index}
             onClick={() => handleAnswerSelect(index)}
-            className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
+            className={`w-full text-left p-4 rounded-lg border-2 transition-all cursor-pointer ${
               selectedAnswers[currentQuestionIndex] === index
-                ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
-                : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
+                ? 'border-ai bg-ai/5'
+                : 'border-gray-200 dark:border-gray-700 hover:border-ai/30'
             }`}
           >
             <div className="flex items-center gap-3">
               <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
                 selectedAnswers[currentQuestionIndex] === index
-                  ? 'border-blue-500 bg-blue-500'
+                  ? 'border-ai bg-ai'
                   : 'border-gray-400'
               }`}>
                 {selectedAnswers[currentQuestionIndex] === index && (
@@ -262,68 +259,66 @@ export function QuizPlayer({ lessonId, onComplete }: QuizPlayerProps) {
   if (showResults) {
     return (
       <div className="max-w-2xl mx-auto space-y-6">
-        <Card className={`border-2 ${
+        <div className={`rounded-xl p-8 text-center ${
           score >= 70 
-            ? 'border-green-500 bg-green-50 dark:bg-green-900/20' 
-            : 'border-orange-500 bg-orange-50 dark:bg-orange-900/20'
+            ? 'bg-ai/5 border border-ai/20' 
+            : 'bg-accent/5 border border-accent/20'
         }`}>
-          <CardBody className="p-8 text-center">
-            <div className="mb-6">
-              <div className={`w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 ${
-                score >= 70 ? 'bg-green-100 dark:bg-green-900/30' : 'bg-orange-100 dark:bg-orange-900/30'
-              }`}>
-                <Icons.trophy className={`w-10 h-10 ${
-                  score >= 70 ? 'text-green-600' : 'text-orange-600'
-                }`} />
-              </div>
-              <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                {score >= 70 ? '🎉 Félicitations !' : '💪 Bon effort !'}
-              </h3>
-              <p className={`text-lg ${
-                score >= 70 ? 'text-green-700 dark:text-green-300' : 'text-orange-700 dark:text-orange-300'
-              }`}>
-                Votre score : {score}%
+          <div className="mb-6">
+            <div className={`w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 ${
+              score >= 70 ? 'bg-ai/20' : 'bg-accent/20'
+            }`}>
+              <Icons.trophy className={`w-10 h-10 ${
+                score >= 70 ? 'text-ai' : 'text-accent'
+              }`} />
+            </div>
+            <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+              {score >= 70 ? '🎉 Félicitations !' : '💪 Bon effort !'}
+            </h3>
+            <p className={`text-lg font-semibold ${
+              score >= 70 ? 'text-ai' : 'text-accent'
+            }`}>
+              Votre score : {score}%
+            </p>
+          </div>
+
+          <div className="space-y-3 mb-6">
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-gray-600 dark:text-gray-400">Bonnes réponses</span>
+              <span className="font-semibold">{selectedAnswers.filter((answer, index) => answer === questions[index].correctAnswer).length} / {questions.length}</span>
+            </div>
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-gray-600 dark:text-gray-400">Seuil de réussite</span>
+              <span className="font-semibold">70%</span>
+            </div>
+          </div>
+
+          {score < 70 ? (
+            <div className="text-center">
+              <p className="text-gray-600 dark:text-gray-400 mb-4">
+                Vous pouvez reprendre le quiz pour améliorer votre score.
+              </p>
+              <button
+                onClick={() => {
+                  setCurrentQuestionIndex(0);
+                  setSelectedAnswers(new Array(questions.length).fill(-1));
+                  setShowResults(false);
+                  setScore(0);
+                }}
+                className="w-12 h-12 bg-ai text-white rounded-lg hover:bg-ai/80 transition-colors flex items-center justify-center"
+                title="Reprendre le quiz"
+              >
+                <Icons.refresh className="w-6 h-6" />
+              </button>
+            </div>
+          ) : (
+            <div className="bg-ai/10 rounded-lg p-4">
+              <p className="text-ai font-medium">
+                Excellent travail ! Vous avez réussi ce quiz et pouvez passer à la suite.
               </p>
             </div>
-
-            <div className="space-y-3 mb-6">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-gray-600 dark:text-gray-400">Bonnes réponses</span>
-                <span className="font-semibold">{selectedAnswers.filter((answer, index) => answer === questions[index].correctAnswer).length} / {questions.length}</span>
-              </div>
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-gray-600 dark:text-gray-400">Seuil de réussite</span>
-                <span className="font-semibold">70%</span>
-              </div>
-            </div>
-
-            {score < 70 ? (
-              <div className="text-center">
-                <p className="text-gray-600 dark:text-gray-400 mb-4">
-                  Vous pouvez reprendre le quiz pour améliorer votre score.
-                </p>
-                <Button
-                  variant="primary"
-                  onClick={() => {
-                    setCurrentQuestionIndex(0);
-                    setSelectedAnswers(new Array(questions.length).fill(-1));
-                    setShowResults(false);
-                    setScore(0);
-                  }}
-                  startContent={<Icons.refresh className="w-4 h-4" />}
-                >
-                  Reprendre le quiz
-                </Button>
-              </div>
-            ) : (
-              <div className="bg-green-100 dark:bg-green-900/20 rounded-lg p-4">
-                <p className="text-green-800 dark:text-green-200 font-medium">
-                  Excellent travail ! Vous avez réussi ce quiz et pouvez passer à la suite.
-                </p>
-              </div>
-            )}
-          </CardBody>
-        </Card>
+          )}
+        </div>
       </div>
     );
   }
@@ -347,32 +342,35 @@ export function QuizPlayer({ lessonId, onComplete }: QuizPlayerProps) {
             Quiz - Question {currentQuestionIndex + 1} sur {questions.length}
           </h2>
         </div>
-        <Progress value={progress} className="max-w-md mx-auto" color="primary" />
+        <div className="w-full max-w-md mx-auto bg-gray-200 dark:bg-gray-800 rounded-full h-2">
+          <div 
+            className="h-2 bg-ai rounded-full transition-all duration-300"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
       </div>
 
       {/* Question currentle */}
-      <Card className="border border-gray-200 dark:border-gray-800 shadow-lg">
-        <CardBody className="p-8">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-6 text-center">
-            {currentQuestion.question}
-          </h3>
+      <div className="bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl p-8">
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-6 text-center">
+          {currentQuestion.question}
+        </h3>
 
-          <div className="space-y-3">
-            {renderQuestionOptions()}
-          </div>
-        </CardBody>
-      </Card>
+        <div className="space-y-3">
+          {renderQuestionOptions()}
+        </div>
+      </div>
 
       {/* Navigation */}
       <div className="flex items-center justify-between">
-        <Button
-          variant="outline"
+        <button
           onClick={handlePrevious}
           disabled={currentQuestionIndex === 0}
-          startContent={<Icons.chevronLeft className="w-4 h-4" />}
+          className="w-10 h-10 border border-gray-300 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+          title="Question précédente"
         >
-          Précédent
-        </Button>
+          <Icons.chevronLeft className="w-5 h-5" />
+        </button>
 
         <div className="flex items-center gap-2">
           {questions.map((_, index) => (
@@ -380,9 +378,9 @@ export function QuizPlayer({ lessonId, onComplete }: QuizPlayerProps) {
               key={index}
               className={`w-3 h-3 rounded-full ${
                 index === currentQuestionIndex
-                  ? 'bg-blue-600'
+                  ? 'bg-ai'
                   : selectedAnswers[index] !== -1
-                  ? 'bg-green-500'
+                  ? 'bg-accent'
                   : 'bg-gray-300 dark:bg-gray-600'
               }`}
             />
@@ -391,30 +389,31 @@ export function QuizPlayer({ lessonId, onComplete }: QuizPlayerProps) {
 
         <div className="flex items-center gap-2">
           {currentQuestion.hints && currentQuestion.hints.length > 0 && (
-            <Button
-              variant="ghost"
-              size="sm"
+            <button
               onClick={() => setShowHint(!showHint)}
-              startContent={<Icons.lightBulb className="w-4 h-4" />}
+              className="w-10 h-10 text-gray-600 dark:text-gray-400 hover:text-ai hover:bg-ai/5 rounded-lg transition-colors flex items-center justify-center"
+              title="Afficher l'indice"
             >
-              Indice
-            </Button>
+              <Icons.lightBulb className="w-5 h-5" />
+            </button>
           )}
           
-          <Button
-            variant={currentQuestionIndex === questions.length - 1 ? "primary" : "outline"}
+          <button
             onClick={handleNext}
             disabled={!isAnswerValid()}
-            endContent={
-              currentQuestionIndex === questions.length - 1 ? (
-                <Icons.check className="w-4 h-4" />
-              ) : (
-                <Icons.chevronRight className="w-4 h-4" />
-              )
-            }
+            className={`w-10 h-10 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center ${
+              currentQuestionIndex === questions.length - 1
+                ? 'bg-ai text-white hover:bg-ai/80'
+                : 'border border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-900'
+            }`}
+            title={currentQuestionIndex === questions.length - 1 ? 'Terminer le quiz' : 'Question suivante'}
           >
-            {currentQuestionIndex === questions.length - 1 ? 'Terminer' : 'Suivant'}
-          </Button>
+            {currentQuestionIndex === questions.length - 1 ? (
+              <Icons.check className="w-5 h-5" />
+            ) : (
+              <Icons.chevronRight className="w-5 h-5" />
+            )}
+          </button>
         </div>
       </div>
     </div>

@@ -1,10 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Card, CardBody } from "@heroui/card";
-import { Button } from "@/shared/components/ui/button";
+import { useTranslations } from "next-intl";
 import { Icons } from "@/shared/components/icons";
-import { Progress } from "@heroui/progress";
 
 // ========================================
 // TYPES
@@ -40,6 +38,7 @@ interface InteractiveContentProps {
 // ========================================
 
 function FlashCards({ cards, onComplete }: { cards: FlashCard[], onComplete?: () => void }) {
+  const t = useTranslations('interactive.flashcards');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [knownCards, setKnownCards] = useState<Set<string>>(new Set());
@@ -72,95 +71,98 @@ function FlashCards({ cards, onComplete }: { cards: FlashCard[], onComplete?: ()
     <div className="space-y-6">
       <div className="flex items-center justify-between mb-4">
         <span className="text-sm text-gray-600 dark:text-gray-400">
-          Carte {currentIndex + 1} / {cards.length}
+          {t('cardCounter', { current: currentIndex + 1, total: cards.length })}
         </span>
         <span className="text-sm text-gray-600 dark:text-gray-400">
-          Maîtrisées : {knownCards.size} / {cards.length}
+          {t('masteredCounter', { mastered: knownCards.size, total: cards.length })}
         </span>
       </div>
 
-      <Progress value={progress} color="success" size="sm" className="mb-6" />
+      <div className="w-full bg-gray-200 dark:bg-gray-800 rounded-full h-2 mb-6">
+        <div 
+          className="h-2 bg-ai rounded-full transition-all duration-300"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
 
       <div 
         className="relative h-64 cursor-pointer"
         onClick={() => setIsFlipped(!isFlipped)}
       >
-        <Card className="absolute inset-0 border border-gray-200 dark:border-gray-800 transition-all duration-500 hover:shadow-lg"
+        <div className="absolute inset-0 bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl transition-all duration-500 hover:shadow-lg"
              style={{
                transformStyle: 'preserve-3d' as any,
                transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
                backfaceVisibility: 'hidden' as any
              }}>
           {/* Face avant */}
-          <CardBody className="p-8 flex items-center justify-center text-center">
+          <div className="p-8 flex flex-col items-center justify-center text-center h-full">
             {currentCard.image && (
               <img src={currentCard.image} alt="" className="max-h-32 mb-4" />
             )}
-            <p className="text-xl font-ai-title font-semibold text-black dark:text-white">
+            <p className="text-xl font-semibold text-black dark:text-white">
               {currentCard.front}
             </p>
             <p className="text-sm text-gray-500 mt-4">
-              Cliquez pour retourner
+              {t('clickToFlip')}
             </p>
-          </CardBody>
-        </Card>
+          </div>
+        </div>
 
-        <Card className="absolute inset-0 border border-gray-200 dark:border-gray-800 transition-all duration-500"
+        <div className="absolute inset-0 bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl transition-all duration-500"
              style={{
                transformStyle: 'preserve-3d' as any,
                transform: isFlipped ? 'rotateY(0deg)' : 'rotateY(-180deg)',
                backfaceVisibility: 'hidden' as any
              }}>
           {/* Face arrière */}
-          <CardBody className="p-8 flex items-center justify-center text-center">
-            <p className="text-lg font-ai-body text-black dark:text-white">
+          <div className="p-8 flex items-center justify-center text-center h-full">
+            <p className="text-lg text-black dark:text-white">
               {currentCard.back}
             </p>
-          </CardBody>
-        </Card>
+          </div>
+        </div>
       </div>
 
       <div className="flex items-center justify-between">
-        <Button
-          variant="outline"
+        <button
           onClick={handlePrevious}
           disabled={currentIndex === 0}
-          startContent={<Icons.chevronLeft className="w-4 h-4" />}
+          className="w-10 h-10 border border-gray-300 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+          title={t('previousCard')}
         >
-          Précédent
-        </Button>
+          <Icons.chevronLeft className="w-5 h-5" />
+        </button>
 
         <div className="flex gap-2">
           {!knownCards.has(currentCard.id) && (
-            <Button
-              variant="outline"
+            <button
               onClick={markAsKnown}
-              startContent={<Icons.check className="w-4 h-4" />}
+              className="w-10 h-10 bg-ai text-white rounded-lg hover:bg-ai/80 transition-colors flex items-center justify-center"
+              title={t('iKnowThis')}
             >
-              Je connais
-            </Button>
+              <Icons.check className="w-5 h-5" />
+            </button>
           )}
         </div>
 
-        <Button
-          variant="outline"
+        <button
           onClick={handleNext}
           disabled={currentIndex === cards.length - 1 && knownCards.size < cards.length}
-          endContent={<Icons.chevronRight className="w-4 h-4" />}
+          className="w-10 h-10 border border-gray-300 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+          title={t('nextCard')}
         >
-          Suivant
-        </Button>
+          <Icons.chevronRight className="w-5 h-5" />
+        </button>
       </div>
 
       {knownCards.size === cards.length && (
-        <Card className="border border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950/20">
-          <CardBody className="p-4 text-center">
-            <Icons.checkCircle className="w-8 h-8 text-green-600 mx-auto mb-2" />
-            <p className="text-green-700 dark:text-green-400 font-ai-body">
-              Félicitations ! Vous avez maîtrisé toutes les cartes.
-            </p>
-          </CardBody>
-        </Card>
+        <div className="border border-ai/20 bg-ai/5 rounded-xl p-4 text-center">
+          <Icons.checkCircle className="w-8 h-8 text-ai mx-auto mb-2" />
+          <p className="text-ai font-medium">
+            {t('congratulationsAllMastered')}
+          </p>
+        </div>
       )}
     </div>
   );
@@ -171,6 +173,7 @@ function FlashCards({ cards, onComplete }: { cards: FlashCard[], onComplete?: ()
 // ========================================
 
 function MatchingGame({ pairs, onComplete }: { pairs: MatchingPair[], onComplete?: (score: number) => void }) {
+  const t = useTranslations('interactive.matching');
   const [shuffledLeft, setShuffledLeft] = useState<string[]>([]);
   const [shuffledRight, setShuffledRight] = useState<string[]>([]);
   const [selectedLeft, setSelectedLeft] = useState<number | null>(null);
@@ -232,10 +235,10 @@ function MatchingGame({ pairs, onComplete }: { pairs: MatchingPair[], onComplete
     <div className="space-y-6">
       <div className="flex items-center justify-between mb-4">
         <span className="text-sm text-gray-600 dark:text-gray-400">
-          Associez les paires correspondantes
+          {t('instruction')}
         </span>
         <span className="text-sm text-gray-600 dark:text-gray-400">
-          Trouvées : {matches.size} / {pairs.length}
+          {t('foundCounter', { found: matches.size, total: pairs.length })}
         </span>
       </div>
 
@@ -245,24 +248,22 @@ function MatchingGame({ pairs, onComplete }: { pairs: MatchingPair[], onComplete
           {shuffledLeft.map((item, index) => {
             const matched = isMatched('left', item);
             return (
-              <Card
+              <button
                 key={index}
-                isPressable={!matched}
-                onPress={() => !matched && setSelectedLeft(index)}
-                className={`border transition-all ${
+                onClick={() => !matched && setSelectedLeft(index)}
+                disabled={matched}
+                className={`p-4 rounded-lg border transition-all text-left ${
                   matched
-                    ? 'border-green-500 bg-green-50 dark:bg-green-950/20 opacity-50'
+                    ? 'border-ai/30 bg-ai/5 opacity-50 cursor-not-allowed'
                     : selectedLeft === index
                     ? 'border-ai bg-ai/10'
-                    : 'border-gray-200 dark:border-gray-800 hover:border-ai/50'
+                    : 'border-gray-200 dark:border-gray-800 hover:border-ai/50 cursor-pointer'
                 }`}
               >
-                <CardBody className="p-4">
-                  <p className="font-ai-body text-black dark:text-white">
-                    {item}
-                  </p>
-                </CardBody>
-              </Card>
+                <p className="text-black dark:text-white font-medium">
+                  {item}
+                </p>
+              </button>
             );
           })}
         </div>
@@ -272,38 +273,34 @@ function MatchingGame({ pairs, onComplete }: { pairs: MatchingPair[], onComplete
           {shuffledRight.map((item, index) => {
             const matched = isMatched('right', item);
             return (
-              <Card
+              <button
                 key={index}
-                isPressable={!matched}
-                onPress={() => !matched && setSelectedRight(index)}
-                className={`border transition-all ${
+                onClick={() => !matched && setSelectedRight(index)}
+                disabled={matched}
+                className={`p-4 rounded-lg border transition-all text-left ${
                   matched
-                    ? 'border-green-500 bg-green-50 dark:bg-green-950/20 opacity-50'
+                    ? 'border-ai/30 bg-ai/5 opacity-50 cursor-not-allowed'
                     : selectedRight === index
                     ? 'border-ai bg-ai/10'
-                    : 'border-gray-200 dark:border-gray-800 hover:border-ai/50'
+                    : 'border-gray-200 dark:border-gray-800 hover:border-ai/50 cursor-pointer'
                 }`}
               >
-                <CardBody className="p-4">
-                  <p className="font-ai-body text-black dark:text-white">
-                    {item}
-                  </p>
-                </CardBody>
-              </Card>
+                <p className="text-black dark:text-white font-medium">
+                  {item}
+                </p>
+              </button>
             );
           })}
         </div>
       </div>
 
       {matches.size === pairs.length && (
-        <Card className="border border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950/20">
-          <CardBody className="p-4 text-center">
-            <Icons.trophy className="w-8 h-8 text-green-600 mx-auto mb-2" />
-            <p className="text-green-700 dark:text-green-400 font-ai-body">
-              Excellent ! Vous avez trouvé toutes les paires en {attempts} tentatives.
-            </p>
-          </CardBody>
-        </Card>
+        <div className="border border-ai/20 bg-ai/5 rounded-xl p-4 text-center">
+          <Icons.trophy className="w-8 h-8 text-ai mx-auto mb-2" />
+          <p className="text-ai font-medium">
+            {t('excellent', { attempts })}
+          </p>
+        </div>
       )}
     </div>
   );
@@ -314,9 +311,11 @@ function MatchingGame({ pairs, onComplete }: { pairs: MatchingPair[], onComplete
 // ========================================
 
 function FillInTheBlanks({ exercise, onComplete }: { exercise: FillInBlank, onComplete?: (score: number) => void }) {
+  const t = useTranslations('interactive.fillBlanks');
   const [userAnswers, setUserAnswers] = useState<string[]>([]);
   const [showResults, setShowResults] = useState(false);
   const [score, setScore] = useState(0);
+  const [autoSubmitTimer, setAutoSubmitTimer] = useState<NodeJS.Timeout | null>(null);
 
   // Extraire les blancs du texte
   const blanks = exercise.text.match(/\{\{(\d+)\}\}/g) || [];
@@ -326,10 +325,35 @@ function FillInTheBlanks({ exercise, onComplete }: { exercise: FillInBlank, onCo
     setUserAnswers(new Array(blankCount).fill(''));
   }, [blankCount]);
 
+  // Cleanup timer on unmount
+  useEffect(() => {
+    return () => {
+      if (autoSubmitTimer) {
+        clearTimeout(autoSubmitTimer);
+      }
+    };
+  }, [autoSubmitTimer]);
+
   const handleAnswerChange = (index: number, value: string) => {
     const newAnswers = [...userAnswers];
     newAnswers[index] = value;
     setUserAnswers(newAnswers);
+    
+    // Clear previous timer
+    if (autoSubmitTimer) {
+      clearTimeout(autoSubmitTimer);
+    }
+    
+    // Check if all fields are filled
+    const allFilled = newAnswers.every(answer => answer.trim().length > 0);
+    
+    if (allFilled && !showResults) {
+      // Auto-submit after 1.5 seconds of inactivity
+      const timer = setTimeout(() => {
+        handleSubmit();
+      }, 1500);
+      setAutoSubmitTimer(timer);
+    }
   };
 
   const handleSubmit = () => {
@@ -368,8 +392,8 @@ function FillInTheBlanks({ exercise, onComplete }: { exercise: FillInBlank, onCo
           type="text"
           value={userAnswers[index] || ''}
           onChange={(e) => handleAnswerChange(index, e.target.value)}
-          className="inline-block w-32 px-2 py-1 mx-1 border-b-2 border-ai bg-transparent text-black dark:text-white font-ai-body focus:outline-none"
-          placeholder="..."
+          className="inline-block w-32 px-2 py-1 mx-1 border-b-2 border-ai bg-transparent text-black dark:text-white focus:outline-none"
+          placeholder={t('placeholder')}
         />
       );
 
@@ -397,8 +421,8 @@ function FillInTheBlanks({ exercise, onComplete }: { exercise: FillInBlank, onCo
                 type="text"
                 value={userAnswers[index] || ''}
                 onChange={(e) => handleAnswerChange(index, e.target.value)}
-                className="inline-block w-32 px-2 py-1 mx-1 border-b-2 border-ai bg-transparent text-black dark:text-white font-ai-body focus:outline-none"
-                placeholder="..."
+                className="inline-block w-32 px-2 py-1 mx-1 border-b-2 border-ai bg-transparent text-black dark:text-white focus:outline-none"
+                placeholder={t('placeholder')}
               />
             ))}
           </span>
@@ -409,43 +433,58 @@ function FillInTheBlanks({ exercise, onComplete }: { exercise: FillInBlank, onCo
 
   return (
     <div className="space-y-6">
-      <Card className="border border-gray-200 dark:border-gray-800">
-        <CardBody className="p-6">
-          <h4 className="text-lg font-ai-title font-semibold text-black dark:text-white mb-4">
-            Complétez le texte
-          </h4>
-          {renderText()}
-        </CardBody>
-      </Card>
+      <div className="bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl p-6">
+        <h4 className="text-lg font-semibold text-black dark:text-white mb-4">
+          {t('title')}
+        </h4>
+        {renderText()}
+      </div>
 
-      {!showResults ? (
-        <div className="flex justify-center">
-          <Button
-            variant="primary"
-            onClick={handleSubmit}
-            disabled={userAnswers.some(a => !a.trim())}
-            startContent={<Icons.check className="w-4 h-4" />}
-          >
-            Check les réponses
-          </Button>
+      {/* Progress indicator */}
+      {!showResults && (
+        <div className="flex flex-col items-center space-y-3">
+          <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
+            <span>{t('progress')}</span>
+            <span className="font-medium">
+              {userAnswers.filter(a => a.trim()).length} / {blankCount}
+            </span>
+          </div>
+          
+          {/* Auto-submit indicator */}
+          {userAnswers.every(a => a.trim()) && autoSubmitTimer && (
+            <div className="flex items-center space-x-2 text-sm text-ai">
+              <div className="w-2 h-2 bg-ai rounded-full animate-pulse"></div>
+              <span>{t('autoValidating')}</span>
+            </div>
+          )}
+          
+          {/* Manual submit button - only show if not all filled or no timer */}
+          {(!userAnswers.every(a => a.trim()) || !autoSubmitTimer) && userAnswers.some(a => a.trim()) && (
+            <button
+              onClick={handleSubmit}
+              className="text-sm text-ai hover:text-ai/80 transition-colors underline"
+            >
+              {t('checkNow')}
+            </button>
+          )}
         </div>
-      ) : (
-        <Card className={`border ${
+      )}
+      
+      {showResults && (
+        <div className={`border rounded-xl p-4 text-center ${
           score === 100 
-            ? 'border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950/20'
-            : 'border-orange-200 dark:border-orange-800 bg-orange-50 dark:bg-orange-950/20'
+            ? 'border-ai/20 bg-ai/5'
+            : 'border-accent/20 bg-accent/5'
         }`}>
-          <CardBody className="p-4 text-center">
-            <Icons.trophy className={`w-8 h-8 ${
-              score === 100 ? 'text-green-600' : 'text-orange-600'
-            } mx-auto mb-2`} />
-            <p className={`${
-              score === 100 ? 'text-green-700 dark:text-green-400' : 'text-orange-700 dark:text-orange-400'
-            } font-ai-body`}>
-              Score : {Math.round(score)}%
-            </p>
-          </CardBody>
-        </Card>
+          <Icons.trophy className={`w-8 h-8 ${
+            score === 100 ? 'text-ai' : 'text-accent'
+          } mx-auto mb-2`} />
+          <p className={`font-medium ${
+            score === 100 ? 'text-ai' : 'text-accent'
+          }`}>
+            {t('score', { score: Math.round(score) })}
+          </p>
+        </div>
       )}
     </div>
   );
@@ -456,7 +495,25 @@ function FillInTheBlanks({ exercise, onComplete }: { exercise: FillInBlank, onCo
 // ========================================
 
 export function InteractiveContent({ type, content, onComplete }: InteractiveContentProps) {
-  const parsedContent = typeof content === 'string' ? JSON.parse(content) : content;
+  const t = useTranslations('interactive.errors');
+  let parsedContent;
+  
+  try {
+    parsedContent = typeof content === 'string' ? JSON.parse(content) : content;
+  } catch (error) {
+    console.error("Error parsing interactive content:", error);
+    return (
+      <div className="border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/20 rounded-xl p-6 text-center">
+        <Icons.alertCircle className="w-12 h-12 text-red-400 mx-auto mb-3" />
+        <p className="text-red-600 dark:text-red-400 font-medium mb-2">
+          {t('invalidContent')}
+        </p>
+        <p className="text-sm text-red-500">
+          {t('cannotRead')}
+        </p>
+      </div>
+    );
+  }
 
   switch (type) {
     case "FLASHCARDS":
@@ -470,14 +527,12 @@ export function InteractiveContent({ type, content, onComplete }: InteractiveCon
     
     default:
       return (
-        <Card className="border border-gray-200 dark:border-gray-800">
-          <CardBody className="p-6 text-center">
-            <Icons.info className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-            <p className="text-gray-600 dark:text-gray-400 font-ai-body">
-              Type de contenu interactif non supporté : {type}
-            </p>
-          </CardBody>
-        </Card>
+        <div className="bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl p-6 text-center">
+          <Icons.info className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+          <p className="text-gray-600 dark:text-gray-400 font-medium">
+            {t('unsupportedType', { type })}
+          </p>
+        </div>
       );
   }
 }

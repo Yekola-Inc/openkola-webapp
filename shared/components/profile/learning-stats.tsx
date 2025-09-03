@@ -1,11 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Card, CardBody, CardHeader } from "@heroui/card";
-import { Progress } from "@heroui/progress";
 import { Icons } from "@/shared/components/icons";
-import { Button } from "@/shared/components/ui/button";
-import { Tabs, Tab } from "@heroui/tabs";
 
 // ========================================
 // TYPES
@@ -44,7 +40,7 @@ interface LearningStatsProps {
 }
 
 // ========================================
-// COMPOSANT PRINCIPAL
+// MAIN COMPONENT
 // ========================================
 
 export function LearningStats({ userId }: LearningStatsProps) {
@@ -60,7 +56,7 @@ export function LearningStats({ userId }: LearningStatsProps) {
     try {
       setIsLoading(true);
       
-      // Load les stats de base
+      // Load basic stats
       const response = await fetch("/api/v1/user/stats", {
         credentials: "include"
       });
@@ -68,13 +64,13 @@ export function LearningStats({ userId }: LearningStatsProps) {
       if (response.ok) {
         const data = await response.json();
         
-        // Simuler des données supplémentaires (to be replaced by de vraies données)
+        // Simulate additional data (to be replaced with real data)
         const enhancedStats: LearningStats = {
           ...data,
           totalQuizzesPassed: 15,
           averageQuizScore: 85,
           certificatesEarned: data.coursesCompleted || 0,
-          favoriteSubjects: ["Lingala", "Culture africaine", "Histoire"],
+          favoriteSubjects: ["Lingala", "African Culture", "History"],
           learningHistory: generateMockHistory(),
           achievements: generateMockAchievements(data)
         };
@@ -82,7 +78,7 @@ export function LearningStats({ userId }: LearningStatsProps) {
         setStats(enhancedStats);
       }
     } catch (error) {
-      console.error("Erreur chargement stats:", error);
+      console.error("Error loading stats:", error);
     } finally {
       setIsLoading(false);
     }
@@ -105,8 +101,8 @@ export function LearningStats({ userId }: LearningStatsProps) {
     return [
       {
         id: "1",
-        title: "Premier pas",
-        description: "Inscrivez-vous à votre premier cours",
+        title: "First Steps",
+        description: "Enroll in your first course",
         icon: "rocket",
         unlockedAt: data.totalCoursesEnrolled > 0 ? new Date().toISOString() : undefined,
         progress: Math.min(data.totalCoursesEnrolled, 1),
@@ -114,8 +110,8 @@ export function LearningStats({ userId }: LearningStatsProps) {
       },
       {
         id: "2",
-        title: "Apprenant assidu",
-        description: "Complétez 5 cours",
+        title: "Dedicated Learner",
+        description: "Complete 5 courses",
         icon: "trophy",
         unlockedAt: data.coursesCompleted >= 5 ? new Date().toISOString() : undefined,
         progress: data.coursesCompleted,
@@ -123,32 +119,32 @@ export function LearningStats({ userId }: LearningStatsProps) {
       },
       {
         id: "3",
-        title: "Polyglotte en herbe",
-        description: "Apprenez 3 langues différentes",
+        title: "Budding Polyglot",
+        description: "Learn 3 different languages",
         icon: "languages",
         progress: 1,
         target: 3
       },
       {
         id: "4",
-        title: "Marathon d'apprentissage",
-        description: "Accumulez 100 heures d'apprentissage",
+        title: "Learning Marathon",
+        description: "Accumulate 100 hours of learning",
         icon: "clock",
         progress: data.totalHoursLearned,
         target: 100
       },
       {
         id: "5",
-        title: "Expert certifié",
-        description: "Obtenez 10 certificats",
+        title: "Certified Expert",
+        description: "Earn 10 certificates",
         icon: "award",
         progress: data.coursesCompleted || 0,
         target: 10
       },
       {
         id: "6",
-        title: "Streak de feu",
-        description: "Maintenez une série de 30 jours",
+        title: "Fire Streak",
+        description: "Maintain a 30-day streak",
         icon: "zap",
         progress: data.currentStreak || 0,
         target: 30
@@ -170,15 +166,15 @@ export function LearningStats({ userId }: LearningStatsProps) {
   };
 
   const formatHours = (hours: number) => {
-    if (hours < 1) return `${Math.round(hours * 60)} min`;
+    if (hours < 1) return `${Math.round(hours * 60)}m`;
     return `${hours.toFixed(1)}h`;
   };
 
   if (isLoading) {
     return (
       <div className="animate-pulse space-y-4">
-        <div className="h-32 bg-gray-200 dark:bg-gray-800 rounded-lg" />
-        <div className="h-64 bg-gray-200 dark:bg-gray-800 rounded-lg" />
+        <div className="h-32 bg-gray-100 dark:bg-[#18181B] rounded-lg" />
+        <div className="h-64 bg-gray-100 dark:bg-[#18181B] rounded-lg" />
       </div>
     );
   }
@@ -188,244 +184,246 @@ export function LearningStats({ userId }: LearningStatsProps) {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Statistiques principales */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card className="border border-gray-200 dark:border-gray-800">
-          <CardBody className="text-center p-4">
-            <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-2">
-              <Icons.bookOpen className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-            </div>
-            <h3 className="text-2xl font-ai-title font-bold text-black dark:text-white">
-              {stats.totalCoursesEnrolled}
-            </h3>
-            <p className="text-xs text-gray-600 dark:text-gray-400 font-ai-body">
-              Cours inscrits
-            </p>
-          </CardBody>
-        </Card>
+    <div className="space-y-8">
+      {/* Main Statistics Grid - Vapi style */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-gray-200 dark:bg-[#27272A] rounded-lg overflow-hidden">
+        <div className="bg-white dark:bg-[#0E0E13] p-8 hover:bg-gray-50 dark:hover:bg-[#18181B] transition-colors duration-200">
+          <div className="text-4xl font-light text-black dark:text-white mb-2 tracking-tight">
+            {stats.totalCoursesEnrolled}
+          </div>
+          <div className="text-sm text-gray-500 dark:text-[#71717A] font-medium uppercase tracking-wider">
+            Courses Enrolled
+          </div>
+        </div>
 
-        <Card className="border border-gray-200 dark:border-gray-800">
-          <CardBody className="text-center p-4">
-            <div className="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-2">
-              <Icons.checkCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
-            </div>
-            <h3 className="text-2xl font-ai-title font-bold text-black dark:text-white">
-              {stats.coursesCompleted}
-            </h3>
-            <p className="text-xs text-gray-600 dark:text-gray-400 font-ai-body">
-              Cours terminés
-            </p>
-          </CardBody>
-        </Card>
+        <div className="bg-white dark:bg-[#0E0E13] p-8 hover:bg-gray-50 dark:hover:bg-[#18181B] transition-colors duration-200">
+          <div className="text-4xl font-light text-black dark:text-white mb-2 tracking-tight">
+            {stats.coursesCompleted}
+          </div>
+          <div className="text-sm text-gray-500 dark:text-[#71717A] font-medium uppercase tracking-wider">
+            Completed
+          </div>
+        </div>
 
-        <Card className="border border-gray-200 dark:border-gray-800">
-          <CardBody className="text-center p-4">
-            <div className="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center mx-auto mb-2">
-              <Icons.clock className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-            </div>
-            <h3 className="text-2xl font-ai-title font-bold text-black dark:text-white">
-              {stats.totalHoursLearned}h
-            </h3>
-            <p className="text-xs text-gray-600 dark:text-gray-400 font-ai-body">
-              Heures apprises
-            </p>
-          </CardBody>
-        </Card>
+        <div className="bg-white dark:bg-[#0E0E13] p-8 hover:bg-gray-50 dark:hover:bg-[#18181B] transition-colors duration-200">
+          <div className="text-4xl font-light text-black dark:text-white mb-2 tracking-tight">
+            {stats.totalHoursLearned}h
+          </div>
+          <div className="text-sm text-gray-500 dark:text-[#71717A] font-medium uppercase tracking-wider">
+            Hours Learned
+          </div>
+        </div>
 
-        <Card className="border border-gray-200 dark:border-gray-800">
-          <CardBody className="text-center p-4">
-            <div className="w-10 h-10 bg-orange-100 dark:bg-orange-900/30 rounded-full flex items-center justify-center mx-auto mb-2">
-              <Icons.zap className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-            </div>
-            <h3 className="text-2xl font-ai-title font-bold text-black dark:text-white">
-              {stats.currentStreak}
-            </h3>
-            <p className="text-xs text-gray-600 dark:text-gray-400 font-ai-body">
-              Jours d'affilée
-            </p>
-          </CardBody>
-        </Card>
+        <div className="bg-white dark:bg-[#0E0E13] p-8 hover:bg-gray-50 dark:hover:bg-[#18181B] transition-colors duration-200">
+          <div className="text-4xl font-light text-black dark:text-white mb-2 tracking-tight">
+            {stats.currentStreak}
+          </div>
+          <div className="text-sm text-gray-500 dark:text-[#71717A] font-medium uppercase tracking-wider">
+            Day Streak
+          </div>
+        </div>
       </div>
 
-      {/* Tabs pour différentes vues */}
-      <Card className="border border-gray-200 dark:border-gray-800">
-        <CardBody className="p-6">
-          <Tabs 
-            selectedKey={activeTab}
-            onSelectionChange={(key) => setActiveTab(key as string)}
-            className="w-full"
-          >
-            <Tab key="overview" title="Vue d'ensemble">
-              <div className="space-y-6 mt-6">
-                {/* Progression globale */}
+      {/* Tabs - Vapi minimal style */}
+      <div>
+        <div className="flex gap-2 mb-8 border-b border-gray-200 dark:border-[#27272A] pb-4">
+          {[
+            { key: 'overview', label: 'Overview' },
+            { key: 'achievements', label: 'Achievements' },
+            { key: 'activity', label: 'Activity' }
+          ].map(tab => (
+            <button
+              key={tab.key}
+              onClick={() => setActiveTab(tab.key)}
+              className={`px-4 py-2 text-sm font-medium tracking-wide transition-colors duration-200 ${
+                activeTab === tab.key 
+                  ? 'text-black dark:text-white bg-gray-100 dark:bg-[#18181B]' 
+                  : 'text-gray-500 dark:text-[#71717A] hover:text-black dark:hover:text-white hover:bg-gray-50 dark:hover:bg-[#18181B]/50'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {activeTab === "overview" && (
+          <div className="space-y-8">
+            {/* Global Progress */}
+            <div className="border border-gray-200 dark:border-[#27272A] rounded-lg p-8 bg-white dark:bg-[#0E0E13]">
+              <h3 className="text-xl font-light text-black dark:text-white mb-6 tracking-tight">
+                Global Progress
+              </h3>
+              
+              <div className="space-y-6">
                 <div>
-                  <h4 className="text-lg font-ai-title font-semibold text-black dark:text-white mb-4">
-                    Progression globale
-                  </h4>
-                  <div className="space-y-3">
-                    <div>
-                      <div className="flex justify-between text-sm mb-1">
-                        <span className="text-gray-600 dark:text-gray-400">Cours in progress</span>
-                        <span className="font-semibold">{stats.coursesInProgress}</span>
-                      </div>
-                      <Progress 
-                        value={(stats.coursesCompleted / (stats.totalCoursesEnrolled || 1)) * 100}
-                        color="primary"
-                        size="sm"
-                      />
-                    </div>
-
-                    <div>
-                      <div className="flex justify-between text-sm mb-1">
-                        <span className="text-gray-600 dark:text-gray-400">Score moyen aux quiz</span>
-                        <span className="font-semibold">{stats.averageQuizScore}%</span>
-                      </div>
-                      <Progress 
-                        value={stats.averageQuizScore}
-                        color="success"
-                        size="sm"
-                      />
-                    </div>
-
-                    <div>
-                      <div className="flex justify-between text-sm mb-1">
-                        <span className="text-gray-600 dark:text-gray-400">Certificats obtenus</span>
-                        <span className="font-semibold">{stats.certificatesEarned}</span>
-                      </div>
-                      <Progress 
-                        value={(stats.certificatesEarned / (stats.totalCoursesEnrolled || 1)) * 100}
-                        color="warning"
-                        size="sm"
-                      />
-                    </div>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm text-gray-500 dark:text-[#71717A] font-medium">Courses In Progress</span>
+                    <span className="text-sm font-medium text-black dark:text-white">{stats.coursesInProgress}</span>
+                  </div>
+                  <div className="w-full bg-gray-200 dark:bg-[#27272A] h-1 rounded-full overflow-hidden">
+                    <div 
+                      className="h-full bg-black dark:bg-white transition-all duration-300"
+                      style={{ width: `${(stats.coursesCompleted / (stats.totalCoursesEnrolled || 1)) * 100}%` }}
+                    />
                   </div>
                 </div>
 
-                {/* Sujets favoris */}
                 <div>
-                  <h4 className="text-lg font-ai-title font-semibold text-black dark:text-white mb-3">
-                    Sujets favoris
-                  </h4>
-                  <div className="flex flex-wrap gap-2">
-                    {stats.favoriteSubjects.map((subject, index) => (
-                      <span
-                        key={index}
-                        className="px-3 py-1 bg-ai/10 text-ai rounded-full text-sm font-ai-body"
-                      >
-                        {subject}
-                      </span>
-                    ))}
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm text-gray-500 dark:text-[#71717A] font-medium">Average Quiz Score</span>
+                    <span className="text-sm font-medium text-black dark:text-white">{stats.averageQuizScore}%</span>
+                  </div>
+                  <div className="w-full bg-gray-200 dark:bg-[#27272A] h-1 rounded-full overflow-hidden">
+                    <div 
+                      className="h-full bg-black dark:bg-white transition-all duration-300"
+                      style={{ width: `${stats.averageQuizScore}%` }}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm text-gray-500 dark:text-[#71717A] font-medium">Certificates Earned</span>
+                    <span className="text-sm font-medium text-black dark:text-white">{stats.certificatesEarned}</span>
+                  </div>
+                  <div className="w-full bg-gray-200 dark:bg-[#27272A] h-1 rounded-full overflow-hidden">
+                    <div 
+                      className="h-full bg-black dark:bg-white transition-all duration-300"
+                      style={{ width: `${(stats.certificatesEarned / (stats.totalCoursesEnrolled || 1)) * 100}%` }}
+                    />
                   </div>
                 </div>
               </div>
-            </Tab>
+            </div>
 
-            <Tab key="achievements" title="Succès">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
-                {stats.achievements.map((achievement) => (
-                  <Card 
-                    key={achievement.id}
-                    className={`border transition-all ${
-                      achievement.unlockedAt 
-                        ? 'border-ai bg-ai/5 dark:bg-ai/10' 
-                        : 'border-gray-200 dark:border-gray-800 opacity-60'
-                    }`}
+            {/* Favorite Subjects */}
+            <div className="border border-gray-200 dark:border-[#27272A] rounded-lg p-8 bg-white dark:bg-[#0E0E13]">
+              <h3 className="text-xl font-light text-black dark:text-white mb-6 tracking-tight">
+                Favorite Subjects
+              </h3>
+              <div className="flex flex-wrap gap-3">
+                {stats.favoriteSubjects.map((subject, index) => (
+                  <span
+                    key={index}
+                    className="px-3 py-1 bg-gray-100 dark:bg-[#27272A] text-black dark:text-white rounded text-sm font-medium"
                   >
-                    <CardBody className="p-4">
-                      <div className="flex items-start gap-3">
-                        <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                          achievement.unlockedAt
-                            ? 'bg-ai text-black'
-                            : 'bg-gray-200 dark:bg-gray-800 text-gray-400'
-                        }`}>
-                          {getAchievementIcon(achievement.icon)}
-                        </div>
-                        <div className="flex-1">
-                          <h5 className="font-ai-title font-semibold text-black dark:text-white">
-                            {achievement.title}
-                          </h5>
-                          <p className="text-sm text-gray-600 dark:text-gray-400 font-ai-body">
-                            {achievement.description}
-                          </p>
-                          {achievement.progress !== undefined && achievement.target && (
-                            <div className="mt-2">
-                              <Progress
-                                value={(achievement.progress / achievement.target) * 100}
-                                color={achievement.unlockedAt ? "success" : "default"}
-                                size="sm"
-                              />
-                              <p className="text-xs text-gray-500 mt-1">
-                                {achievement.progress} / {achievement.target}
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </CardBody>
-                  </Card>
+                    {subject}
+                  </span>
                 ))}
               </div>
-            </Tab>
+            </div>
+          </div>
+        )}
 
-            <Tab key="activity" title="Activité">
-              <div className="mt-6">
-                <h4 className="text-lg font-ai-title font-semibold text-black dark:text-white mb-4">
-                  Temps d'apprentissage (7 derniers jours)
-                </h4>
-                <div className="space-y-2">
-                  {stats.learningHistory.map((day, index) => {
-                    const date = new Date(day.date);
-                    const dayName = date.toLocaleDateString('fr-FR', { weekday: 'short' });
-                    const isToday = index === stats.learningHistory.length - 1;
-                    
-                    return (
-                      <div key={index} className="flex items-center gap-3">
-                        <span className={`text-sm font-ai-body w-12 ${
-                          isToday ? 'font-semibold text-ai' : 'text-gray-600 dark:text-gray-400'
-                        }`}>
-                          {isToday ? 'Auj.' : dayName}
-                        </span>
-                        <div className="flex-1">
-                          <Progress
-                            value={(day.hoursLearned / 3) * 100}
-                            color={isToday ? "primary" : "default"}
-                            size="sm"
+        {activeTab === "achievements" && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {stats.achievements.map((achievement) => (
+              <div 
+                key={achievement.id}
+                className={`border rounded-lg p-6 transition-all duration-200 ${
+                  achievement.unlockedAt 
+                    ? 'border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/20' 
+                    : 'border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13] opacity-60'
+                }`}
+              >
+                <div className="flex items-start gap-4">
+                  <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${
+                    achievement.unlockedAt
+                      ? 'bg-green-500 text-white'
+                      : 'bg-gray-200 dark:bg-[#27272A] text-gray-400 dark:text-[#71717A]'
+                  }`}>
+                    {getAchievementIcon(achievement.icon)}
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="font-medium text-black dark:text-white mb-1">
+                      {achievement.title}
+                    </h4>
+                    <p className="text-sm text-gray-600 dark:text-[#A1A1AA] mb-3">
+                      {achievement.description}
+                    </p>
+                    {achievement.progress !== undefined && achievement.target && (
+                      <div>
+                        <div className="w-full bg-gray-200 dark:bg-[#27272A] h-1 rounded-full overflow-hidden mb-2">
+                          <div 
+                            className={`h-full transition-all duration-300 ${
+                              achievement.unlockedAt ? 'bg-green-500' : 'bg-gray-400 dark:bg-[#52525B]'
+                            }`}
+                            style={{ width: `${(achievement.progress / achievement.target) * 100}%` }}
                           />
                         </div>
-                        <span className="text-sm font-ai-body text-gray-600 dark:text-gray-400 w-16 text-right">
-                          {formatHours(day.hoursLearned)}
-                        </span>
+                        <p className="text-xs text-gray-500 dark:text-[#71717A]">
+                          {achievement.progress} / {achievement.target}
+                        </p>
                       </div>
-                    );
-                  })}
-                </div>
-
-                <div className="mt-6 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm text-gray-600 dark:text-gray-400 font-ai-body">
-                        Série currentle
-                      </p>
-                      <p className="text-2xl font-ai-title font-bold text-black dark:text-white">
-                        {stats.currentStreak} jours
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600 dark:text-gray-400 font-ai-body">
-                        Record
-                      </p>
-                      <p className="text-2xl font-ai-title font-bold text-ai">
-                        {stats.longestStreak} jours
-                      </p>
-                    </div>
+                    )}
                   </div>
                 </div>
               </div>
-            </Tab>
-          </Tabs>
-        </CardBody>
-      </Card>
+            ))}
+          </div>
+        )}
+
+        {activeTab === "activity" && (
+          <div className="space-y-8">
+            {/* Learning History */}
+            <div className="border border-gray-200 dark:border-[#27272A] rounded-lg p-8 bg-white dark:bg-[#0E0E13]">
+              <h3 className="text-xl font-light text-black dark:text-white mb-6 tracking-tight">
+                Learning Time (Last 7 Days)
+              </h3>
+              <div className="space-y-4">
+                {stats.learningHistory.map((day, index) => {
+                  const date = new Date(day.date);
+                  const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
+                  const isToday = index === stats.learningHistory.length - 1;
+                  
+                  return (
+                    <div key={index} className="flex items-center gap-4">
+                      <span className={`text-sm font-medium w-12 ${
+                        isToday ? 'text-black dark:text-white' : 'text-gray-500 dark:text-[#71717A]'
+                      }`}>
+                        {isToday ? 'Today' : dayName}
+                      </span>
+                      <div className="flex-1">
+                        <div className="w-full bg-gray-200 dark:bg-[#27272A] h-2 rounded-full overflow-hidden">
+                          <div 
+                            className={`h-full transition-all duration-300 ${
+                              isToday ? 'bg-black dark:bg-white' : 'bg-gray-400 dark:bg-[#52525B]'
+                            }`}
+                            style={{ width: `${(day.hoursLearned / 3) * 100}%` }}
+                          />
+                        </div>
+                      </div>
+                      <span className="text-sm text-gray-500 dark:text-[#71717A] w-16 text-right font-medium">
+                        {formatHours(day.hoursLearned)}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Streak Info */}
+            <div className="grid grid-cols-2 gap-px bg-gray-200 dark:bg-[#27272A] rounded-lg overflow-hidden">
+              <div className="bg-white dark:bg-[#0E0E13] p-8">
+                <div className="text-sm text-gray-500 dark:text-[#71717A] font-medium uppercase tracking-wider mb-2">
+                  Current Streak
+                </div>
+                <div className="text-3xl font-light text-black dark:text-white tracking-tight">
+                  {stats.currentStreak} days
+                </div>
+              </div>
+              <div className="bg-white dark:bg-[#0E0E13] p-8">
+                <div className="text-sm text-gray-500 dark:text-[#71717A] font-medium uppercase tracking-wider mb-2">
+                  Best Streak
+                </div>
+                <div className="text-3xl font-light text-black dark:text-white tracking-tight">
+                  {stats.longestStreak} days
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

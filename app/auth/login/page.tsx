@@ -17,7 +17,7 @@ export default function LoginPage() {
   // Rediriger si déjà connecté
   useEffect(() => {
     if (!authLoading && user) {
-      router.push("/catalog");
+      router.push("/openkola-ai");
     }
   }, [user, authLoading, router]);
   const [formData, setFormData] = useState({
@@ -45,7 +45,7 @@ export default function LoginPage() {
       if (result.success) {
         // Refresh l'état utilisateur
         await refreshUser();
-        router.push("/catalog");
+        router.push("/openkola-ai");
       } else {
         // Check si une vérification d'email est requise
         if (result.requiresVerification) {

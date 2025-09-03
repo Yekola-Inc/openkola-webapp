@@ -232,7 +232,7 @@ export function CourseDrawer({
     setErrors({});
 
     try {
-      // Ajouter le contenu markdown à la description si disponible
+      // Add markdown content to description if available
       const submitData = {
         ...formData,
         description: markdownContent || formData.description || "",
@@ -306,7 +306,7 @@ export function CourseDrawer({
           isRequired
           size="lg"
           classNames={{
-            inputWrapper: "border-gray-300 dark:border-gray-600"
+            inputWrapper: "border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]"
           }}
         />
 
@@ -320,7 +320,7 @@ export function CourseDrawer({
           isRequired
           minRows={4}
           classNames={{
-            inputWrapper: "border-gray-300 dark:border-gray-600"
+            inputWrapper: "border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]"
           }}
         />
 
@@ -334,7 +334,7 @@ export function CourseDrawer({
             isRequired
             size="lg"
             classNames={{
-              trigger: "border-gray-300 dark:border-gray-600"
+              trigger: "border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]"
             }}
           >
             {COURSE_TYPES.map((type) => (
@@ -351,7 +351,7 @@ export function CourseDrawer({
             isRequired
             size="lg"
             classNames={{
-              trigger: "border-gray-300 dark:border-gray-600"
+              trigger: "border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]"
             }}
           >
             {AFRICAN_LANGUAGES.map((language) => (
@@ -367,7 +367,7 @@ export function CourseDrawer({
             onSelectionChange={(keys) => handleInputChange("region", Array.from(keys)[0])}
             size="lg"
             classNames={{
-              trigger: "border-gray-300 dark:border-gray-600"
+              trigger: "border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]"
             }}
           >
             {AFRICAN_REGIONS.map((region) => (
@@ -384,7 +384,7 @@ export function CourseDrawer({
             isRequired
             size="lg"
             classNames={{
-              trigger: "border-gray-300 dark:border-gray-600"
+              trigger: "border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]"
             }}
           >
             {DIFFICULTY_LEVELS.map((level) => (
@@ -403,7 +403,7 @@ export function CourseDrawer({
           description="Maximum 10 tags pour aider les utilisateurs à trouver votre cours"
           size="lg"
           classNames={{
-            inputWrapper: "border-gray-300 dark:border-gray-600"
+            inputWrapper: "border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]"
           }}
         />
       </div>
@@ -413,7 +413,7 @@ export function CourseDrawer({
   const renderContentEditor = () => (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-ai-title font-semibold text-black dark:text-white">
+        <h3 className="text-lg font-light text-black dark:text-white tracking-tight">
           Description détaillée avec Markdown
         </h3>
         <div className="flex items-center space-x-2">
@@ -441,7 +441,7 @@ export function CourseDrawer({
           <RichEditor
             content={markdownContent}
             onChange={setMarkdownContent}
-            placeholder="Utilisez l'éditeur riche ou écrivez en Markdown pour créer une description détaillée de votre cours..."
+            placeholder="Use the rich editor or write in Markdown to create a detailed description of your course..."
             className="min-h-[400px]"
           />
           
@@ -452,12 +452,12 @@ export function CourseDrawer({
             onValueChange={setMarkdownContent}
             minRows={8}
             classNames={{
-              inputWrapper: "border-gray-300 dark:border-gray-600 font-mono text-sm"
+              inputWrapper: "border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13] font-mono text-sm"
             }}
           />
         </div>
       ) : (
-        <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-6 bg-white dark:bg-gray-900 min-h-[400px]">
+        <div className="border border-gray-200 dark:border-[#27272A] rounded-lg p-6 bg-white dark:bg-[#0E0E13] min-h-[400px]">
           {markdownContent ? (
             <div className="prose prose-sm max-w-none dark:prose-invert">
               <ReactMarkdown>
@@ -465,7 +465,7 @@ export function CourseDrawer({
               </ReactMarkdown>
             </div>
           ) : (
-            <div className="text-gray-500 dark:text-gray-400 italic text-center py-16">
+            <div className="text-gray-500 dark:text-[#71717A] italic text-center py-16">
               Aucun contenu à prévisualiser. Commencez à écrire dans l'onglet "Écrire".
             </div>
           )}
@@ -481,7 +481,7 @@ export function CourseDrawer({
         errorMessage={errors.shortDescription}
         size="lg"
         classNames={{
-          inputWrapper: "border-gray-300 dark:border-gray-600"
+          inputWrapper: "border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]"
         }}
       />
     </div>
@@ -489,7 +489,7 @@ export function CourseDrawer({
 
   const renderMediaUpload = () => (
     <div className="space-y-6">
-      <h3 className="text-lg font-ai-title font-semibold text-black dark:text-white">
+      <h3 className="text-lg font-light tracking-tight text-black dark:text-white">
         Images du cours
       </h3>
       
@@ -511,7 +511,7 @@ export function CourseDrawer({
         />
       </div>
       
-      <p className="text-sm text-gray-600 dark:text-gray-400 font-ai-body">
+      <p className="text-sm text-gray-500 dark:text-[#71717A] font-light">
         L'image de couverture sera affichée en grand in thes détails du cours, 
         tandis que la miniature apparaîtra in thes listes et catalogues.
       </p>
@@ -520,17 +520,17 @@ export function CourseDrawer({
 
   const renderSettings = () => (
     <div className="space-y-6">
-      <h3 className="text-lg font-ai-title font-semibold text-black dark:text-white">
+      <h3 className="text-lg font-light tracking-tight text-black dark:text-white">
         Paramètres de visibilité
       </h3>
 
       <div className="space-y-4">
-        <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-900/50 rounded-lg">
+        <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-[#18181B]/50 rounded-lg">
           <div>
-            <h4 className="font-ai-title font-medium text-black dark:text-white">
+            <h4 className="font-medium text-black dark:text-white">
               Cours gratuit
             </h4>
-            <p className="text-sm text-gray-600 dark:text-gray-400 font-ai-body">
+            <p className="text-sm text-gray-500 dark:text-[#71717A] font-light">
               Accessible gratuitement à tous les utilisateurs
             </p>
           </div>
@@ -538,17 +538,17 @@ export function CourseDrawer({
             isSelected={formData.isFree}
             onValueChange={(value) => handleInputChange("isFree", value)}
             classNames={{
-              wrapper: "group-data-[selected=true]:bg-ai"
+              wrapper: "group-data-[selected=true]:bg-gray-600 dark:group-data-[selected=true]:bg-gray-400"
             }}
           />
         </div>
 
-        <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-900/50 rounded-lg">
+        <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-[#18181B]/50 rounded-lg">
           <div>
-            <h4 className="font-ai-title font-medium text-black dark:text-white">
+            <h4 className="font-medium text-black dark:text-white">
               Cours public
             </h4>
-            <p className="text-sm text-gray-600 dark:text-gray-400 font-ai-body">
+            <p className="text-sm text-gray-500 dark:text-[#71717A] font-light">
               Visible in the catalogue après publication
             </p>
           </div>
@@ -556,7 +556,7 @@ export function CourseDrawer({
             isSelected={formData.isPublic}
             onValueChange={(value) => handleInputChange("isPublic", value)}
             classNames={{
-              wrapper: "group-data-[selected=true]:bg-ai"
+              wrapper: "group-data-[selected=true]:bg-gray-600 dark:group-data-[selected=true]:bg-gray-400"
             }}
           />
         </div>
@@ -577,18 +577,18 @@ export function CourseDrawer({
       {/* Drawer moderne avec animation fluide */}
       <div 
         ref={drawerRef}
-        className={`fixed right-0 top-0 h-full w-full max-w-4xl bg-white dark:bg-black border-l border-gray-200 dark:border-gray-800 z-50 transform transition-all duration-500 ease-out shadow-2xl ${
+        className={`fixed right-0 top-0 h-full w-full max-w-4xl bg-white dark:bg-[#0E0E13] border-l border-gray-200 dark:border-[#27272A] z-50 transform transition-all duration-500 ease-out shadow-2xl ${
           isOpen ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0'
         }`}
       >
         {/* Header moderne avec navigation par étapes */}
-        <div className="border-b border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50">
+        <div className="border-b border-gray-200 dark:border-[#27272A] bg-gray-50/50 dark:bg-[#18181B]/50">
           <div className="flex items-center justify-between p-6">
             <div>
-              <h2 className="text-2xl font-ai-title font-bold text-black dark:text-white">
-                {mode === "create" ? "Create a new cours" : "Modifier le cours"}
+              <h2 className="text-2xl font-light text-black dark:text-white tracking-tight">
+                {mode === "create" ? "Create New Course" : "Edit Course"}
               </h2>
-              <p className="text-gray-600 dark:text-gray-400 font-ai-body mt-1">
+              <p className="text-gray-500 dark:text-[#71717A] font-light mt-1">
                 {DRAWER_STEPS[currentStep].description}
               </p>
             </div>
@@ -609,25 +609,25 @@ export function CourseDrawer({
                     onClick={() => goToStep(index)}
                     className={`flex items-center space-x-2 px-3 py-2 rounded-lg transition-all duration-200 ${
                       index === currentStep
-                        ? 'bg-primary-100 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400'
+                        ? 'bg-gray-100 dark:bg-[#27272A] text-black dark:text-white'
                         : index < currentStep
-                        ? 'bg-green-100 dark:bg-green-900/20 text-green-600 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/30'
-                        : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
+                        ? 'bg-gray-100 dark:bg-[#27272A] text-black dark:text-white hover:bg-gray-200 dark:hover:bg-[#3F3F46]'
+                        : 'bg-gray-100 dark:bg-[#27272A] text-gray-500 dark:text-[#71717A] hover:bg-gray-200 dark:hover:bg-[#3F3F46]'
                     }`}
                   >
-                    <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                    <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium ${
                       index < currentStep 
-                        ? 'bg-green-500 text-white' 
+                        ? 'bg-gray-600 dark:bg-gray-400 text-white' 
                         : index === currentStep
-                        ? 'bg-primary-500 text-white'
-                        : 'bg-gray-300 dark:bg-gray-600 text-gray-600 dark:text-gray-300'
+                        ? 'bg-gray-600 dark:bg-gray-400 text-white'
+                        : 'bg-gray-200 dark:bg-[#27272A] text-gray-500 dark:text-[#71717A]'
                     }`}>
                       {index < currentStep ? '✓' : index + 1}
                     </div>
                     <div className="hidden sm:block">
                       <div className="text-sm font-medium">{step.title}</div>
                       {step.required && (
-                        <div className="text-xs text-red-500">Requis</div>
+                        <div className="text-xs text-gray-500 dark:text-[#71717A]">Requis</div>
                       )}
                     </div>
                   </button>
@@ -650,11 +650,11 @@ export function CourseDrawer({
 
             {/* Message d'erreur général */}
             {errors.general && (
-              <Card className="border border-red-200 bg-red-50 dark:bg-red-950/20">
+              <Card className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]">
                 <CardBody className="p-4">
-                  <div className="flex items-center space-x-2 text-red-600">
+                  <div className="flex items-center space-x-2 text-gray-600 dark:text-[#71717A]">
                     <Icons.warning className="w-5 h-5 flex-shrink-0" />
-                    <span className="font-ai-body">{errors.general}</span>
+                    <span className="font-light">{errors.general}</span>
                   </div>
                 </CardBody>
               </Card>
@@ -663,7 +663,7 @@ export function CourseDrawer({
         </div>
 
         {/* Footer avec navigation */}
-        <div className="border-t border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50 p-6">
+        <div className="border-t border-gray-200 dark:border-[#27272A] bg-gray-50/50 dark:bg-[#18181B]/50 p-6">
           <div className="flex items-center justify-between">
             <div className="flex space-x-2">
               <Button
@@ -682,7 +682,7 @@ export function CourseDrawer({
                 onClick={onClose}
                 disabled={isSubmitting}
               >
-                Annuler
+                Cancel
               </Button>
               
               {currentStep === DRAWER_STEPS.length - 1 ? (

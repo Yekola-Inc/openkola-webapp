@@ -108,15 +108,15 @@ export default function StudioPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white dark:bg-black">
+    <div className="min-h-screen bg-white dark:bg-[#0E0E13]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* En-tête */}
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-ai-title font-bold text-black dark:text-white">
+            <h1 className="text-3xl font-light text-black dark:text-white tracking-tight">
               {t("studio.title")}
             </h1>
-            <p className="text-gray-600 dark:text-gray-400 font-ai-body mt-1">
+            <p className="text-gray-500 dark:text-[#71717A] font-light mt-1">
               {t("studio.description")}
             </p>
           </div>
@@ -133,84 +133,84 @@ export default function StudioPage() {
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             {[1, 2, 3, 4].map((i) => (
-              <Card key={i} className="animate-pulse">
+              <Card key={i} className="animate-pulse border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]">
                 <CardBody className="p-6">
-                  <div className="h-4 bg-gray-200 dark:bg-gray-800 rounded mb-2" />
-                  <div className="h-8 bg-gray-200 dark:bg-gray-800 rounded mb-1" />
-                  <div className="h-3 bg-gray-200 dark:bg-gray-800 rounded w-3/4" />
+                  <div className="h-4 bg-gray-200 dark:bg-[#27272A] rounded mb-2" />
+                  <div className="h-8 bg-gray-200 dark:bg-[#27272A] rounded mb-1" />
+                  <div className="h-3 bg-gray-200 dark:bg-[#27272A] rounded w-3/4" />
                 </CardBody>
               </Card>
             ))}
           </div>
         ) : stats ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <Card className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-black hover:shadow-lg transition-shadow">
+            <Card className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13] hover:shadow-lg transition-shadow">
               <CardBody className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-ai-body text-gray-600 dark:text-gray-400">
+                    <p className="text-sm font-medium text-gray-500 dark:text-[#71717A] uppercase tracking-wider">
                       {t("studio.stats.totalCourses")}
                     </p>
-                    <p className="text-2xl font-ai-title font-bold text-black dark:text-white">
+                    <p className="text-2xl font-light text-black dark:text-white">
                       {stats.totalCourses}
                     </p>
                   </div>
-                  <div className="w-10 h-10 bg-ai/10 rounded-lg flex items-center justify-center">
-                    <Icons.bookOpen className="w-5 h-5 text-ai" />
+                  <div className="w-10 h-10 bg-gray-100 dark:bg-[#27272A] rounded-lg flex items-center justify-center">
+                    <Icons.bookOpen className="w-5 h-5 text-black dark:text-white" />
                   </div>
                 </div>
               </CardBody>
             </Card>
 
-            <Card className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-black hover:shadow-lg transition-shadow">
+            <Card className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13] hover:shadow-lg transition-shadow">
               <CardBody className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-ai-body text-gray-600 dark:text-gray-400">
+                    <p className="text-sm font-medium text-gray-500 dark:text-[#71717A] uppercase tracking-wider">
                       {t("studio.stats.publishedCourses")}
                     </p>
-                    <p className="text-2xl font-ai-title font-bold text-black dark:text-white">
+                    <p className="text-2xl font-light text-black dark:text-white">
                       {stats.publishedCourses}
                     </p>
                   </div>
-                  <div className="w-10 h-10 bg-green-100 dark:bg-green-900/20 rounded-lg flex items-center justify-center">
-                    <Icons.checkCircle className="w-5 h-5 text-green-600" />
+                  <div className="w-10 h-10 bg-gray-100 dark:bg-[#27272A] rounded-lg flex items-center justify-center">
+                    <Icons.checkCircle className="w-5 h-5 text-black dark:text-white" />
                   </div>
                 </div>
               </CardBody>
             </Card>
 
-            <Card className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-black hover:shadow-lg transition-shadow">
+            <Card className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13] hover:shadow-lg transition-shadow">
               <CardBody className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-ai-body text-gray-600 dark:text-gray-400">
+                    <p className="text-sm font-medium text-gray-500 dark:text-[#71717A] uppercase tracking-wider">
                       {t("studio.stats.students")}
                     </p>
-                    <p className="text-2xl font-ai-title font-bold text-black dark:text-white">
+                    <p className="text-2xl font-light text-black dark:text-white">
                       {stats.totalStudents}
                     </p>
                   </div>
-                  <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/20 rounded-lg flex items-center justify-center">
-                    <Icons.users className="w-5 h-5 text-blue-600" />
+                  <div className="w-10 h-10 bg-gray-100 dark:bg-[#27272A] rounded-lg flex items-center justify-center">
+                    <Icons.users className="w-5 h-5 text-black dark:text-white" />
                   </div>
                 </div>
               </CardBody>
             </Card>
 
-            <Card className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-black hover:shadow-lg transition-shadow">
+            <Card className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13] hover:shadow-lg transition-shadow">
               <CardBody className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-ai-body text-gray-600 dark:text-gray-400">
+                    <p className="text-sm font-medium text-gray-500 dark:text-[#71717A] uppercase tracking-wider">
                       {t("studio.stats.averageRating")}
                     </p>
-                    <p className="text-2xl font-ai-title font-bold text-black dark:text-white">
+                    <p className="text-2xl font-light text-black dark:text-white">
                       {stats.averageRating > 0 ? stats.averageRating.toFixed(1) : "—"}
                     </p>
                   </div>
-                  <div className="w-10 h-10 bg-yellow-100 dark:bg-yellow-900/20 rounded-lg flex items-center justify-center">
-                    <Icons.star className="w-5 h-5 text-yellow-600" />
+                  <div className="w-10 h-10 bg-gray-100 dark:bg-[#27272A] rounded-lg flex items-center justify-center">
+                    <Icons.star className="w-5 h-5 text-black dark:text-white" />
                   </div>
                 </div>
               </CardBody>
@@ -221,7 +221,7 @@ export default function StudioPage() {
         {/* Mes cours récents */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-ai-title font-semibold text-black dark:text-white">
+            <h2 className="text-xl font-light text-black dark:text-white tracking-tight">
               {t("studio.recentCourses")}
             </h2>
             <Button
@@ -235,14 +235,14 @@ export default function StudioPage() {
           {isLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[1, 2, 3].map((i) => (
-                <Card key={i} className="animate-pulse">
-                  <div className="aspect-video bg-gray-200 dark:bg-gray-800 rounded-t-lg" />
+                <Card key={i} className="animate-pulse border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]">
+                  <div className="aspect-video bg-gray-200 dark:bg-[#18181B] rounded-t-lg" />
                   <CardBody className="p-4">
-                    <div className="h-4 bg-gray-200 dark:bg-gray-800 rounded mb-2" />
-                    <div className="h-3 bg-gray-200 dark:bg-gray-800 rounded mb-4" />
+                    <div className="h-4 bg-gray-200 dark:bg-[#27272A] rounded mb-2" />
+                    <div className="h-3 bg-gray-200 dark:bg-[#27272A] rounded mb-4" />
                     <div className="flex justify-between items-center">
-                      <div className="h-3 bg-gray-200 dark:bg-gray-800 rounded w-16" />
-                      <div className="h-3 bg-gray-200 dark:bg-gray-800 rounded w-20" />
+                      <div className="h-3 bg-gray-200 dark:bg-[#27272A] rounded w-16" />
+                      <div className="h-3 bg-gray-200 dark:bg-[#27272A] rounded w-20" />
                     </div>
                   </CardBody>
                 </Card>
@@ -255,9 +255,9 @@ export default function StudioPage() {
                   key={course.id}
                   isPressable
                   onPress={() => router.push(`/studio/courses/${course.id}`)}
-                  className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-black hover:shadow-lg transition-all group"
+                  className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13] hover:shadow-lg transition-all group"
                 >
-                  <div className="aspect-video bg-gray-100 dark:bg-gray-900 rounded-t-lg flex items-center justify-center">
+                  <div className="aspect-video bg-gray-100 dark:bg-[#18181B] rounded-t-lg flex items-center justify-center">
                     {course.imageUrl ? (
                       <img
                         src={course.imageUrl}
@@ -270,23 +270,19 @@ export default function StudioPage() {
                   </div>
                   <CardBody className="p-4">
                     <div className="flex items-start justify-between mb-2">
-                      <h3 className="font-ai-title font-semibold text-black dark:text-white line-clamp-1">
+                      <h3 className="font-light tracking-tight text-black dark:text-white line-clamp-1">
                         {course.title}
                       </h3>
-                      <div className={`px-2 py-1 text-xs font-ai-body rounded-full ${
-                        course.status === "PUBLISHED"
-                          ? "bg-green-100 dark:bg-green-900/20 text-green-600"
-                          : "bg-gray-100 dark:bg-gray-900/50 text-gray-600 dark:text-gray-400"
-                      }`}>
+                      <div className="px-2 py-1 text-xs font-light rounded-full bg-gray-100 dark:bg-[#27272A] text-gray-500 dark:text-[#71717A]">
                         {course.status === "PUBLISHED" ? t("studio.courseStatus.published") : t("studio.courseStatus.draft")}
                       </div>
                     </div>
                     
-                    <p className="text-sm font-ai-body text-gray-600 dark:text-gray-400 mb-3">
+                    <p className="text-sm font-light text-gray-500 dark:text-[#71717A] mb-3">
                       {t("studio.courseInfo.lastModified")} {formatDate(course.updatedAt)}
                     </p>
                     
-                    <div className="flex items-center justify-between text-sm font-ai-body text-gray-500 dark:text-gray-500">
+                    <div className="flex items-center justify-between text-sm font-light text-gray-500 dark:text-[#71717A]">
                       <span>{course._count.modules} {t("studio.courseInfo.modules")}</span>
                       <span>{course._count.enrollments} {t("studio.courseInfo.students")}</span>
                     </div>
@@ -295,13 +291,13 @@ export default function StudioPage() {
               ))}
             </div>
           ) : (
-            <Card className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-black">
+            <Card className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]">
               <CardBody className="p-12 text-center">
                 <Icons.bookOpen className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-ai-title font-semibold text-black dark:text-white mb-2">
+                <h3 className="text-lg font-light tracking-tight text-black dark:text-white mb-2">
                   {t("studio.noCourses")}
                 </h3>
-                <p className="text-gray-600 dark:text-gray-400 font-ai-body mb-6">
+                <p className="text-gray-500 dark:text-[#71717A] font-light mb-6">
                   {t("studio.noCoursesDescription")}
                 </p>
                 <Button
@@ -321,16 +317,16 @@ export default function StudioPage() {
           <Card
             isPressable
             onPress={() => openDrawer("create")}
-            className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-black hover:shadow-lg transition-shadow cursor-pointer"
+            className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13] hover:shadow-lg transition-shadow cursor-pointer"
           >
             <CardBody className="p-6 text-center">
-              <div className="w-12 h-12 bg-ai/10 rounded-lg flex items-center justify-center mx-auto mb-4">
-                <Icons.plus className="w-6 h-6 text-ai" />
+              <div className="w-12 h-12 bg-gray-100 dark:bg-[#27272A] rounded-lg flex items-center justify-center mx-auto mb-4">
+                <Icons.plus className="w-6 h-6 text-black dark:text-white" />
               </div>
-              <h3 className="font-ai-title font-semibold text-black dark:text-white mb-2">
+              <h3 className="font-light tracking-tight text-black dark:text-white mb-2">
                 {t("studio.quickActions.createCourse")}
               </h3>
-              <p className="text-sm font-ai-body text-gray-600 dark:text-gray-400">
+              <p className="text-sm font-light text-gray-500 dark:text-[#71717A]">
                 {t("studio.quickActions.createCourseDesc")}
               </p>
             </CardBody>
@@ -339,16 +335,16 @@ export default function StudioPage() {
           <Card
             isPressable
             onPress={() => router.push("/studio/courses")}
-            className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-black hover:shadow-lg transition-shadow cursor-pointer"
+            className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13] hover:shadow-lg transition-shadow cursor-pointer"
           >
             <CardBody className="p-6 text-center">
-              <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/20 rounded-lg flex items-center justify-center mx-auto mb-4">
-                <Icons.bookOpen className="w-6 h-6 text-blue-600" />
+              <div className="w-12 h-12 bg-gray-100 dark:bg-[#27272A] rounded-lg flex items-center justify-center mx-auto mb-4">
+                <Icons.bookOpen className="w-6 h-6 text-black dark:text-white" />
               </div>
-              <h3 className="font-ai-title font-semibold text-black dark:text-white mb-2">
+              <h3 className="font-light tracking-tight text-black dark:text-white mb-2">
                 {t("studio.quickActions.manageCourses")}
               </h3>
-              <p className="text-sm font-ai-body text-gray-600 dark:text-gray-400">
+              <p className="text-sm font-light text-gray-500 dark:text-[#71717A]">
                 {t("studio.quickActions.manageCoursesDesc")}
               </p>
             </CardBody>
@@ -357,16 +353,16 @@ export default function StudioPage() {
           <Card
             isPressable
             onPress={() => router.push("/studio/analytics")}
-            className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-black hover:shadow-lg transition-shadow cursor-pointer"
+            className="border border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13] hover:shadow-lg transition-shadow cursor-pointer"
           >
             <CardBody className="p-6 text-center">
-              <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/20 rounded-lg flex items-center justify-center mx-auto mb-4">
-                <Icons.chartBar className="w-6 h-6 text-purple-600" />
+              <div className="w-12 h-12 bg-gray-100 dark:bg-[#27272A] rounded-lg flex items-center justify-center mx-auto mb-4">
+                <Icons.chartBar className="w-6 h-6 text-black dark:text-white" />
               </div>
-              <h3 className="font-ai-title font-semibold text-black dark:text-white mb-2">
+              <h3 className="font-light tracking-tight text-black dark:text-white mb-2">
                 {t("studio.quickActions.analytics")}
               </h3>
-              <p className="text-sm font-ai-body text-gray-600 dark:text-gray-400">
+              <p className="text-sm font-light text-gray-500 dark:text-[#71717A]">
                 {t("studio.quickActions.analyticsDesc")}
               </p>
             </CardBody>
@@ -379,7 +375,7 @@ export default function StudioPage() {
             <CardBody className="p-4">
               <div className="flex items-center space-x-2">
                 <Icons.warning className="w-5 h-5 text-red-600" />
-                <span className="font-ai-body text-red-600">{error}</span>
+                <span className="font-light text-red-600">{error}</span>
                 <Button
                   variant="ghost"
                   size="sm"

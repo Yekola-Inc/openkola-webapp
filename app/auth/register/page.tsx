@@ -17,7 +17,7 @@ export default function RegisterPage() {
   // Rediriger si déjà connecté
   useEffect(() => {
     if (!authLoading && user) {
-      router.push("/catalog");
+      router.push("/openkola-ai");
     }
   }, [user, authLoading, router]);
   const [formData, setFormData] = useState({

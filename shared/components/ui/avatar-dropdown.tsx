@@ -158,10 +158,10 @@ export function AvatarDropdown({ user, onLogout }: AvatarDropdownProps) {
         
         <DropdownItem
           key="logout"
-          className="text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20 py-2 border-t border-gray-200 dark:border-gray-700 mt-1"
+          className="text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#27272A] py-2 border-t border-gray-200 dark:border-gray-700 mt-1"
           startContent={
             isLoading ? (
-              <div className="animate-spin h-4 w-4 border-2 border-red-600 border-t-transparent rounded-full" />
+              <div className="animate-spin h-4 w-4 border-2 border-gray-600 border-t-transparent rounded-full" />
             ) : (
               <Icons.logout className="w-4 h-4" />
             )

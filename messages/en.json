@@ -75,6 +75,8 @@
     "allNotifications": "View all notifications",
     "markAllAsRead": "Mark all as read",
     "loading": "Loading...",
+    "previous": "Previous",
+    "next": "Next",
     "online": "Online",
     "offline": "Offline",
     "noNotifications": "No notifications"
@@ -130,7 +132,7 @@
     "westAfricaCulture": "Show me cultural courses from West Africa",
     "businessBambara": "I want to learn business Bambara",
     "you": "You",
-    "ai": "AI",
+    "aiLabel": "AI",
     "now": "now",
     "popularCourses": "Popular Courses",
     "coursesFound": "courses found",
@@ -178,6 +180,7 @@
     "pass": "Pass",
     "fail": "Fail",
     "retry": "Retry",
+    "complete": "Complete",
     "nextLesson": "Next Lesson",
     "previousLesson": "Previous Lesson",
     "description": "Track your learning progress and continue where you left off",
@@ -370,5 +373,87 @@
     "privacyProtection": "Protection and privacy",
     "gdprCompliance": "In accordance with GDPR, you have the right to access and download all your personal data.",
     "accountDeletion": "If you wish to delete your account and all your data, contact our support."
+  },
+  "studio": {
+    "title": "Studio",
+    "description": "Create and manage your courses",
+    "createCourse": "Create Course",
+    "recentCourses": "Recent Courses",
+    "viewAllCourses": "View All Courses",
+    "noCourses": "No courses yet",
+    "noCoursesDescription": "Start by creating your first course to share your knowledge.",
+    "stats": {
+      "totalCourses": "Total Courses",
+      "publishedCourses": "Published Courses",
+      "students": "Students",
+      "averageRating": "Average Rating"
+    },
+    "courseStatus": {
+      "published": "Published",
+      "draft": "Draft"
+    },
+    "courseInfo": {
+      "lastModified": "Last modified on",
+      "modules": "modules",
+      "students": "students"
+    },
+    "quickActions": {
+      "createCourse": "Create Course",
+      "createCourseDesc": "Start a new course from scratch",
+      "manageCourses": "Manage Courses",
+      "manageCoursesDesc": "Edit and organize your content",
+      "analytics": "Analytics",
+      "analyticsDesc": "Track your course performance"
+    },
+    "error": {
+      "retry": "Retry"
+    }
+  },
+  "interactive": {
+    "flashcards": {
+      "cardCounter": "Card {current} / {total}",
+      "masteredCounter": "Mastered: {mastered} / {total}",
+      "clickToFlip": "Click to flip",
+      "previousCard": "Previous card",
+      "nextCard": "Next card",
+      "iKnowThis": "I know this card",
+      "congratulationsAllMastered": "Congratulations! You have mastered all the cards."
+    },
+    "matching": {
+      "instruction": "Match the corresponding pairs",
+      "foundCounter": "Found: {found} / {total}",
+      "excellent": "Excellent! You found all pairs in {attempts} attempts."
+    },
+    "fillBlanks": {
+      "title": "Complete the text",
+      "placeholder": "...",
+      "progress": "Progress:",
+      "autoValidating": "Auto-checking...",
+      "checkNow": "Check now",
+      "score": "Score: {score}%"
+    },
+    "errors": {
+      "invalidContent": "Interactive content error",
+      "cannotRead": "Content cannot be read correctly.",
+      "unsupportedType": "Unsupported interactive content type: {type}"
+    }
+  },
+  "ai": {
+    "assistant": {
+      "title": "AI Assistant",
+      "assistantName": "OPENAI_ASSISTANT",
+      "welcome": "👋 Hi {learnerName}! I'm your AI assistant for the course \"{courseTitle}\".",
+      "catalogWelcome": "Hello, need help?",
+      "thinking": "Assistant is thinking...",
+      "placeholder": "Ask your question about the course...",
+      "contextUsed": "Context used",
+      "ready": "Assistant ready",
+      "connecting": "Connecting...",
+      "loadingContext": "Loading context...",
+      "suggestionHelp": "I'm having trouble with quizzes, can you help?",
+      "suggestionPronunciation": "How to pronounce correctly in {language}?",
+      "suggestionExercises": "Give me additional exercises",
+      "strugglingAreas": "{count} difficulty area(s)"
+    }
   }
 }

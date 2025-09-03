@@ -1,0 +1,56 @@
+/* Custom scrollbar styles for AI interface */
+
+/* Webkit scrollbars (Chrome, Safari, etc.) */
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  transition: background-color 0.2s ease;
+}
+
+.scrollbar-track-transparent::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thumb-gray-300::-webkit-scrollbar-thumb {
+  background: rgb(209 213 219 / 0.5);
+}
+
+.scrollbar-thumb-gray-300::-webkit-scrollbar-thumb:hover {
+  background: rgb(209 213 219 / 0.8);
+}
+
+.dark .scrollbar-thumb-gray-700::-webkit-scrollbar-thumb {
+  background: rgb(55 65 81 / 0.5);
+}
+
+.dark .scrollbar-thumb-gray-700::-webkit-scrollbar-thumb:hover {
+  background: rgb(55 65 81 / 0.8);
+}
+
+/* Firefox scrollbars */
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(209 213 219 / 0.5) transparent;
+}
+
+.dark .scrollbar-thin {
+  scrollbar-color: rgb(55 65 81 / 0.5) transparent;
+}
+
+/* Hide scrollbar for certain elements while keeping scroll functionality */
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}

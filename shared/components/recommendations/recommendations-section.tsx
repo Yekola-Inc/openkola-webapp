@@ -26,8 +26,8 @@ interface RecommendationsSectionProps {
 // ========================================
 
 export function RecommendationsSection({
-  title = "Recommandé pour vous",
-  subtitle = "Basé sur votre activité et vos préférences",
+  title = "Recommended for You",
+  subtitle = "Based on your activity and preferences",
   type = "personalized",
   courseId,
   limit = 6,
@@ -65,11 +65,11 @@ export function RecommendationsSection({
         const data = await response.json();
         setRecommendations(data.recommendations || []);
       } else {
-        setError("Erreur lors du chargement des recommandations");
+        setError("Error loading recommendations");
       }
     } catch (error) {
-      console.error("Erreur recommandations:", error);
-      setError("Erreur de connexion");
+      console.error("Recommendations error:", error);
+      setError("Connection error");
     } finally {
       setIsLoading(false);
     }
@@ -94,14 +94,14 @@ export function RecommendationsSection({
 
       if (response.ok) {
         // Optionnel: rediriger vers le cours ou afficher un message de succès
-        window.location.href = `/learn/courses/${courseId}`;
+        window.location.href = `/courses/${courseId}`;
       } else {
         const data = await response.json();
-        alert(data.error || "Erreur lors de l'inscription");
+        alert(data.error || "Enrollment error");
       }
     } catch (error) {
-      console.error("Erreur inscription:", error);
-      alert("Erreur de connexion");
+      console.error("Enrollment error:", error);
+      alert("Connection error");
     } finally {
       setIsEnrolling(null);
     }
@@ -117,8 +117,8 @@ export function RecommendationsSection({
         <div className="flex items-center justify-center h-64">
           <div className="flex flex-col items-center gap-4">
             <Spinner size="lg" color="primary" />
-            <p className="text-gray-600 dark:text-gray-400">
-              Chargement des recommandations...
+            <p className="text-gray-500 dark:text-[#71717A] font-light text-lg tracking-wide">
+              Loading recommendations...
             </p>
           </div>
         </div>
@@ -133,15 +133,15 @@ export function RecommendationsSection({
           <div className="flex flex-col items-center gap-4 text-center">
             <Icons.error className="w-12 h-12 text-red-500" />
             <div>
-              <h3 className="font-semibold text-lg mb-2">Erreur de chargement</h3>
-              <p className="text-gray-600 dark:text-gray-400 mb-4">{error}</p>
+              <h3 className="text-xl font-light text-black dark:text-white mb-2 tracking-tight">Loading Error</h3>
+              <p className="text-gray-500 dark:text-[#71717A] font-light mb-4">{error}</p>
               <Button
                 variant="outline"
                 onClick={loadRecommendations}
                 size="sm"
               >
                 <Icons.rotateRight className="w-4 h-4 mr-2" />
-                Réessayer
+                Retry
               </Button>
             </div>
           </div>
@@ -157,9 +157,9 @@ export function RecommendationsSection({
           <div className="flex flex-col items-center gap-4 text-center">
             <Icons.target className="w-12 h-12 text-gray-400" />
             <div>
-              <h3 className="font-semibold text-lg mb-2">Aucune recommandation</h3>
-              <p className="text-gray-600 dark:text-gray-400">
-                Inscrivez-vous à quelques cours pour recevoir des recommandations personnalisées.
+              <h3 className="text-xl font-light text-black dark:text-white mb-2 tracking-tight">No Recommendations</h3>
+              <p className="text-gray-500 dark:text-[#71717A] font-light">
+                Enroll in some courses to receive personalized recommendations.
               </p>
             </div>
           </div>
@@ -173,30 +173,8 @@ export function RecommendationsSection({
   // ========================================
 
   return (
-    <section className={`py-8 ${className}`}>
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h2 className="text-2xl font-ai-title font-bold text-black dark:text-white mb-1">
-            {title}
-          </h2>
-          <p className="text-gray-600 dark:text-gray-400">
-            {subtitle}
-          </p>
-        </div>
-
-        {recommendations.length > 0 && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={loadRecommendations}
-            className="text-ai hover:text-ai/80"
-          >
-            <Icons.rotateRight className="w-4 h-4 mr-2" />
-            Actualiser
-          </Button>
-        )}
-      </div>
+    <section className={className}>
+      {/* No extra header, title is handled by parent dashboard component */}
 
       {/* Grille de recommandations */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -210,18 +188,15 @@ export function RecommendationsSection({
         ))}
       </div>
 
-      {/* Footer avec lien vers plus de cours */}
+      {/* Footer with link to more courses */}
       {recommendations.length > 0 && (
         <div className="text-center mt-8">
-          <Button
-            as="a"
-            href="/catalog"
-            variant="outline"
-            size="lg"
+          <button
+            onClick={() => window.location.href = '/catalog'}
+            className="px-6 py-3 border border-gray-200 dark:border-[#27272A] text-black dark:text-white bg-white dark:bg-[#0E0E13] hover:bg-gray-50 dark:hover:bg-[#18181B] transition-colors duration-200 text-sm font-medium tracking-wide"
           >
-            Voir tous les cours
-            <Icons.chevronRight className="w-4 h-4 ml-2" />
-          </Button>
+            View All Courses →
+          </button>
         </div>
       )}
     </section>
