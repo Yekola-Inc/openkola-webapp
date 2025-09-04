@@ -1,0 +1,54 @@
+# Pre-commit hook - Security and quality checks
+echo "🔒 Running pre-commit security checks..."
+
+# Branch protection - Prevent direct commits to protected branches
+BRANCH=$(git rev-parse --abbrev-ref HEAD)
+PROTECTED_BRANCHES="^(main|staging)$"
+
+if [[ $BRANCH =~ $PROTECTED_BRANCHES ]]; then
+  echo "❌ Direct commits to '$BRANCH' branch are not allowed!"
+  echo "💡 Please create a feature branch and submit a pull request."
+  echo "   git checkout -b feature/your-feature-name"
+  exit 1
+fi
+
+# File size validation - Prevent large files (>5MB)
+echo "📁 Checking file sizes..."
+large_files=$(git diff --cached --name-only | xargs -I {} find . -name {} -size +5M 2>/dev/null | head -5)
+if [ -n "$large_files" ]; then
+  echo "❌ Large files detected (>5MB):"
+  echo "$large_files"
+  echo "💡 Consider using Git LFS for large files or compress them."
+  exit 1
+fi
+
+# Check for sensitive patterns
+echo "🔍 Scanning for sensitive data..."
+sensitive_patterns="(password|secret|key|token|api_key|private_key|credential)"
+if git diff --cached | grep -iE "$sensitive_patterns" > /dev/null; then
+  echo "⚠️  Potential sensitive data detected in staged changes!"
+  echo "💡 Please review your changes and use environment variables for secrets."
+  echo "   Consider adding them to .env and .env.example instead."
+  read -p "Continue anyway? (y/N): " continue_commit
+  if [[ ! $continue_commit =~ ^[Yy]$ ]]; then
+    exit 1
+  fi
+fi
+
+# Dependency security check for package.json changes
+if git diff --cached --name-only | grep -q "package\.json"; then
+  echo "📦 Checking package.json for security issues..."
+  npm audit --audit-level moderate
+  if [ $? -ne 0 ]; then
+    echo "⚠️  Security vulnerabilities detected in dependencies!"
+    echo "💡 Run 'npm audit fix' to resolve them."
+    read -p "Continue anyway? (y/N): " continue_audit
+    if [[ ! $continue_audit =~ ^[Yy]$ ]]; then
+      exit 1
+    fi
+  fi
+fi
+
+# Run linting and formatting
+echo "✨ Running linting and formatting..."
+npx lint-staged
