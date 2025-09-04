@@ -1,0 +1,12 @@
+# Pre-push hook - Run build validation
+echo "🔍 Running pre-push validation..."
+
+# Type checking
+echo "📝 Type checking..."
+npm run typecheck
+
+# Build validation
+echo "🏗️ Building project..."
+npm run build
+
+echo "✅ Pre-push validation completed successfully!"
