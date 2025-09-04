@@ -154,7 +154,7 @@ export function LessonMediaManager({
         ...(lessonId && { lessonId }),
       });
 
-      const response = await fetch(`/api/upload/media?${params}`);
+      const response = await fetch(`/api/v1/upload/media?${params}`);
       if (response.ok) {
         const data = await response.json();
         setMediaFiles(data.files);
@@ -237,7 +237,7 @@ export function LessonMediaManager({
     if (!confirm("Êtes-vous sûr de vouloir supprimer ce média ?")) return;
 
     try {
-      const response = await fetch(`/api/upload/media/${mediaId}`, {
+      const response = await fetch(`/api/v1/upload/media/${mediaId}`, {
         method: "DELETE",
       });
 

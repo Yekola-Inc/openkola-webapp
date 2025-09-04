@@ -48,7 +48,7 @@ export default function CertificatePage() {
       
       // Pour cette demo, nous utilisons l'API du cours
       // Dans une vraie app, il faudrait une API dédiée aux certificats par ID
-      const response = await fetch(`/api/certificates/${certificateId}`, {
+      const response = await fetch(`/api/v1/certificates/${certificateId}`, {
         credentials: "include"
       });
 

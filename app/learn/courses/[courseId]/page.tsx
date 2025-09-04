@@ -93,10 +93,10 @@ export default function ModernLearnCoursePage() {
       setIsLoading(true);
 
       const [courseResponse, progressResponse] = await Promise.all([
-        fetch(`/api/learn/courses/${courseId}`, {
+        fetch(`/api/v1/learn/courses/${courseId}`, {
           credentials: "include"
         }),
-        fetch(`/api/learn/courses/${courseId}/progress`, {
+        fetch(`/api/v1/learn/courses/${courseId}/progress`, {
           credentials: "include"
         })
       ]);
@@ -130,7 +130,7 @@ export default function ModernLearnCoursePage() {
 
   const loadLesson = async (moduleId: string, lessonId: string) => {
     try {
-      const response = await fetch(`/api/learn/lessons/${lessonId}`, {
+      const response = await fetch(`/api/v1/learn/lessons/${lessonId}`, {
         credentials: "include"
       });
 
@@ -161,7 +161,7 @@ export default function ModernLearnCoursePage() {
     try {
       setIsGeneratingCertificate(true);
       
-      const response = await fetch(`/api/courses/${courseId}/certificate`, {
+      const response = await fetch(`/api/v1/courses/${courseId}/certificate`, {
         method: "POST",
         credentials: "include"
       });
@@ -183,7 +183,7 @@ export default function ModernLearnCoursePage() {
 
   const updateProgress = async (lessonId: string, status: string, percentage: number) => {
     try {
-      const response = await fetch(`/api/learn/lessons/${lessonId}/progress`, {
+      const response = await fetch(`/api/v1/learn/lessons/${lessonId}/progress`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
