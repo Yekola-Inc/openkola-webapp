@@ -44,7 +44,7 @@ export default function BookmarksPage() {
     try {
       setIsLoading(true);
       
-      const response = await fetch(`/api/bookmarks?sortBy=${sortBy}&limit=50`, {
+      const response = await fetch(`/api/v1/bookmarks?sortBy=${sortBy}&limit=50`, {
         credentials: "include"
       });
 

@@ -86,7 +86,7 @@ export default function CoursesPage() {
         limit: "12"
       });
 
-      const response = await fetch(`/api/studio/courses?${params}`, {
+      const response = await fetch(`/api/v1/studio/courses?${params}`, {
         credentials: "include"
       });
       

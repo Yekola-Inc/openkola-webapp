@@ -57,7 +57,7 @@ export function RecommendationsSection({
         params.set("courseId", courseId);
       }
 
-      const response = await fetch(`/api/recommendations?${params}`, {
+      const response = await fetch(`/api/v1/recommendations?${params}`, {
         credentials: "include"
       });
 
@@ -87,7 +87,7 @@ export function RecommendationsSection({
     try {
       setIsEnrolling(courseId);
 
-      const response = await fetch(`/api/courses/${courseId}/enroll`, {
+      const response = await fetch(`/api/v1/courses/${courseId}/enroll`, {
         method: "POST",
         credentials: "include"
       });

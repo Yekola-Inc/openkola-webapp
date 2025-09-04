@@ -62,7 +62,7 @@ export function CourseReviews({ courseId, isEnrolled }: CourseReviewsProps) {
   const loadReviews = async () => {
     try {
       setIsLoading(true);
-      const response = await fetch(`/api/courses/${courseId}/reviews`, {
+      const response = await fetch(`/api/v1/courses/${courseId}/reviews`, {
         credentials: "include"
       });
 
@@ -88,7 +88,7 @@ export function CourseReviews({ courseId, isEnrolled }: CourseReviewsProps) {
       setIsSubmitting(true);
       setError(null);
 
-      const response = await fetch(`/api/courses/${courseId}/reviews`, {
+      const response = await fetch(`/api/v1/courses/${courseId}/reviews`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
