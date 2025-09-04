@@ -150,7 +150,7 @@
     "prettier": "3.5.3",
     "puppeteer": "^24.17.0",
     "socket.io-client": "^4.8.1",
-    "tailwind-variants": "2.0.1",
+    "tailwind-variants": "3.1.0",
     "tailwindcss": "4.1.11",
     "tsx": "^4.20.4"
   }
