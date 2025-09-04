@@ -80,11 +80,11 @@ function getClientIdentifier(request: NextRequest): string {
   }
   
   // Fallback to connection IP
-  return request.ip || 'unknown';
+  return (request as any).ip || 'unknown';
 }
 
 function cleanupExpiredEntries(now: number) {
-  for (const [key, data] of requestCounts.entries()) {
+  for (const [key, data] of Array.from(requestCounts.entries())) {
     if (now > data.resetTime) {
       requestCounts.delete(key);
     }
