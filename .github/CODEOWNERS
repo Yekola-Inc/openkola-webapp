@@ -1,0 +1,80 @@
+# CODEOWNERS file for OpenKola Platform
+# This file defines individuals or teams responsible for code in a repository.
+# 
+# Order is important; the last matching pattern takes the most precedence.
+# When someone opens a pull request that only modifies files matching a pattern,
+# only the code owners for that pattern will be requested for review.
+
+# Global fallback - all files
+* @Yekola-Inc
+
+# Core application files
+/app/ @Yekola-Inc
+/components/ @Yekola-Inc
+/lib/ @Yekola-Inc
+/shared/ @Yekola-Inc
+
+# Configuration and infrastructure
+/.github/ @Yekola-Inc
+/config/ @Yekola-Inc
+/scripts/ @Yekola-Inc
+*.config.js @Yekola-Inc
+*.config.ts @Yekola-Inc
+Dockerfile* @Yekola-Inc
+docker-compose*.yml @Yekola-Inc
+
+# Database and migrations
+/prisma/ @Yekola-Inc
+*.sql @Yekola-Inc
+
+# Security-sensitive files
+.env.example @Yekola-Inc
+SECURITY.md @Yekola-Inc
+/.github/workflows/security.yml @Yekola-Inc
+/.github/dependabot.yml @Yekola-Inc
+
+# Package management
+package.json @Yekola-Inc
+package-lock.json @Yekola-Inc
+yarn.lock @Yekola-Inc
+
+# Documentation
+README.md @Yekola-Inc
+CONTRIBUTING.md @Yekola-Inc
+CHANGELOG.md @Yekola-Inc
+CODE_OF_CONDUCT.md @Yekola-Inc
+
+# License
+LICENSE @Yekola-Inc
+
+# AI/ML related files
+/components/openkola-ai/ @Yekola-Inc
+/shared/components/openkola-ai/ @Yekola-Inc
+/lib/openkola-ai/ @Yekola-Inc
+
+# API routes
+/app/api/ @Yekola-Inc
+
+# Internationalization
+/messages/ @Yekola-Inc
+
+# Styles and themes
+/styles/ @Yekola-Inc
+tailwind.config.js @Yekola-Inc
+
+# Testing
+/tests/ @Yekola-Inc
+*.test.ts @Yekola-Inc
+*.test.tsx @Yekola-Inc
+*.spec.ts @Yekola-Inc
+*.spec.tsx @Yekola-Inc
+
+# CI/CD
+/.github/workflows/ @Yekola-Inc
+/.github/actions/ @Yekola-Inc
+
+# Examples:
+# If you have team-based ownership:
+# /app/api/ @Yekola-Inc @backend-team
+# /components/ @Yekola-Inc @frontend-team
+# /shared/components/openkola-ai/ @Yekola-Inc @ai-team

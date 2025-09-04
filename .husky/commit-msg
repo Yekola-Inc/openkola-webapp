@@ -1,0 +1,2 @@
+# Commit message validation hook
+npx --no -- commitlint --edit $1

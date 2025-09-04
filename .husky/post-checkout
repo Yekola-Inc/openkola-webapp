@@ -1,0 +1,76 @@
+#!/bin/sh
+# Post-checkout hook - Environment and dependency validation
+
+# Arguments: $1 = previous HEAD, $2 = new HEAD, $3 = flag (1 for branch checkout, 0 for file checkout)
+prev_head=$1
+new_head=$2
+branch_checkout=$3
+
+# Only run on branch checkout
+if [ $branch_checkout -eq 0 ]; then
+  exit 0
+fi
+
+echo "🔄 Running post-checkout checks..."
+
+# Get current branch name
+current_branch=$(git rev-parse --abbrev-ref HEAD)
+echo "📍 Switched to branch: $current_branch"
+
+# Check if package.json changed between branches
+if git diff --name-only $prev_head..$new_head | grep -q "package.*\.json"; then
+  echo "📦 Dependencies differ between branches."
+  echo "💡 Consider running: npm ci"
+  
+  # Auto-install if in development
+  if [ "$NODE_ENV" != "production" ]; then
+    read -p "Install dependencies now? (Y/n): " install_deps
+    if [[ ! $install_deps =~ ^[Nn]$ ]]; then
+      npm ci
+    fi
+  fi
+fi
+
+# Check if .env.example changed
+if git diff --name-only $prev_head..$new_head | grep -q "\.env\.example"; then
+  echo "🔧 Environment template changed."
+  if [ -f .env ]; then
+    echo "💡 Review your .env file against .env.example for new variables."
+  else
+    echo "💡 Create your .env file from .env.example template."
+  fi
+fi
+
+# Check if Prisma schema changed
+if git diff --name-only $prev_head..$new_head | grep -q "prisma/schema.prisma"; then
+  echo "🗃️  Database schema changed."
+  echo "💡 You may need to run: npx prisma generate && npx prisma migrate dev"
+fi
+
+# Warn about protected branches
+if [[ $current_branch =~ ^(main|staging)$ ]]; then
+  echo "⚠️  You're now on protected branch: $current_branch"
+  echo "💡 Remember: direct commits are not allowed on this branch."
+  echo "💡 Create a feature branch for your changes: git checkout -b feature/your-feature"
+fi
+
+# Branch-specific reminders
+case $current_branch in
+  "develop")
+    echo "🚀 Development branch - integration testing environment"
+    ;;
+  "staging")
+    echo "🎭 Staging branch - pre-production testing environment" 
+    ;;
+  "main")
+    echo "🏭 Production branch - stable release version"
+    ;;
+  feature/*)
+    echo "✨ Feature branch - remember to create PR when ready"
+    ;;
+  hotfix/*)
+    echo "🚨 Hotfix branch - critical production fix"
+    ;;
+esac
+
+echo "✅ Post-checkout checks completed."
