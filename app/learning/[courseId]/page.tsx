@@ -226,7 +226,7 @@ export default function ModernLearningPage() {
     try {
       setIsGeneratingCertificate(true);
       
-      const response = await fetch(`/api/courses/${courseId}/certificate`, {
+      const response = await fetch(`/api/v1/courses/${courseId}/certificate`, {
         method: "POST",
         credentials: "include"
       });

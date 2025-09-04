@@ -172,7 +172,7 @@ export default function CourseDetailPage() {
     
     setIsEnrolling(true);
     try {
-      const response = await fetch(`/api/enrollments`, {
+      const response = await fetch(`/api/v1/enrollments`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

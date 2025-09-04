@@ -1,0 +1,78 @@
+#!/bin/sh
+# Prepare commit message hook - Auto-generate conventional commit templates
+
+# Arguments: $1 = commit message file, $2 = commit source, $3 = commit SHA
+COMMIT_MSG_FILE=$1
+COMMIT_SOURCE=$2
+COMMIT_SHA=$3
+
+# Only add template for regular commits (not merge, squash, etc.)
+if [ -z "$COMMIT_SOURCE" ] || [ "$COMMIT_SOURCE" = "template" ]; then
+  
+  # Get current branch name
+  BRANCH=$(git rev-parse --abbrev-ref HEAD)
+  
+  # Extract type and scope from branch name if following naming convention
+  if [[ $BRANCH =~ ^(feature|fix|chore|docs|style|refactor|test|perf|build|ci)/(.*) ]]; then
+    TYPE=${BASH_REMATCH[1]}
+    SCOPE_RAW=${BASH_REMATCH[2]}
+    # Convert kebab-case to scope
+    SCOPE=$(echo $SCOPE_RAW | sed 's/-/ /g' | sed 's/\b\w/\u&/g' | sed 's/ /-/g' | tr '[:upper:]' '[:lower:]')
+  else
+    # Default based on files being changed
+    staged_files=$(git diff --cached --name-only)
+    
+    if echo "$staged_files" | grep -q "\.md$\|README\|docs/"; then
+      TYPE="docs"
+    elif echo "$staged_files" | grep -q "package\.json\|\.github/\|\.husky/"; then
+      TYPE="chore"
+    elif echo "$staged_files" | grep -q "\.test\.\|\.spec\.\|test/\|tests/"; then
+      TYPE="test"
+    elif echo "$staged_files" | grep -q "\.css\|\.scss\|\.less\|styles/"; then
+      TYPE="style"
+    elif echo "$staged_files" | grep -q "app/api/\|lib/\|server/"; then
+      TYPE="feat"
+    else
+      TYPE="feat"
+    fi
+    
+    # Auto-detect scope from main directory
+    main_dir=$(echo "$staged_files" | head -1 | cut -d'/' -f1)
+    case $main_dir in
+      "app") SCOPE="app" ;;
+      "components") SCOPE="ui" ;;
+      "lib") SCOPE="core" ;;
+      "shared") SCOPE="shared" ;;
+      "styles") SCOPE="style" ;;
+      "prisma") SCOPE="db" ;;
+      ".github") SCOPE="ci" ;;
+      "docs") SCOPE="docs" ;;
+      *) SCOPE="" ;;
+    esac
+  fi
+  
+  # Prepare commit message template
+  if [ -n "$SCOPE" ]; then
+    TEMPLATE="${TYPE}(${SCOPE}): "
+  else
+    TEMPLATE="${TYPE}: "
+  fi
+  
+  # Add template to commit message if file is empty or has default content
+  if [ ! -s "$COMMIT_MSG_FILE" ] || grep -q "^# Please enter the commit message" "$COMMIT_MSG_FILE"; then
+    {
+      echo "$TEMPLATE"
+      echo ""
+      echo "# Conventional commit format:"
+      echo "# <type>[optional scope]: <description>"
+      echo "#"
+      echo "# Types: feat, fix, docs, style, refactor, test, chore, perf, build, ci"
+      echo "# Example: feat(auth): add user authentication"
+      echo "#"
+      echo "# Current branch: $BRANCH"
+      echo "# Modified files:"
+      git diff --cached --name-only | sed 's/^/# - /'
+      echo "#"
+    } > "$COMMIT_MSG_FILE"
+  fi
+fi
