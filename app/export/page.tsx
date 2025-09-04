@@ -77,7 +77,7 @@ export default function ExportPage() {
     try {
       setExportingType(`${type}-${format}`);
 
-      const response = await fetch(`/api/export?type=${type}&format=${format}`, {
+      const response = await fetch(`/api/v1/export?type=${type}&format=${format}`, {
         credentials: "include"
       });
 

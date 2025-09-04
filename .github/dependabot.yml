@@ -1,48 +1,80 @@
+# Dependabot configuration for automated dependency updates
+# https://docs.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
+
 version: 2
 updates:
-  # Enable version updates for npm
+  # npm dependencies
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: "weekly"
       day: "monday"
       time: "09:00"
+      timezone: "Africa/Lagos"
     open-pull-requests-limit: 10
-    reviewers:
-      - "Yekola-Inc/maintainers"
-    assignees:
-      - "Yekola-Inc/maintainers"
-    commit-message:
-      prefix: "deps"
-      include: "scope"
+    target-branch: "develop"
     labels:
       - "dependencies"
       - "automated"
-
-  # Enable version updates for GitHub Actions
+    assignees:
+      - "Yekola-Inc"
+    reviewers:
+      - "Yekola-Inc"
+    commit-message:
+      prefix: "chore"
+      prefix-development: "chore"
+      include: "scope"
+    groups:
+      # Group all non-major updates together
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      # Ignore specific dependencies if needed
+      # - dependency-name: "package-name"
+      #   versions: ["1.x", "2.x"]
+    
+  # GitHub Actions
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
       day: "monday"
       time: "09:00"
-    commit-message:
-      prefix: "ci"
-      include: "scope"
+      timezone: "Africa/Lagos"
+    open-pull-requests-limit: 5
+    target-branch: "develop"
     labels:
       - "github-actions"
       - "automated"
+    commit-message:
+      prefix: "ci"
+      include: "scope"
 
-  # Enable version updates for Docker
+  # Docker dependencies (if using Docker)
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
       interval: "weekly"
       day: "monday"
       time: "09:00"
-    commit-message:
-      prefix: "docker"
-      include: "scope"
+      timezone: "Africa/Lagos"
+    open-pull-requests-limit: 5
+    target-branch: "develop"
     labels:
       - "docker"
       - "automated"
+    commit-message:
+      prefix: "build"
+      include: "scope"
+
+# Security updates configuration
+registries:
+  npm-registry:
+    type: npm-registry
+    url: https://registry.npmjs.org
+    username: "${{secrets.NPM_USERNAME}}"
+    password: "${{secrets.NPM_TOKEN}}"

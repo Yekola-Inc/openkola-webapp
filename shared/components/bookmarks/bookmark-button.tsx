@@ -49,7 +49,7 @@ export function BookmarkButton({
   const checkBookmarkStatus = async () => {
     try {
       setIsCheckingStatus(true);
-      const response = await fetch(`/api/bookmarks/${courseId}`, {
+      const response = await fetch(`/api/v1/bookmarks/${courseId}`, {
         credentials: "include"
       });
 
@@ -82,7 +82,7 @@ export function BookmarkButton({
 
       if (isBookmarked) {
         // Delete le bookmark
-        const response = await fetch(`/api/bookmarks?courseId=${courseId}`, {
+        const response = await fetch(`/api/v1/bookmarks?courseId=${courseId}`, {
           method: "DELETE",
           credentials: "include"
         });

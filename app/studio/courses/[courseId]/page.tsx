@@ -104,7 +104,7 @@ export default function CourseEditPage() {
       setIsLoading(true);
       setError(null);
 
-      const response = await fetch(`/api/studio/courses/${courseId}`, {
+      const response = await fetch(`/api/v1/studio/courses/${courseId}`, {
         credentials: "include" // Include cookies for authentication
       });
       
@@ -147,7 +147,7 @@ export default function CourseEditPage() {
       const endpoint = course.status === "PUBLISHED" ? "publish" : "publish";
       const method = course.status === "PUBLISHED" ? "DELETE" : "POST";
 
-      const response = await fetch(`/api/studio/courses/${courseId}/${endpoint}`, {
+      const response = await fetch(`/api/v1/studio/courses/${courseId}/${endpoint}`, {
         method,
         credentials: "include"
       });
@@ -175,7 +175,7 @@ export default function CourseEditPage() {
     }
 
     try {
-      const response = await fetch(`/api/studio/courses/${courseId}`, {
+      const response = await fetch(`/api/v1/studio/courses/${courseId}`, {
         method: "DELETE",
         credentials: "include"
       });

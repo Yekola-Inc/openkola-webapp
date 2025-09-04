@@ -4,7 +4,7 @@
  */
 
 export const API_VERSION = 'v1';
-export const API_BASE_PATH = `/api/${API_VERSION}`;
+export const API_BASE_PATH = `/api/v1/${API_VERSION}`;
 
 // API Version Information
 export const API_VERSIONS = {
