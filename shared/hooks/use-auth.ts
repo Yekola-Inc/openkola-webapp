@@ -60,7 +60,7 @@ export function useAuthState() {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const response = await fetch('/api/auth/me');
+        const response = await fetch('/api/v1/auth/me');
         if (response.ok) {
           const userData = await response.json();
           setUser(userData.user);
@@ -79,7 +79,7 @@ export function useAuthState() {
   const logout = async () => {
     try {
       setIsLoading(true);
-      await fetch('/api/auth/logout', { method: 'POST' });
+      await fetch('/api/v1/auth/logout', { method: 'POST' });
       setUser(null);
       window.location.href = "/";
     } catch (error) {
@@ -91,7 +91,7 @@ export function useAuthState() {
 
   const refreshUser = async () => {
     try {
-      const response = await fetch('/api/auth/me');
+      const response = await fetch('/api/v1/auth/me');
       if (response.ok) {
         const userData = await response.json();
         setUser(userData.user);

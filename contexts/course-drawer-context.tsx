@@ -87,7 +87,7 @@ export function CourseDrawerProvider({ children }: { children: ReactNode }) {
         closeDrawer();
       } else if (mode === "edit" && courseId) {
         // Update existing course
-        const response = await fetch(`/api/studio/courses/${courseId}`, {
+        const response = await fetch(`/api/v1/studio/courses/${courseId}`, {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",

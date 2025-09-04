@@ -21,7 +21,7 @@ export default function AdminNotificationsPage() {
     try {
       setIsProcessing(true);
       
-      const response = await fetch('/api/admin/notifications/queue', {
+      const response = await fetch('/api/v1/admin/notifications/queue', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${process.env.NEXT_PUBLIC_CRON_SECRET || 'dev-secret'}`,
@@ -244,7 +244,7 @@ export default function AdminNotificationsPage() {
                 </p>
                 <div className="bg-white dark:bg-black border border-gray-200 dark:border-gray-700 rounded p-3 font-mono text-sm">
                   <div className="mb-2">
-                    <strong>URL:</strong> POST /api/admin/notifications/queue
+                    <strong>URL:</strong> POST /api/v1/admin/notifications/queue
                   </div>
                   <div className="mb-2">
                     <strong>Header:</strong> Authorization: Bearer CRON_SECRET
