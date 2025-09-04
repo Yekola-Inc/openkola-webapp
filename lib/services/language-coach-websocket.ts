@@ -46,7 +46,7 @@ class LanguageCoachWebSocket {
     return new Promise((resolve) => {
       try {
         // URL du WebSocket Language Coach API
-        const wsUrl = 'ws://localhost:8080';
+        const wsUrl = process.env.NEXT_PUBLIC_LANGUAGE_COACH_URL || 'ws://localhost:8080';
         
         console.log('🔗 Connecting to Language Coach API:', wsUrl);
         
