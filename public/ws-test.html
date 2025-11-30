@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WebSocket Test - Production</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 50px auto; padding: 20px; }
+        #log { background: #f5f5f5; padding: 15px; border-radius: 8px; height: 400px; overflow-y: auto; font-family: monospace; }
+        .success { color: green; }
+        .error { color: red; }
+        .info { color: blue; }
+        input { width: 70%; padding: 10px; margin-right: 10px; }
+        button { padding: 10px 20px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Test WebSocket Production</h1>
+    <p>URL: <code id="wsUrl">wss://openkola-ai-mock-939269391008.us-east1.run.app</code></p>
+
+    <div style="margin: 20px 0;">
+        <input type="text" id="message" value="Bonjour, apprends-moi le lingala" placeholder="Votre message...">
+        <button onclick="sendMessage()">Envoyer</button>
+    </div>
+
+    <div id="log"></div>
+
+    <script>
+        const WS_URL = 'wss://openkola-ai-mock-939269391008.us-east1.run.app';
+        const sessionId = 'browser-standalone-' + Date.now();
+        let ws = null;
+
+        function log(msg, type = 'info') {
+            const div = document.getElementById('log');
+            const time = new Date().toLocaleTimeString();
+            div.innerHTML += `<div class="${type}">[${time}] ${msg}</div>`;
+            div.scrollTop = div.scrollHeight;
+        }
+
+        function connect() {
+            log('Connecting to ' + WS_URL + '...', 'info');
+
+            try {
+                ws = new WebSocket(WS_URL);
+
+                ws.onopen = () => {
+                    log('CONNECTED!', 'success');
+                };
+
+                ws.onmessage = (event) => {
+                    const data = JSON.parse(event.data);
+                    if (data.type === 'hello') {
+                        log('Server says hello', 'success');
+                    } else if (data.type === 'status') {
+                        log('Status: ' + data.value, 'info');
+                    } else if (data.type === 'assistant_message') {
+                        log('AI Response: ' + (data.data?.say || JSON.stringify(data.data)), 'success');
+                    } else {
+                        log('Received: ' + JSON.stringify(data), 'info');
+                    }
+                };
+
+                ws.onerror = (error) => {
+                    log('ERROR: ' + JSON.stringify(error), 'error');
+                    log('Error event type: ' + error.type, 'error');
+                    log('WebSocket readyState: ' + ws.readyState, 'error');
+                };
+
+                ws.onclose = (event) => {
+                    log(`Connection closed. Code: ${event.code}, Reason: ${event.reason || 'none'}, Clean: ${event.wasClean}`, 'error');
+                };
+            } catch (e) {
+                log('Exception: ' + e.message, 'error');
+            }
+        }
+
+        function sendMessage() {
+            const message = document.getElementById('message').value;
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                log('WebSocket not connected!', 'error');
+                return;
+            }
+
+            const payload = {
+                type: 'user_message',
+                sessionId: sessionId,
+                message: message
+            };
+
+            log('Sending: ' + message, 'info');
+            ws.send(JSON.stringify(payload));
+        }
+
+        // Auto-connect on page load
+        connect();
+    </script>
+</body>
+</html>

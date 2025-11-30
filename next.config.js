@@ -60,7 +60,7 @@ const nextConfig = {
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: https:",
               "font-src 'self'",
-              "connect-src 'self' https: wss://openkola-ai-mock-939269391008.us-east1.run.app",
+              "connect-src 'self' https: wss: ws: ws://localhost:8080 wss://localhost:8080 wss://openkola-ai-mock-939269391008.us-east1.run.app wss://*.run.app",
               "media-src 'self' https:",
               "frame-src 'none'",
             ].join('; '),
