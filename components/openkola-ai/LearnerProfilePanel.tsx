@@ -81,11 +81,12 @@ export default function LearnerProfilePanel() {
   };
 
   const getLanguageFlag = (language: string) => {
-    const flags = {
+    const flags: Record<string, string> = {
       lingala: '🇨🇩',
       swahili: '🇹🇿',
-      yoruba: '🇳🇬',
+      tshiluba: '🇨🇩',
       luba: '🇨🇩',
+      yoruba: '🇳🇬',
       french: '🇫🇷',
       english: '🇺🇸'
     };

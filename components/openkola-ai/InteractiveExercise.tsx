@@ -1,13 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardBody, CardHeader } from '@heroui/card';
 import { Button } from '@heroui/button';
 import { RadioGroup, Radio } from '@heroui/radio';
 import { Input } from '@heroui/input';
 import { Chip } from '@heroui/chip';
+import { Spinner } from '@heroui/spinner';
 import { CheckCircleIcon, XCircleIcon } from '@heroicons/react/24/solid';
 import { Exercise } from '@/lib/openkola-ai/types';
+import { useWs, setExerciseResultCallback, ExerciseResult } from '@/lib/openkola-ai/wsClient';
+import { useChatStore } from '@/lib/openkola-ai/store';
 
 type Props = {
   exercise: Exercise;
@@ -19,43 +22,48 @@ export default function InteractiveExercise({ exercise, onComplete }: Props) {
   const [productionAnswer, setProductionAnswer] = useState('');
   const [showResult, setShowResult] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [aiResult, setAiResult] = useState<ExerciseResult | null>(null);
+
+  // Get session ID from store
+  const active = useChatStore(state => state.getActive());
+  const sessionId = active?.id || null;
+
+  // Get evaluateExercise function from wsClient
+  const { evaluateExercise } = useWs(sessionId);
+
+  // Register callback for exercise results
+  useEffect(() => {
+    setExerciseResultCallback((result: ExerciseResult) => {
+      console.log('[EXERCISE] Received AI evaluation:', result);
+      setAiResult(result);
+      setIsCorrect(result.correct);
+      setShowResult(true);
+      setIsLoading(false);
+      onComplete?.({
+        correct: result.correct,
+        answer: selectedAnswer || productionAnswer,
+        score: result.score
+      });
+    });
+
+    return () => {
+      setExerciseResultCallback(null);
+    };
+  }, [selectedAnswer, productionAnswer, onComplete]);
 
   const handleRecognitionSubmit = () => {
     if (!exercise.recognition || !selectedAnswer) return;
-    
-    const correct = selectedAnswer === exercise.recognition.answer;
-    setIsCorrect(correct);
-    setShowResult(true);
-    
-    const score = correct ? 1 : 0;
-    onComplete?.({ correct, answer: selectedAnswer, score });
+
+    setIsLoading(true);
+    evaluateExercise(exercise, selectedAnswer, 'recognition');
   };
 
   const handleProductionSubmit = () => {
     if (!exercise.production || !productionAnswer.trim()) return;
-    
-    // Simple scoring: exact match = 1, partial match = 0.5, no match = 0
-    const userAnswer = productionAnswer.toLowerCase().trim();
-    const modelAnswer = exercise.production.modelAnswer.toLowerCase().trim();
-    const alternatives = exercise.production.alternatives?.map(a => a.toLowerCase().trim()) || [];
-    
-    let score = 0;
-    let correct = false;
-    
-    if (userAnswer === modelAnswer) {
-      score = 1;
-      correct = true;
-    } else if (alternatives.some(alt => userAnswer === alt)) {
-      score = 1;
-      correct = true;
-    } else if (modelAnswer.includes(userAnswer) || userAnswer.includes(modelAnswer)) {
-      score = 0.5;
-      correct = false;
-    }
-    
-    setIsCorrect(correct);
-    setShowResult(true);
-    onComplete?.({ correct, answer: productionAnswer, score });
+
+    setIsLoading(true);
+    evaluateExercise(exercise, productionAnswer, 'production');
   };
 
   const resetExercise = () => {
@@ -63,6 +71,7 @@ export default function InteractiveExercise({ exercise, onComplete }: Props) {
     setProductionAnswer('');
     setShowResult(false);
     setIsCorrect(false);
+    setAiResult(null);
   };
 
   return (
@@ -70,9 +79,18 @@ export default function InteractiveExercise({ exercise, onComplete }: Props) {
       <CardHeader>
         <div className="flex items-center justify-between w-full">
           <h3 className="text-sm font-semibold">Practice Exercise</h3>
-          {showResult && (
-            <Chip 
-              color={isCorrect ? 'success' : 'danger'} 
+          {isLoading && (
+            <Chip
+              color="primary"
+              variant="flat"
+              startContent={<Spinner size="sm" />}
+            >
+              Evaluating...
+            </Chip>
+          )}
+          {showResult && !isLoading && (
+            <Chip
+              color={isCorrect ? 'success' : 'danger'}
               variant="flat"
               startContent={isCorrect ? <CheckCircleIcon className="w-4 h-4" /> : <XCircleIcon className="w-4 h-4" />}
             >
@@ -81,18 +99,19 @@ export default function InteractiveExercise({ exercise, onComplete }: Props) {
           )}
         </div>
       </CardHeader>
-      
+
       <CardBody className="pt-0 space-y-4">
         {/* Recognition Exercise */}
         {exercise.recognition && (
           <div className="space-y-3">
             <p className="text-sm font-medium">{exercise.recognition.question}</p>
-            
+
             {!showResult ? (
               <div className="space-y-3">
-                <RadioGroup 
+                <RadioGroup
                   value={selectedAnswer}
                   onValueChange={setSelectedAnswer}
+                  isDisabled={isLoading}
                 >
                   {exercise.recognition.choices.map((choice, idx) => (
                     <Radio key={idx} value={choice}>
@@ -100,11 +119,12 @@ export default function InteractiveExercise({ exercise, onComplete }: Props) {
                     </Radio>
                   ))}
                 </RadioGroup>
-                
-                <Button 
+
+                <Button
                   size="sm"
                   color="primary"
-                  isDisabled={!selectedAnswer}
+                  isDisabled={!selectedAnswer || isLoading}
+                  isLoading={isLoading}
                   onPress={handleRecognitionSubmit}
                 >
                   Submit Answer
@@ -123,20 +143,44 @@ export default function InteractiveExercise({ exercise, onComplete }: Props) {
                       Your answer: {selectedAnswer}
                     </span>
                   </div>
-                  
-                  {!isCorrect && (
-                    <p className="text-sm text-success mb-2">
-                      Correct answer: {exercise.recognition.answer}
-                    </p>
+
+                  {/* AI Feedback */}
+                  {aiResult && (
+                    <>
+                      {aiResult.feedback && (
+                        <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">
+                          {aiResult.feedback}
+                        </p>
+                      )}
+
+                      {!isCorrect && aiResult.correctAnswer && (
+                        <p className="text-sm text-success mb-2">
+                          Correct answer: {aiResult.correctAnswer}
+                        </p>
+                      )}
+
+                      {aiResult.explanation && (
+                        <p className="text-xs text-gray-600 dark:text-gray-400 mb-2">
+                          {aiResult.explanation}
+                        </p>
+                      )}
+
+                      {aiResult.encouragement && (
+                        <p className="text-xs text-primary italic">
+                          {aiResult.encouragement}
+                        </p>
+                      )}
+                    </>
                   )}
-                  
-                  {exercise.recognition.explanation && (
+
+                  {/* Fallback to static explanation if no AI result */}
+                  {!aiResult && exercise.recognition.explanation && (
                     <p className="text-xs text-gray-600 dark:text-gray-400">
                       {exercise.recognition.explanation}
                     </p>
                   )}
                 </div>
-                
+
                 <Button size="sm" variant="bordered" onPress={resetExercise}>
                   Try Another Question
                 </Button>
@@ -149,13 +193,13 @@ export default function InteractiveExercise({ exercise, onComplete }: Props) {
         {exercise.production && (
           <div className="space-y-3">
             <p className="text-sm font-medium">{exercise.production.prompt}</p>
-            
+
             {exercise.production.scaffolding && (
               <div className="p-2 bg-secondary-50 dark:bg-secondary-950 rounded text-xs text-secondary-700 dark:text-secondary-300">
-                💡 Hint: {exercise.production.scaffolding}
+                Hint: {exercise.production.scaffolding}
               </div>
             )}
-            
+
             {!showResult ? (
               <div className="space-y-3">
                 <Input
@@ -163,12 +207,14 @@ export default function InteractiveExercise({ exercise, onComplete }: Props) {
                   value={productionAnswer}
                   onValueChange={setProductionAnswer}
                   size="sm"
+                  isDisabled={isLoading}
                 />
-                
-                <Button 
+
+                <Button
                   size="sm"
                   color="primary"
-                  isDisabled={!productionAnswer.trim()}
+                  isDisabled={!productionAnswer.trim() || isLoading}
+                  isLoading={isLoading}
                   onPress={handleProductionSubmit}
                 >
                   Submit Answer
@@ -187,12 +233,36 @@ export default function InteractiveExercise({ exercise, onComplete }: Props) {
                       Your answer: "{productionAnswer}"
                     </span>
                   </div>
-                  
-                  <p className="text-sm text-success mb-2">
-                    Model answer: "{exercise.production.modelAnswer}"
-                  </p>
-                  
-                  {exercise.production.alternatives && exercise.production.alternatives.length > 0 && (
+
+                  {/* AI Feedback */}
+                  {aiResult && (
+                    <>
+                      {aiResult.feedback && (
+                        <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">
+                          {aiResult.feedback}
+                        </p>
+                      )}
+
+                      <p className="text-sm text-success mb-2">
+                        Model answer: "{aiResult.correctAnswer || exercise.production.modelAnswer}"
+                      </p>
+
+                      {aiResult.explanation && (
+                        <p className="text-xs text-gray-600 dark:text-gray-400 mb-2">
+                          {aiResult.explanation}
+                        </p>
+                      )}
+
+                      {aiResult.encouragement && (
+                        <p className="text-xs text-primary italic">
+                          {aiResult.encouragement}
+                        </p>
+                      )}
+                    </>
+                  )}
+
+                  {/* Fallback to static alternatives if no AI result */}
+                  {!aiResult && exercise.production.alternatives && exercise.production.alternatives.length > 0 && (
                     <div className="mb-2">
                       <p className="text-xs text-gray-600 dark:text-gray-400 mb-1">
                         Alternative answers:
@@ -207,7 +277,7 @@ export default function InteractiveExercise({ exercise, onComplete }: Props) {
                     </div>
                   )}
                 </div>
-                
+
                 <Button size="sm" variant="bordered" onPress={resetExercise}>
                   Try Another Question
                 </Button>

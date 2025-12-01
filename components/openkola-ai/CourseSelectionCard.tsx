@@ -1,11 +1,8 @@
 'use client';
-import { useState, useEffect } from 'react';
-import { Card, CardBody } from '@heroui/card';
-import { Button } from '@heroui/button';
-import { Input } from '@heroui/input';
-import { Chip } from '@heroui/chip';
+import { useState, useEffect, useMemo } from 'react';
 import { useChatStore } from '@/lib/openkola-ai/store';
 import { useWs } from '@/lib/openkola-ai/wsClient';
+import { Check, Search, Users, BookOpen, GraduationCap, Tag } from 'lucide-react';
 
 type Course = {
   id: string;
@@ -25,13 +22,18 @@ type Course = {
   isEnrolled?: boolean;
 };
 
-export default function CourseSelectionCard() {
+type Props = {
+  onCourseSelect?: () => void;
+};
+
+export default function CourseSelectionCard({ onCourseSelect }: Props) {
   const [courses, setCourses] = useState<Course[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(false);
   const [selecting, setSelecting] = useState<string | null>(null);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
-  
+  const [activeFilter, setActiveFilter] = useState<string>('all');
+
   const activeId = useChatStore(s => s.activeId);
   const setActiveConversation = useChatStore(s => s.setActiveConversation);
   const findConversationByCourse = useChatStore(s => s.findConversationByCourse);
@@ -39,48 +41,40 @@ export default function CourseSelectionCard() {
   const attachCourse = useChatStore(s => s.attachCourse);
   const { setCourseContext } = useWs(activeId);
 
-  const filteredCourses: Course[] = courses.filter(course => 
-    course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    course.languageTaught.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    course.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()))
-  );
+  // Get unique languages for filter tabs
+  const languages = useMemo(() => {
+    const langs = Array.from(new Set(courses.map(c => c.languageTaught)));
+    return langs.sort();
+  }, [courses]);
+
+  // Filter courses by search and language
+  const filteredCourses = useMemo(() => {
+    return courses.filter(course => {
+      const matchesSearch = !searchTerm ||
+        course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        course.languageTaught.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        course.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
+      const matchesFilter = activeFilter === 'all' || course.languageTaught === activeFilter;
+      return matchesSearch && matchesFilter;
+    });
+  }, [courses, searchTerm, activeFilter]);
 
   useEffect(() => {
-    console.log('[DEBUG] CourseSelectionCard mounted, activeId:', activeId);
-    console.log('[DEBUG] Starting to fetch courses...');
     fetchCourses();
   }, []);
 
-  useEffect(() => {
-    console.log('[DEBUG] Component state update:');
-    console.log('[DEBUG] - Courses loaded:', courses.length);
-    console.log('[DEBUG] - Loading:', loading);
-    console.log('[DEBUG] - Selected course:', selectedCourse?.title || 'None');
-    console.log('[DEBUG] - Selecting:', selecting || 'None');
-  }, [courses, loading, selectedCourse, selecting]);
-
-
   const fetchCourses = async () => {
-    console.log('[DEBUG] fetchCourses() called');
     setLoading(true);
     try {
-      console.log('[DEBUG] Fetching from /api/v1/catalog/courses/public');
       const response = await fetch('/api/v1/catalog/courses/public');
-      console.log('[DEBUG] Response status:', response.status);
-      
       if (response.ok) {
         const data = await response.json();
-        console.log('[DEBUG] Response data:', data);
-        console.log('[DEBUG] Number of courses received:', data.courses?.length || 0);
         setCourses(data.courses || []);
-      } else {
-        console.error('[ERROR] Failed to fetch courses:', response.status, response.statusText);
       }
     } catch (error) {
       console.error('[ERROR] Error fetching courses:', error);
     } finally {
       setLoading(false);
-      console.log('[DEBUG] fetchCourses() finished, loading set to false');
     }
   };
 
@@ -90,10 +84,8 @@ export default function CourseSelectionCard() {
       if (response.ok) {
         const data = await response.json();
         return data.course;
-      } else {
-        console.error('[ERROR] Failed to fetch course details:', response.statusText);
-        return null;
       }
+      return null;
     } catch (error) {
       console.error('[ERROR] Error fetching course details:', error);
       return null;
@@ -101,23 +93,17 @@ export default function CourseSelectionCard() {
   };
 
   const handleCourseSelect = async (course: Course) => {
-    console.log('🟢 [HANDLE] handleCourseSelect STARTED for:', course.title);
-    console.log('🟢 [HANDLE] activeId:', activeId, 'courseId:', course.id);
-    
-    console.log('🟢 [HANDLE] Setting selecting state...');
+    if (selecting) return;
     setSelecting(course.id);
-    
+
     try {
-      console.log('🟢 [HANDLE] Fetching course details...');
       const detailedCourse = await fetchCourseDetails(course.id);
-      
+
       if (!detailedCourse) {
-        console.error('❌ [ERROR] Could not fetch course details');
+        console.error('[ERROR] Could not fetch course details');
         return;
       }
-      console.log('✅ [HANDLE] Course details fetched successfully');
 
-      // Create enriched course context for AI
       const courseContext = {
         courseId: course.id,
         title: course.title,
@@ -127,8 +113,6 @@ export default function CourseSelectionCard() {
         tags: course.tags,
         instructor: `${course.creator.firstName} ${course.creator.lastName}`,
         enrollmentCount: course._count.enrollments,
-        
-        // Informations détaillées récupérées
         fullDescription: detailedCourse.description,
         modules: detailedCourse.modules?.map((module: any) => ({
           id: module.id,
@@ -151,43 +135,24 @@ export default function CourseSelectionCard() {
           })) || []
         })) || [],
         totalModules: detailedCourse._count?.modules || 0,
-        totalLessons: detailedCourse.modules?.reduce((total: number, module: any) => 
+        totalLessons: detailedCourse.modules?.reduce((total: number, module: any) =>
           total + (module.lessons?.length || 0), 0) || 0
       };
-      
-      console.log('[DEBUG] Enhanced course context created with', courseContext.modules.length, 'modules');
-      
-      // Vérifier s'il existe déjà une conversation avec ce cours
+
       const existingConversation = findConversationByCourse(course.id);
-      
+
       if (existingConversation) {
-        // Ouvrir la conversation existante
-        console.log('[DEBUG] Found existing conversation for course:', existingConversation.id);
         setActiveConversation(existingConversation.id);
-        
-        // Attacher immédiatement le cours enrichi au store
         attachCourse(existingConversation.id, courseContext);
-        
-        // Envoyer le contexte du cours via WebSocket
         setCourseContext(courseContext);
-        
-        // Marquer comme sélectionné
-        setSelectedCourse(course);
-        console.log('[DEBUG] Opened existing conversation and attached enhanced course context');
-        
       } else {
-        // Créer une nouvelle conversation avec le contexte enrichi du cours
-        console.log('[DEBUG] Creating new conversation with enhanced course context...');
-        const newConversationId = createConversationWithCourse(courseContext);
-        
-        // Envoyer le contexte du cours via WebSocket
+        createConversationWithCourse(courseContext);
         setCourseContext(courseContext);
-        
-        // Marquer comme sélectionné
-        setSelectedCourse(course);
-        console.log('[DEBUG] Created new conversation:', newConversationId, 'with enhanced course context attached');
       }
-      
+
+      setSelectedCourse(course);
+      onCourseSelect?.();
+
     } catch (error) {
       console.error('[ERROR] Failed to select course:', error);
     } finally {
@@ -195,292 +160,200 @@ export default function CourseSelectionCard() {
     }
   };
 
-  const levelColors = {
-    BEGINNER: 'success',
-    INTERMEDIATE: 'warning', 
-    ADVANCED: 'danger'
-  } as const;
-
-  const levelLabels = {
-    BEGINNER: 'Débutant',
-    INTERMEDIATE: 'Intermédiaire',
-    ADVANCED: 'Avancé'
+  const levelConfig = {
+    BEGINNER: { label: 'Beginner', color: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' },
+    INTERMEDIATE: { label: 'Intermediate', color: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20' },
+    ADVANCED: { label: 'Advanced', color: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20' }
   };
 
-  if (selectedCourse) {
-    return (
-      <div className="p-4 space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="font-semibold text-black dark:text-white">
-              Course Context Activated
-            </h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              {selectedCourse.title}
-            </p>
-          </div>
-          <Button
-            size="sm"
-            variant="bordered"
-            onPress={() => setSelectedCourse(null)}
-          >
-            Changer
-          </Button>
-        </div>
-        
-        <Card className="border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900">
-          <CardBody className="p-4">
-            <div className="flex items-start gap-3">
-              <div className="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-lg overflow-hidden flex-shrink-0">
-                {selectedCourse.coverImage ? (
-                  <img 
-                    src={selectedCourse.coverImage} 
-                    alt={selectedCourse.title}
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      // Fallback si l'image ne charge pas
-                      (e.target as HTMLImageElement).style.display = 'none';
-                      ((e.target as HTMLImageElement).nextElementSibling as HTMLElement)!.style.display = 'flex';
-                    }}
-                  />
-                ) : null}
-                <div className={`w-full h-full flex items-center justify-center ${selectedCourse.coverImage ? 'hidden' : 'flex'} bg-black dark:bg-white`}>
-                  <div className="text-white dark:text-black text-lg font-bold">
-                    {selectedCourse.languageTaught.charAt(0).toUpperCase()}
-                  </div>
-                </div>
-              </div>
-              
-              <div className="flex-1 min-w-0">
-                <h4 className="font-medium text-black dark:text-white mb-1 truncate">
-                  {selectedCourse.title}
-                </h4>
-                <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <Chip
-                    size="sm"
-                    color={levelColors[selectedCourse.level]}
-                    variant="flat"
-                  >
-                    {levelLabels[selectedCourse.level]}
-                  </Chip>
-                  <span className="text-xs text-gray-500 dark:text-gray-400">
-                    {selectedCourse.languageTaught}
-                  </span>
-                </div>
-                
-                {selectedCourse.shortDescription && (
-                  <p className="text-xs text-gray-600 dark:text-gray-300 line-clamp-2">
-                    {selectedCourse.shortDescription}
-                  </p>
-                )}
-              </div>
-            </div>
-          </CardBody>
-        </Card>
-        
-        <div className="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800">
-          <p className="text-sm text-black dark:text-white font-medium mb-1">
-            🤖 Assistant IA configuré
-          </p>
-          <p className="text-xs text-gray-600 dark:text-gray-400">
-            Ask questions about this course, request specific exercises or cultural explanations.
-          </p>
-        </div>
-        
-        {/* Quick course-specific suggestions */}
-        <div className="mt-4 space-y-2">
-          <p className="text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">Suggestions for this course:</p>
-          {[
-            `How to start with ${selectedCourse.languageTaught}?`,
-            `What are the basic words in ${selectedCourse.languageTaught}?`,
-            `Explain ${selectedCourse.languageTaught} culture to me`,
-            `Give me a ${selectedCourse.level.toLowerCase()} level exercise`
-          ].map((suggestion, i) => (
-            <button
-              key={i}
-              onClick={() => {
-                // Cette fonction sera appelée quand l'utilisateur clique sur une suggestion
-                console.log('Suggestion clicked:', suggestion);
-              }}
-              className="w-full text-left px-3 py-2 text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-200 border border-gray-200 dark:border-gray-700"
-            >
-              {suggestion}
-            </button>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="p-4 space-y-4">
-      <div>
-        <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
-          Select a Course
-        </h3>
-        <p className="text-sm text-gray-500 dark:text-gray-400">
-          The AI will be configured with the selected course context
-        </p>
+    <div className="flex flex-col h-full bg-gray-50 dark:bg-[#0E0E10]">
+      {/* Search */}
+      <div className="p-3 bg-white dark:bg-[#0E0E10] border-b border-gray-200 dark:border-[#1F1F23]">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search courses..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full pl-9 pr-3 py-2.5 bg-gray-100 dark:bg-[#1F1F23] border border-gray-200 dark:border-[#27272A] rounded-xl text-sm text-black dark:text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-400/50 focus:border-transparent transition-all"
+          />
+        </div>
       </div>
-      
-      <Input
-        size="sm"
-        placeholder="Search for a course..."
-        value={searchTerm}
-        onValueChange={setSearchTerm}
-        startContent={
-          <div className="w-4 h-4 text-gray-400">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
-            </svg>
+
+      {/* Language Filter Tabs */}
+      {languages.length > 0 && (
+        <div className="px-3 py-2.5 bg-white dark:bg-[#0E0E10] border-b border-gray-200 dark:border-[#1F1F23]">
+          <div className="flex gap-2 overflow-x-auto scrollbar-none pb-0.5">
+            <button
+              onClick={() => setActiveFilter('all')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap transition-all ${
+                activeFilter === 'all'
+                  ? 'bg-yellow-400 text-black shadow-sm'
+                  : 'bg-gray-100 dark:bg-[#1F1F23] text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-[#27272A]'
+              }`}
+            >
+              All ({courses.length})
+            </button>
+            {languages.map(lang => {
+              const count = courses.filter(c => c.languageTaught === lang).length;
+              return (
+                <button
+                  key={lang}
+                  onClick={() => setActiveFilter(lang)}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap transition-all ${
+                    activeFilter === lang
+                      ? 'bg-yellow-400 text-black shadow-sm'
+                      : 'bg-gray-100 dark:bg-[#1F1F23] text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-[#27272A]'
+                  }`}
+                >
+                  {lang} ({count})
+                </button>
+              );
+            })}
           </div>
-        }
-      />
-      
-      <div className="flex-1 overflow-y-auto space-y-2 max-h-[400px] scrollbar-thin scrollbar-track-transparent scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-700">
+        </div>
+      )}
+
+      {/* Course List */}
+      <div className="flex-1 overflow-y-auto p-3">
         {loading ? (
-          <div className="text-center py-8">
-            <div className="animate-spin w-6 h-6 border-2 border-gray-400 border-t-transparent rounded-full mx-auto mb-2" />
-            <p className="text-sm text-gray-500">Loading courses...</p>
+          <div className="flex flex-col items-center justify-center py-12">
+            <div className="animate-spin w-6 h-6 border-2 border-yellow-400 border-t-transparent rounded-full mb-3" />
+            <p className="text-sm text-gray-500 dark:text-gray-400">Loading courses...</p>
           </div>
         ) : filteredCourses.length === 0 ? (
-          <div className="text-center py-8">
-            <p className="text-sm text-gray-500">
-              {searchTerm ? `No courses found for "${searchTerm}"` : 'No courses available'}
+          <div className="flex flex-col items-center justify-center py-12 px-4">
+            <div className="w-12 h-12 rounded-full bg-gray-100 dark:bg-[#1F1F23] flex items-center justify-center mb-3">
+              <BookOpen className="w-6 h-6 text-gray-400 dark:text-gray-500" />
+            </div>
+            <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              {searchTerm ? 'No courses found' : 'No courses available'}
+            </p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
+              {searchTerm ? 'Try a different search term' : 'Check back later for new courses'}
             </p>
           </div>
         ) : (
-          filteredCourses.map(courseItem => {
-            const course = courseItem as Course;
-            return (
-            <Card 
-              key={course.id} 
-              className={(() => {
-                const courseId = course.id;
-                const isSelecting = selecting === courseId;
-                const isSelected = (selectedCourse as Course | null)?.id === courseId;
-                
-                if (isSelecting) {
-                  return 'transition-all duration-200 border border-green-500 bg-green-50 dark:bg-green-950 shadow-lg scale-[1.02]';
-                } else if (isSelected) {
-                  return 'transition-all duration-200 border border-blue-500 bg-blue-50 dark:bg-blue-950 shadow-md ring-2 ring-blue-200 dark:ring-blue-800';
-                } else {
-                  return 'transition-all duration-200 border border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700 hover:shadow-md';
-                }
-              })()}
-            >
-              <CardBody className="p-3">
-                <div className="flex items-start gap-3">
-                  <div className="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-lg overflow-hidden flex-shrink-0">
-                    {course.coverImage ? (
-                      <img 
-                        src={course.coverImage} 
-                        alt={course.title}
-                        className="w-full h-full object-cover"
-                        onError={(e) => {
-                          // Fallback si l'image ne charge pas
-                          (e.target as HTMLImageElement).style.display = 'none';
-                          ((e.target as HTMLImageElement).nextElementSibling as HTMLElement)!.style.display = 'flex';
-                        }}
-                      />
-                    ) : null}
-                    <div className={`w-full h-full flex items-center justify-center ${course.coverImage ? 'hidden' : 'flex'} bg-black dark:bg-white`}>
-                      <div className="text-white dark:text-black text-lg font-bold">
-                        {course.languageTaught.charAt(0).toUpperCase()}
-                      </div>
+          <div className="space-y-2.5">
+            {filteredCourses.map(course => {
+              const isSelected = selectedCourse?.id === course.id;
+              const isSelecting = selecting === course.id;
+              const level = levelConfig[course.level];
+
+              return (
+                <button
+                  key={course.id}
+                  onClick={() => handleCourseSelect(course)}
+                  disabled={isSelecting}
+                  className={`w-full text-left p-3.5 rounded-xl transition-all border ${
+                    isSelected
+                      ? 'bg-yellow-50 dark:bg-yellow-500/10 border-yellow-400 shadow-sm shadow-yellow-400/20'
+                      : 'bg-white dark:bg-[#18181B] border-gray-200 dark:border-[#27272A] hover:border-gray-300 dark:hover:border-[#3F3F46] hover:shadow-sm'
+                  }`}
+                >
+                  <div className="flex gap-3">
+                    {/* Language Badge */}
+                    <div className={`w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 text-sm font-bold transition-colors ${
+                      isSelected
+                        ? 'bg-yellow-400 text-black'
+                        : 'bg-gray-100 dark:bg-[#27272A] text-gray-700 dark:text-gray-300'
+                    }`}>
+                      {course.languageTaught.substring(0, 2).toUpperCase()}
                     </div>
-                  </div>
-                  
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h4 className="font-medium text-black dark:text-white truncate flex-1">
-                        {course.title}
-                      </h4>
-                      {selecting === course.id && (
-                        <div className="animate-spin w-4 h-4 border-2 border-green-500 border-t-transparent rounded-full" />
-                      )}
-                      {(selectedCourse as Course | null)?.id === course.id && selecting !== course.id && (
-                        <Chip size="sm" color="primary" variant="flat">
-                          Actif
-                        </Chip>
-                      )}
-                    </div>
-                    
-                    <div className="flex flex-wrap items-center gap-2 mb-2">
-                      <Chip
-                        size="sm"
-                        color={levelColors[course.level]}
-                        variant="flat"
-                      >
-                        {levelLabels[course.level]}
-                      </Chip>
-                      <span className="text-xs text-gray-500 dark:text-gray-400">
-                        {course.languageTaught}
-                      </span>
-                      <span className="text-xs text-gray-400">
-                        {course._count.enrollments} enrolled
-                      </span>
-                    </div>
-                    
-                    {course.shortDescription && (
-                      <p className="text-xs text-gray-600 dark:text-gray-300 line-clamp-1">
-                        {course.shortDescription}
-                      </p>
-                    )}
-                    
-                    {course.tags.length > 0 && (
-                      <div className="flex flex-wrap gap-1 mt-2">
-                        {course.tags.slice(0, 3).map((tag, index) => (
-                          <span
-                            key={index}
-                            className="px-2 py-0.5 bg-gray-100 dark:bg-gray-800 text-xs rounded-full text-gray-600 dark:text-gray-400"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                        {course.tags.length > 3 && (
-                          <span className="px-2 py-0.5 text-xs text-gray-500">
-                            +{course.tags.length - 3}
-                          </span>
+
+                    {/* Course Info */}
+                    <div className="flex-1 min-w-0">
+                      {/* Title Row */}
+                      <div className="flex items-start justify-between gap-2 mb-1.5">
+                        <h4 className="text-sm font-semibold text-gray-900 dark:text-white leading-snug line-clamp-2">
+                          {course.title}
+                        </h4>
+                        {isSelected && (
+                          <div className="w-5 h-5 rounded-full bg-yellow-400 flex items-center justify-center flex-shrink-0">
+                            <Check className="w-3 h-3 text-black" />
+                          </div>
+                        )}
+                        {isSelecting && (
+                          <div className="w-5 h-5 flex items-center justify-center flex-shrink-0">
+                            <div className="w-4 h-4 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin" />
+                          </div>
                         )}
                       </div>
-                    )}
+
+                      {/* Description */}
+                      {course.shortDescription && (
+                        <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 mb-2 leading-relaxed">
+                          {course.shortDescription}
+                        </p>
+                      )}
+
+                      {/* Meta Row */}
+                      <div className="flex flex-wrap items-center gap-1.5 mb-2">
+                        <span className={`px-2 py-0.5 text-[10px] font-medium rounded-md ${level.color}`}>
+                          {level.label}
+                        </span>
+                        <span className="flex items-center gap-1 px-2 py-0.5 text-[10px] text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-[#27272A] rounded-md">
+                          <Users className="w-3 h-3" />
+                          {course._count.enrollments} enrolled
+                        </span>
+                        <span className="flex items-center gap-1 px-2 py-0.5 text-[10px] text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-[#27272A] rounded-md">
+                          <GraduationCap className="w-3 h-3" />
+                          {course.creator.firstName} {course.creator.lastName}
+                        </span>
+                      </div>
+
+                      {/* Tags */}
+                      {course.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-1">
+                          {course.tags.slice(0, 3).map((tag, idx) => (
+                            <span
+                              key={idx}
+                              className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-[#1F1F23] rounded border border-gray-200 dark:border-[#27272A]"
+                            >
+                              <Tag className="w-2.5 h-2.5" />
+                              {tag}
+                            </span>
+                          ))}
+                          {course.tags.length > 3 && (
+                            <span className="text-[10px] text-gray-400 dark:text-gray-500 py-0.5">
+                              +{course.tags.length - 3} more
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-                
-                {/* Bouton de sélection explicite */}
-                <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-800">
-                  <Button
-                    size="sm"
-                    color={(selectedCourse as Course | null)?.id === course.id ? "success" : "primary"}
-                    variant={(selectedCourse as Course | null)?.id === course.id ? "flat" : "solid"}
-                    className="w-full"
-                    disabled={selecting === course.id}
-                    onPress={() => {
-                      console.log('🎯 [SELECT] Selection button clicked for:', course.title);
-                      handleCourseSelect(course);
-                    }}
-                  >
-                    {selecting === course.id ? (
-                      <span className="flex items-center gap-2">
-                        <div className="animate-spin w-3 h-3 border-2 border-white border-t-transparent rounded-full" />
-                        Sélection...
-                      </span>
-                    ) : (selectedCourse as Course | null)?.id === course.id ? (
-                      <span className="flex items-center gap-2">
-                        ✓ Active Course
-                      </span>
-                    ) : (
-                      'Select this course'
-                    )}
-                  </Button>
-                </div>
-              </CardBody>
-            </Card>
-            );
-          })
+                </button>
+              );
+            })}
+          </div>
         )}
       </div>
+
+      {/* Selected Course Summary */}
+      {selectedCourse && (
+        <div className="p-3 border-t border-gray-200 dark:border-[#1F1F23] bg-white dark:bg-[#0E0E10]">
+          <div className="flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-yellow-50 to-amber-50 dark:from-yellow-500/10 dark:to-amber-500/10 border border-yellow-200 dark:border-yellow-500/20">
+            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-semibold text-gray-900 dark:text-white truncate">
+                Learning: {selectedCourse.languageTaught}
+              </p>
+              <p className="text-[10px] text-gray-600 dark:text-gray-400">
+                AI personalized for this course
+              </p>
+            </div>
+            <button
+              onClick={() => setSelectedCourse(null)}
+              className="text-[10px] text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 underline"
+            >
+              Change
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

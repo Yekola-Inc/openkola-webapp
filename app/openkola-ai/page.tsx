@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, X, Minimize2, Maximize2 } from 'lucide-react';
+import { Menu, X, BookOpen } from 'lucide-react';
 import Image from 'next/image';
 import { useChatStore } from '@/lib/openkola-ai/store';
 import { useWs } from '@/lib/openkola-ai/wsClient';
@@ -8,201 +8,188 @@ import SidebarConversations from '@/components/openkola-ai/SidebarConversations'
 import ChatMessages from '@/components/openkola-ai/ChatMessages';
 import CourseSelectionCard from '@/components/openkola-ai/CourseSelectionCard';
 import Composer from '@/components/openkola-ai/Composer';
+import ToastContainer from '@/components/openkola-ai/ToastContainer';
 
 export default function OpenKolaAIPage() {
   const activeId = useChatStore(s => s.activeId);
   const conv = useChatStore(s => s.getActive());
+  const wsStatus = useChatStore(s => s.wsStatus);
   const createConversation = useChatStore(s => s.createConversation);
   const { requestHistory } = useWs(activeId);
-  
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const [isMinimized, setIsMinimized] = useState(false);
 
-  console.log('🏠 [PAGE] OpenKolaAIPage render - activeId:', activeId);
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const [isCoursePanelOpen, setIsCoursePanelOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<'chat' | 'course'>('chat');
 
+  // Create conversation on first load if none exists
   useEffect(() => {
-    console.log('🏠 [PAGE] useEffect triggered - activeId:', activeId);
     if (!activeId) {
-      console.log('🏠 [PAGE] No activeId, creating new conversation...');
-      const id = createConversation('New chat');
-      console.log('🏠 [PAGE] Created conversation with id:', id);
-      return;
+      createConversation('New chat');
     }
-    console.log('🏠 [PAGE] ActiveId exists, requesting history...');
-    requestHistory();
+  }, [activeId, createConversation]);
+
+  // Request history only when conversation is empty (first load from server)
+  // Don't request history when switching between conversations - use localStorage data
+  useEffect(() => {
+    if (activeId && conv && conv.messages.length === 0) {
+      requestHistory();
+    }
   }, [activeId]);
 
-  if (isMinimized) {
-    return (
-      <div className="fixed bottom-4 right-4 z-50">
-        <button
-          onClick={() => setIsMinimized(false)}
-          className="w-14 h-14 bg-yellow-400 rounded-lg p-1 hover:scale-105 transition-transform duration-200 shadow-lg"
-        >
-          <div className="w-full h-full rounded-md overflow-hidden">
-            <Image
-              src="/openkola-ai.png"
-              alt="OpenKola AI"
-              width={56}
-              height={56}
-              className="w-full h-full object-cover"
-            />
-          </div>
-        </button>
-      </div>
-    );
-  }
+  // Close mobile sidebar when conversation changes
+  useEffect(() => {
+    setIsMobileSidebarOpen(false);
+  }, [activeId]);
+
+  const connectionStatus = {
+    idle: { color: 'bg-gray-400', text: 'Connecting...' },
+    connecting: { color: 'bg-yellow-400 animate-pulse', text: 'Connecting...' },
+    connected: { color: 'bg-green-500', text: 'Connected' },
+    thinking: { color: 'bg-blue-500 animate-pulse', text: 'Thinking...' },
+    error: { color: 'bg-red-500', text: 'Disconnected' }
+  }[wsStatus] || { color: 'bg-gray-400', text: 'Unknown' };
 
   return (
-    <div className="flex h-screen bg-white dark:bg-[#0E0E13] relative overflow-hidden">
-      {/* Header - Vapi style */}
-      <div className="absolute top-0 left-0 right-0 z-20 bg-white dark:bg-[#0E0E13] border-b border-gray-200 dark:border-[#27272A]">
-        <div className="flex items-center justify-between p-6">
-          <div className="flex items-center gap-4">
-            <div className="relative">
-              <div className="w-10 h-10 bg-yellow-400 rounded-lg p-1">
-                <div className="w-full h-full rounded-md overflow-hidden">
-                  <Image
-                    src="/openkola-ai.png"
-                    alt="OpenKola AI"
-                    width={40}
-                    height={40}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              </div>
-              <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-500 rounded-full border-2 border-white dark:border-[#0E0E13]" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-light text-black dark:text-white tracking-tight">
-                OpenKola AI
-              </h1>
-              <p className="text-sm text-gray-500 dark:text-[#71717A] font-light">
-                African Language Learning Assistant
-              </p>
-            </div>
-          </div>
-          
+    <div className="flex h-full bg-white dark:bg-[#0E0E10] overflow-hidden">
+      {/* Mobile Sidebar Overlay */}
+      {isMobileSidebarOpen && (
+        <div
+          className="fixed top-16 inset-x-0 bottom-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setIsMobileSidebarOpen(false)}
+        />
+      )}
+
+      {/* Left Sidebar - Conversations */}
+      <aside className={`
+        fixed lg:relative top-16 lg:top-0 bottom-0 left-0 z-50 lg:z-auto
+        w-72 bg-white dark:bg-[#0E0E10] border-r border-gray-200 dark:border-[#1F1F23]
+        transform transition-transform duration-300 ease-in-out
+        ${isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
+      `}>
+        {/* Sidebar Header */}
+        <div className="h-14 flex items-center justify-between px-4 border-b border-gray-200 dark:border-[#1F1F23]">
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-              className="w-8 h-8 flex items-center justify-center text-gray-400 dark:text-[#71717A] hover:text-black dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#18181B] transition-colors duration-200"
-              aria-label={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-            >
-              {isSidebarCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-            </button>
-            <button
-              onClick={() => setIsMinimized(true)}
-              className="w-8 h-8 flex items-center justify-center text-gray-400 dark:text-[#71717A] hover:text-black dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#18181B] transition-colors duration-200"
-              aria-label="Minimize"
-            >
-              <Minimize2 className="w-4 h-4" />
-            </button>
+            <div className="w-8 h-8 bg-yellow-400 rounded-lg p-0.5 flex-shrink-0">
+              <Image
+                src="/openkola-ai.png"
+                alt="OpenKola AI"
+                width={28}
+                height={28}
+                className="w-full h-full object-cover rounded-md"
+              />
+            </div>
+            <span className="font-semibold text-black dark:text-white">OpenKola</span>
           </div>
-        </div>
-      </div>
-
-      {/* Main Content */}
-      <div className="flex w-full pt-20">
-        {/* Left Sidebar - Conversations */}
-        <div className={`relative z-10 border-r border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13] transition-all duration-300 ${
-          isSidebarCollapsed ? 'w-16' : 'w-80'
-        }`}>
-          <div className="h-[calc(100vh-5rem)] overflow-hidden flex flex-col">
-            {!isSidebarCollapsed && (
-              <>
-                <div className="p-6 border-b border-gray-200 dark:border-[#27272A]">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 bg-black dark:bg-white rounded-lg flex items-center justify-center">
-                      <div className="w-4 h-4 bg-white dark:bg-black rounded-sm" />
-                    </div>
-                    <div>
-                      <h2 className="text-lg font-light text-black dark:text-white tracking-tight">
-                        Conversations
-                      </h2>
-                      <p className="text-sm text-gray-500 dark:text-[#71717A] font-light">
-                        Your chat history
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                <div className="flex-1 overflow-y-auto">
-                  <SidebarConversations />
-                </div>
-              </>
-            )}
-            {isSidebarCollapsed && (
-              <div className="flex flex-col items-center py-6 gap-4">
-                <div className="w-8 h-8 bg-black dark:bg-white rounded-lg flex items-center justify-center">
-                  <div className="w-4 h-4 bg-white dark:bg-black rounded-sm" />
-                </div>
-              </div>
-            )}
-          </div>
+          <button
+            onClick={() => setIsMobileSidebarOpen(false)}
+            className="lg:hidden p-1.5 text-gray-500 hover:text-black dark:hover:text-white"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
 
-        {/* Main Chat Area */}
-        <div className="flex-1 flex flex-col min-w-0">
-          <div className="h-[calc(100vh-5rem)] flex flex-col">
-            {/* Chat Header */}
-            <div className="p-6 border-b border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-                  <h2 className="text-xl font-light text-black dark:text-white tracking-tight">
-                    {conv?.title || 'New Conversation'}
-                  </h2>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="px-3 py-1 bg-gray-100 dark:bg-[#27272A] rounded-full border border-gray-200 dark:border-[#3F3F46]">
-                    <span className="text-xs font-medium text-gray-700 dark:text-[#A1A1AA] uppercase tracking-wider">
-                      Online
-                    </span>
-                  </div>
-                </div>
-              </div>
+        {/* Sidebar Content */}
+        <div className="h-[calc(100%-3.5rem)] overflow-hidden">
+          <SidebarConversations />
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <main className="flex-1 flex flex-col min-w-0">
+        {/* Compact Header */}
+        <header className="h-14 flex items-center justify-between px-4 border-b border-gray-200 dark:border-[#1F1F23] bg-white dark:bg-[#0E0E10]">
+          <div className="flex items-center gap-3">
+            {/* Mobile Menu Button */}
+            <button
+              onClick={() => setIsMobileSidebarOpen(true)}
+              className="lg:hidden p-1.5 text-gray-500 hover:text-black dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1F1F23] rounded-lg"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+
+            {/* Conversation Title */}
+            <div className="flex items-center gap-2 min-w-0">
+              <h1 className="text-sm font-medium text-black dark:text-white truncate max-w-[200px] sm:max-w-none">
+                {conv?.title || 'New Chat'}
+              </h1>
+
+              {/* Course Badge */}
+              {conv?.courseContext && (
+                <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 text-xs rounded-full">
+                  <BookOpen className="w-3 h-3" />
+                  {conv.courseContext.title?.substring(0, 20) || 'Course'}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {/* Connection Status */}
+            <div className="hidden sm:flex items-center gap-1.5 px-2 py-1 rounded-full bg-gray-100 dark:bg-[#1F1F23]">
+              <div className={`w-2 h-2 rounded-full ${connectionStatus.color}`} />
+              <span className="text-xs text-gray-600 dark:text-gray-400">{connectionStatus.text}</span>
             </div>
 
-            {/* Messages Area */}
+            {/* Mobile Status Dot */}
+            <div className={`sm:hidden w-2 h-2 rounded-full ${connectionStatus.color}`} />
+
+            {/* Course Panel Toggle (Mobile) */}
+            <button
+              onClick={() => setIsCoursePanelOpen(!isCoursePanelOpen)}
+              className={`lg:hidden p-1.5 rounded-lg transition-colors ${
+                isCoursePanelOpen
+                  ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400'
+                  : 'text-gray-500 hover:text-black dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1F1F23]'
+              }`}
+            >
+              <BookOpen className="w-5 h-5" />
+            </button>
+          </div>
+        </header>
+
+        {/* Chat Area */}
+        <div className="flex-1 flex overflow-hidden">
+          {/* Messages Column */}
+          <div className="flex-1 flex flex-col min-w-0">
+            {/* Messages */}
             <div className="flex-1 overflow-hidden bg-gray-50 dark:bg-[#18181B]">
-              <div className="h-full overflow-y-auto">
-                <ChatMessages />
-              </div>
+              <ChatMessages />
             </div>
 
             {/* Composer */}
-            <div className="border-t border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]">
+            <div className="border-t border-gray-200 dark:border-[#1F1F23] bg-white dark:bg-[#0E0E10]">
               <Composer />
             </div>
           </div>
-        </div>
 
-        {/* Right Sidebar - Course Selection */}
-        <div className="relative z-10 w-96 border-l border-gray-200 dark:border-[#27272A] bg-white dark:bg-[#0E0E13]">
-          <div className="h-[calc(100vh-5rem)] flex flex-col">
-            <div className="h-full h-[calc(100vh-5rem)]">
-              <div className="p-6 border-b border-gray-200 dark:border-[#27272A]">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-black dark:bg-white rounded-lg flex items-center justify-center">
-                    <div className="w-4 h-4 bg-white dark:bg-black rounded-sm" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-light text-black dark:text-white tracking-tight">
-                      Course Context
-                    </h3>
-                    <p className="text-sm text-gray-500 dark:text-[#71717A] font-light">
-                      Select learning material
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="flex-1 overflow-y-auto">
-                <CourseSelectionCard />
-              </div>
+          {/* Right Panel - Course Selection (Desktop) */}
+          <aside className="hidden lg:flex w-72 xl:w-80 border-l border-gray-200 dark:border-[#1F1F23] bg-white dark:bg-[#0E0E10] flex-col">
+            <CourseSelectionCard />
+          </aside>
+        </div>
+      </main>
+
+      {/* Mobile Course Panel (Slide-up) */}
+      {isCoursePanelOpen && (
+        <>
+          <div
+            className="fixed top-16 inset-x-0 bottom-0 bg-black/50 z-40 lg:hidden"
+            onClick={() => setIsCoursePanelOpen(false)}
+          />
+          <div className="fixed inset-x-0 bottom-0 z-50 lg:hidden bg-white dark:bg-[#0E0E10] rounded-t-2xl max-h-[60vh] flex flex-col animate-in slide-in-from-bottom duration-300">
+            {/* Drag handle */}
+            <div className="flex justify-center py-2">
+              <div className="w-10 h-1 bg-gray-300 dark:bg-gray-600 rounded-full" />
+            </div>
+            <div className="flex-1 overflow-hidden">
+              <CourseSelectionCard onCourseSelect={() => setIsCoursePanelOpen(false)} />
             </div>
           </div>
-        </div>
-      </div>
+        </>
+      )}
+
+      {/* Toast Notifications */}
+      <ToastContainer />
     </div>
   );
 }

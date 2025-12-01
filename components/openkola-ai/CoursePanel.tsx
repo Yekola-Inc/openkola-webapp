@@ -9,28 +9,40 @@ import { Input } from '@heroui/input';
 
 const SAMPLE_COURSES = [
   {
+    courseId: 'lingala-a1',
+    lessonId: 'negation-te',
+    lessonTitle: 'Negation with "te"',
+    level: 'A1',
+    objective: "Form basic negation with 'te' in Lingala.",
+    allowedLanguages: ['lingala'],
+    vocab: ['te', 'nazali', 'kolinga'],
+    grammar: ['Progressive nazali + ko-VERB', 'Postverbal "te"'],
+    ragRefs: ['rag://lingala/negation'],
+    step: 1, totalSteps: 3
+  },
+  {
     courseId: 'swahili-a1',
     lessonId: 'greetings-1',
     lessonTitle: 'Polite greetings',
     level: 'A1',
     objective: "Greet elders (Shikamoo/Marahaba) & present with 'nina-'.",
     allowedLanguages: ['swahili'],
-    vocab: ['Shikamoo','Marahaba'],
-    grammar: ['SM–TAM–V–(OM)–EXT–FV','Present: SM+na+V+a'],
-    ragRefs: ['rag://swahili/greetings','rag://swahili/present-na'],
+    vocab: ['Shikamoo', 'Marahaba', 'Habari'],
+    grammar: ['SM–TAM–V–(OM)–EXT–FV', 'Present: SM+na+V+a'],
+    ragRefs: ['rag://swahili/greetings', 'rag://swahili/present-na'],
     step: 1, totalSteps: 5
   },
   {
-    courseId: 'lingala-a1',
-    lessonId: 'negation-te',
-    lessonTitle: 'Negation with "te"',
-    level: 'A1',
-    objective: "Form basic negation with 'te'.",
-    allowedLanguages: ['lingala'],
-    vocab: ['te'],
-    grammar: ['Progressive nazali + ko-VERB','Postverbal "te"'],
-    ragRefs: ['rag://lingala/negation'],
-    step: 1, totalSteps: 3
+    courseId: 'tshiluba-a0',
+    lessonId: 'greetings-basic',
+    lessonTitle: 'Basic Tshiluba greetings',
+    level: 'A0',
+    objective: "Learn common greetings: Moyo, Muoyo muyampe, Wa lala biyampe.",
+    allowedLanguages: ['tshiluba'],
+    vocab: ['Moyo', 'Muoyo muyampe', 'Wa lala biyampe'],
+    grammar: ['Basic greetings structure', 'Time-based greetings'],
+    ragRefs: ['rag://tshiluba/greetings'],
+    step: 1, totalSteps: 4
   },
   {
     courseId: 'yoruba-a0',
@@ -39,8 +51,8 @@ const SAMPLE_COURSES = [
     level: 'A0',
     objective: 'Use proper tones/diacritics (Ẹ káàárọ̀, Ẹ káàsán, Ẹ káalẹ́).',
     allowedLanguages: ['yoruba'],
-    vocab: ['Ẹ káàárọ̀','Ẹ káàsán','Ẹ káalẹ́'],
-    grammar: ['Polite "Ẹ" vs casual','Tone awareness'],
+    vocab: ['Ẹ káàárọ̀', 'Ẹ káàsán', 'Ẹ káalẹ́'],
+    grammar: ['Polite "Ẹ" vs casual', 'Tone awareness'],
     ragRefs: ['rag://yoruba/greetings'],
     step: 1, totalSteps: 4
   }

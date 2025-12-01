@@ -290,12 +290,22 @@ export function CourseAssistant({ courseId, userId }: CourseAssistantProps) {
       console.log('✅ Login successful, session_id:', data.session_id);
       setSessionId(data.session_id);
       setIsConnected(true); // Now we're truly connected
-      
+
       if (aiContext) {
-        console.log('📤 Sending context...');
+        console.log('📤 Sending full course context...');
+        // Send full context object, not just teachingContext string
         newSocket.emit('context', {
           session_id: data.session_id,
-          context: aiContext.teachingContext
+          context: {
+            course: aiContext.course,
+            learner: aiContext.learner,
+            progress: aiContext.progress,
+            strugglingAreas: aiContext.strugglingAreas,
+            teachingContext: aiContext.teachingContext,
+            // Add explicit targetLanguage and level for AI processing
+            targetLanguage: aiContext.course?.languageTaught || 'lingala',
+            level: aiContext.course?.level || 'A1'
+          }
         });
       }
     });

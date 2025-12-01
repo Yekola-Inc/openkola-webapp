@@ -4,10 +4,20 @@ import { Conversation, Message, CourseContext, WsStatus } from './types';
 
 function uid(prefix='id'){ return `${prefix}_${Math.random().toString(36).slice(2,9)}_${Date.now()}`; }
 
+// Toast notification types
+export type ToastType = 'success' | 'error' | 'warning' | 'info';
+export type Toast = {
+  id: string;
+  type: ToastType;
+  message: string;
+  duration?: number;
+};
+
 type State = {
   conversations: Conversation[];
   activeId: string | null;
   wsStatus: WsStatus;
+  toasts: Toast[];
 };
 
 type Actions = {
@@ -24,6 +34,9 @@ type Actions = {
   getActive: () => Conversation | null;
   findConversationByCourse: (courseId: string) => Conversation | null;
   createConversationWithCourse: (course: CourseContext) => string;
+  // Toast actions
+  addToast: (type: ToastType, message: string, duration?: number) => void;
+  removeToast: (id: string) => void;
 };
 
 export const useChatStore = create<State & Actions>()(
@@ -32,6 +45,7 @@ export const useChatStore = create<State & Actions>()(
       conversations: [],
       activeId: null,
       wsStatus: 'idle',
+      toasts: [],
 
       createConversation: (title='New chat') => {
         const id = uid('conv');
@@ -114,21 +128,47 @@ export const useChatStore = create<State & Actions>()(
       createConversationWithCourse: (course) => {
         const id = uid('conv');
         const title = `${course.title} - Assistant IA`;
-        const conv: Conversation = { 
-          id, 
-          title, 
-          createdAt: Date.now(), 
-          messages: [], 
-          courseContext: course, 
-          isActive: true 
+        const conv: Conversation = {
+          id,
+          title,
+          createdAt: Date.now(),
+          messages: [],
+          courseContext: course,
+          isActive: true
         };
         set(s => ({
           conversations: [conv, ...s.conversations.map(c => ({...c, isActive:false}))],
           activeId: id
         }));
         return id;
+      },
+
+      // Toast actions
+      addToast: (type, message, duration = 5000) => {
+        const id = uid('toast');
+        const toast: Toast = { id, type, message, duration };
+        set(s => ({ toasts: [...s.toasts, toast] }));
+        // Auto-remove after duration
+        if (duration > 0) {
+          setTimeout(() => {
+            get().removeToast(id);
+          }, duration);
+        }
+      },
+
+      removeToast: (id) => {
+        set(s => ({ toasts: s.toasts.filter(t => t.id !== id) }));
       }
     }),
-    { name: 'openkola-chat', storage: createJSONStorage(() => localStorage) }
+    {
+      name: 'openkola-chat',
+      storage: createJSONStorage(() => localStorage),
+      // Don't persist toasts
+      partialize: (state) => ({
+        conversations: state.conversations,
+        activeId: state.activeId,
+        wsStatus: state.wsStatus
+      })
+    }
   )
 );

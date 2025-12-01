@@ -1,161 +1,199 @@
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useRef } from 'react';
+import { io, Socket } from 'socket.io-client';
 import { useChatStore } from './store';
-import { AssistantPayload, Message } from './types';
+import { AssistantPayload, Message, Exercise } from './types';
 import { useI18n } from '@/contexts/i18n-context';
 
-const WS_URL = process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:8080';
+// Utility function for unique IDs
+function uid(prefix = 'id') {
+  return `${prefix}_${Math.random().toString(36).slice(2, 9)}_${Date.now()}`;
+}
 
-// Singleton WebSocket connection
-let wsInstance: WebSocket | null = null;
+// Exercise evaluation result type
+export type ExerciseResult = {
+  correct: boolean;
+  score: number;
+  feedback: string;
+  correctAnswer: string;
+  explanation: string;
+  encouragement: string;
+};
+
+// Callback registry for exercise results
+type ExerciseResultCallback = (result: ExerciseResult) => void;
+let exerciseResultCallback: ExerciseResultCallback | null = null;
+
+export function setExerciseResultCallback(callback: ExerciseResultCallback | null) {
+  exerciseResultCallback = callback;
+}
+
+// Socket.io URL (uses http:// not ws://)
+const WS_URL = process.env.NEXT_PUBLIC_WS_URL?.replace('ws://', 'http://').replace('wss://', 'https://')
+  || 'http://localhost:8080';
+
+// Singleton Socket.io connection
+let socketInstance: Socket | null = null;
 let wsStatus: 'idle' | 'connecting' | 'connected' | 'error' = 'idle';
-let pingInterval: ReturnType<typeof setInterval> | null = null;
-let isInitialized = false;
+let activeHookCount = 0; // Track how many hooks are using the socket
+let currentSessionId: string | null = null;
 
-function clearTimers() {
-  if (pingInterval) {
-    clearInterval(pingInterval);
-    pingInterval = null;
-  }
-}
-
-function startPing() {
-  clearTimers();
-  // Send ping every 25 seconds to keep connection alive (Cloud Run timeout is 300s)
-  pingInterval = setInterval(() => {
-    if (wsInstance && wsInstance.readyState === WebSocket.OPEN) {
-      try {
-        wsInstance.send(JSON.stringify({ type: 'ping' }));
-      } catch (e) {
-        console.warn('[WS-SINGLETON] Ping failed');
-      }
-    }
-  }, 25000);
-}
-
-// Global message handler - called ONCE per message at singleton level
-function handleGlobalMessage(msg: any) {
+// Handle Socket.io message_response (from backend)
+function handleMessageResponse(data: any) {
   const store = useChatStore.getState();
   const active = store.getActive();
 
-  switch (msg.type) {
-    case 'hello':
-      console.log('[WS-SINGLETON] Server hello received');
-      break;
-    case 'pong':
-      // Keep-alive pong response - silently ignore
-      break;
-    case 'status':
-      if (msg.value === 'thinking') store.updateWsStatus('thinking');
-      if (msg.value === 'done') store.updateWsStatus('connected');
-      break;
-    case 'assistant_message': {
-      if (!active) {
-        console.warn('[WS-SINGLETON] No active conversation for assistant_message');
-        return;
-      }
-      const payload: AssistantPayload = msg.data;
-      store.addAssistantMessage(active.id, payload);
-      const c = payload?.stateDelta?.course;
-      if (active.courseContext && c) {
-        store.attachCourse(active.id, {
-          ...active.courseContext,
-          step: c.step, totalSteps: c.totalSteps
-        });
-      }
-      break;
-    }
-    case 'history_snapshot': {
-      if (!active) {
-        console.warn('[WS-SINGLETON] No active conversation for history_snapshot');
-        return;
-      }
-      const messages: Message[] = (msg.data || []).map((it: any) => {
-        if (it.role === 'assistant') {
-          return {
-            id: String(Math.random()),
-            role: 'assistant',
-            text: it.say || '',
-            payload: { say: it.say, stateDelta: it.stateDelta },
-            createdAt: it.ts || Date.now(),
-            status: 'sent'
-          };
-        }
-        return {
-          id: String(Math.random()),
-          role: 'user',
-          text: it.text || '',
-          createdAt: it.ts || Date.now(),
-          status: 'sent'
-        };
-      });
-      store.setMessages(active.id, messages);
-      break;
-    }
+  if (!active) {
+    console.warn('[SOCKET-CLIENT] No active conversation for message_response');
+    return;
+  }
+
+  console.log('[SOCKET-CLIENT] 📩 message_response:', data);
+
+  const payload: AssistantPayload = {
+    say: data.response || '',
+    quickReplies: data.quickReplies || [],
+    coachJSON: data.coachJSON || null,
+    stateDelta: data.stateDelta || null
+  };
+
+  store.addAssistantMessage(active.id, payload);
+  store.updateWsStatus('connected');
+
+  // Update course context if provided
+  const c = payload?.stateDelta?.course;
+  if (active.courseContext && c) {
+    store.attachCourse(active.id, {
+      ...active.courseContext,
+      step: c.step,
+      totalSteps: c.totalSteps
+    });
   }
 }
 
-function getWebSocket(): WebSocket | null {
+// Handle session_history (from backend)
+function handleSessionHistory(data: any) {
+  const store = useChatStore.getState();
+  const active = store.getActive();
+
+  if (!active) {
+    console.warn('[SOCKET-CLIENT] No active conversation for session_history');
+    return;
+  }
+
+  console.log('[SOCKET-CLIENT] 📩 session_history:', data.count, 'messages');
+
+  const messages: Message[] = (data.history || []).map((it: any) => {
+    if (it.role === 'assistant') {
+      return {
+        id: uid('msg'),
+        role: 'assistant' as const,
+        text: it.say || '',
+        payload: { say: it.say, stateDelta: it.stateDelta, coachJSON: it.coachJSON },
+        createdAt: it.ts || Date.now(),
+        status: 'sent' as const
+      };
+    }
+    return {
+      id: uid('msg'),
+      role: 'user' as const,
+      text: it.text || '',
+      createdAt: it.ts || Date.now(),
+      status: 'sent' as const
+    };
+  });
+
+  store.setMessages(active.id, messages);
+}
+
+function getSocket(): Socket | null {
   if (typeof window === 'undefined') return null;
 
   // Return existing connection if available
-  if (wsInstance && (wsInstance.readyState === WebSocket.OPEN || wsInstance.readyState === WebSocket.CONNECTING)) {
-    return wsInstance;
+  if (socketInstance?.connected) {
+    return socketInstance;
   }
 
   // Don't reconnect if already connecting
   if (wsStatus === 'connecting') {
-    return wsInstance;
+    return socketInstance;
   }
 
-  console.log('[WS-SINGLETON] Creating new WebSocket connection to:', WS_URL);
+  console.log('[SOCKET-CLIENT] Creating new Socket.io connection to:', WS_URL);
   wsStatus = 'connecting';
 
   try {
-    wsInstance = new WebSocket(WS_URL);
+    socketInstance = io(WS_URL, {
+      transports: ['websocket', 'polling'],
+      reconnection: true,
+      reconnectionDelay: 1000,
+      reconnectionDelayMax: 5000,
+      reconnectionAttempts: 10
+    });
 
-    wsInstance.onopen = () => {
-      console.log('[WS-SINGLETON] ✅ Connected');
+    socketInstance.on('connect', () => {
+      console.log('[SOCKET-CLIENT] ✅ Connected, socket id:', socketInstance?.id);
       wsStatus = 'connected';
       useChatStore.getState().updateWsStatus('connected');
-      startPing();
-    };
 
-    wsInstance.onerror = () => {
-      console.error('[WS-SINGLETON] ❌ Connection error');
+      // Login with session info
+      if (currentSessionId) {
+        socketInstance?.emit('login', {
+          userId: currentSessionId,
+          courseId: 'general'
+        });
+      }
+    });
+
+    socketInstance.on('connect_error', (error) => {
+      console.error('[SOCKET-CLIENT] ❌ Connection error:', error.message);
       wsStatus = 'error';
-      useChatStore.getState().updateWsStatus('error');
-    };
+      const store = useChatStore.getState();
+      store.updateWsStatus('error');
+      store.addToast('error', 'Connection failed. Retrying...', 4000);
+    });
 
-    wsInstance.onclose = (event) => {
-      console.log('[WS-SINGLETON] Closed:', event.code, 'clean:', event.wasClean);
-      clearTimers();
+    socketInstance.on('disconnect', (reason) => {
+      console.log('[SOCKET-CLIENT] Disconnected:', reason);
       wsStatus = 'idle';
-      wsInstance = null;
       useChatStore.getState().updateWsStatus('idle');
+    });
 
-      // Auto-reconnect after 3 seconds if closed unexpectedly
-      if (!event.wasClean && typeof window !== 'undefined') {
-        setTimeout(() => {
-          console.log('[WS-SINGLETON] Attempting reconnect...');
-          getWebSocket();
-        }, 3000);
+    // Handle backend events
+    socketInstance.on('login_success', (data) => {
+      console.log('[SOCKET-CLIENT] ✅ Login success:', data.session_id);
+      currentSessionId = data.session_id;
+    });
+
+    socketInstance.on('message_response', handleMessageResponse);
+    socketInstance.on('session_history', handleSessionHistory);
+
+    socketInstance.on('context_updated', (data) => {
+      console.log('[SOCKET-CLIENT] Context updated:', data);
+    });
+
+    socketInstance.on('error', (error) => {
+      console.error('[SOCKET-CLIENT] Server error:', error);
+      useChatStore.getState().addToast('error', 'An error occurred with the AI server');
+    });
+
+    // Handle exercise evaluation results
+    socketInstance.on('exercise_result', (data) => {
+      console.log('[SOCKET-CLIENT] 📩 exercise_result:', data);
+      if (exerciseResultCallback) {
+        exerciseResultCallback({
+          correct: data.correct,
+          score: data.score,
+          feedback: data.feedback || '',
+          correctAnswer: data.correctAnswer || '',
+          explanation: data.explanation || '',
+          encouragement: data.encouragement || ''
+        });
       }
-    };
+    });
 
-    wsInstance.onmessage = (ev) => {
-      try {
-        const msg = JSON.parse(ev.data);
-        console.log('[WS-SINGLETON] 📩 Message:', msg.type);
-        // Handle message ONCE at singleton level
-        handleGlobalMessage(msg);
-      } catch (e) {
-        console.error('[WS-SINGLETON] Failed to parse message:', e);
-      }
-    };
-
-    return wsInstance;
+    return socketInstance;
   } catch (e) {
-    console.error('[WS-SINGLETON] Failed to create WebSocket:', e);
+    console.error('[SOCKET-CLIENT] Failed to create Socket:', e);
     wsStatus = 'error';
     useChatStore.getState().updateWsStatus('error');
     return null;
@@ -164,60 +202,133 @@ function getWebSocket(): WebSocket | null {
 
 export function useWs(sessionId: string | null) {
   const { locale } = useI18n();
+  const initializedRef = useRef(false);
 
-  // Initialize connection on mount (only once globally)
+  // Initialize connection on mount
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (isInitialized) return;
+    if (initializedRef.current) return;
 
-    isInitialized = true;
-    getWebSocket();
+    initializedRef.current = true;
+    activeHookCount++;
+    currentSessionId = sessionId;
+    getSocket();
+
+    // Cleanup on unmount
+    return () => {
+      activeHookCount--;
+      // Don't disconnect socket - keep it alive for reconnection
+      // Just track that this hook is no longer active
+    };
   }, []);
 
-  const sendJSON = useCallback((o: any) => {
-    const ws = getWebSocket();
-    if (!ws || ws.readyState !== WebSocket.OPEN) {
-      console.warn('[WS-CLIENT] Cannot send - not connected');
-      return;
+  // Update sessionId when it changes
+  useEffect(() => {
+    if (sessionId) {
+      currentSessionId = sessionId;
+      // Login if socket is already connected
+      if (socketInstance?.connected) {
+        socketInstance.emit('login', {
+          userId: sessionId,
+          courseId: 'general'
+        });
+      }
     }
-    ws.send(JSON.stringify(o));
-  }, []);
+  }, [sessionId]);
 
   const sendUserMessage = useCallback((message: string, ragContext = '') => {
+    const socket = getSocket();
+    if (!socket?.connected) {
+      console.warn('[SOCKET-CLIENT] Cannot send - not connected');
+      useChatStore.getState().addToast('warning', 'Not connected. Please wait...');
+      return;
+    }
     if (!sessionId) return;
-    sendJSON({
-      type: 'user_message',
-      sessionId,
-      message,
-      ragContext,
-      preferredLanguage: locale
+
+    console.log('[SOCKET-CLIENT] 📤 Sending message:', message.substring(0, 50));
+
+    // Update status to thinking
+    useChatStore.getState().updateWsStatus('thinking');
+
+    // Send message using Socket.io event format expected by backend
+    socket.emit('message', {
+      session_id: currentSessionId || sessionId,
+      text: message,
+      language: locale,
+      response_language: locale
     });
-  }, [sendJSON, sessionId, locale]);
+  }, [sessionId, locale]);
 
   const requestHistory = useCallback(() => {
-    if (!sessionId) return;
-    sendJSON({ type: 'history_get', sessionId });
-  }, [sendJSON, sessionId]);
+    const socket = getSocket();
+    if (!socket?.connected || !sessionId) return;
+
+    console.log('[SOCKET-CLIENT] 📤 Requesting history');
+    socket.emit('get_session_history', {
+      session_id: currentSessionId || sessionId,
+      limit: 50
+    });
+  }, [sessionId]);
 
   const clearHistory = useCallback(() => {
-    if (!sessionId) return;
-    sendJSON({ type: 'history_clear', sessionId });
-  }, [sendJSON, sessionId]);
+    const socket = getSocket();
+    if (!socket?.connected || !sessionId) return;
+
+    console.log('[SOCKET-CLIENT] 📤 Clearing history');
+    socket.emit('clear_history', {
+      session_id: currentSessionId || sessionId
+    });
+  }, [sessionId]);
 
   const setCourse = useCallback((courseContext: any) => {
-    if (!sessionId) return;
-    sendJSON({ type: 'course_set', sessionId, courseContext });
-  }, [sendJSON, sessionId]);
+    const socket = getSocket();
+    if (!socket?.connected || !sessionId) return;
+
+    console.log('[SOCKET-CLIENT] 📤 Setting course context:', courseContext);
+    socket.emit('update_context', {
+      session_id: currentSessionId || sessionId,
+      courseContext
+    });
+  }, [sessionId]);
 
   const clearCourse = useCallback(() => {
-    if (!sessionId) return;
-    sendJSON({ type: 'course_clear', sessionId });
-  }, [sendJSON, sessionId]);
+    const socket = getSocket();
+    if (!socket?.connected || !sessionId) return;
+
+    console.log('[SOCKET-CLIENT] 📤 Clearing course');
+    socket.emit('update_context', {
+      session_id: currentSessionId || sessionId,
+      courseContext: null
+    });
+  }, [sessionId]);
 
   const getCourse = useCallback(() => {
+    // Course context is managed client-side via store
+    console.log('[SOCKET-CLIENT] Course context is managed locally');
+  }, []);
+
+  const evaluateExercise = useCallback((
+    exercise: Exercise,
+    userAnswer: string,
+    exerciseType: 'recognition' | 'production'
+  ) => {
+    const socket = getSocket();
+    if (!socket?.connected) {
+      console.warn('[SOCKET-CLIENT] Cannot evaluate - not connected');
+      return;
+    }
     if (!sessionId) return;
-    sendJSON({ type: 'course_get', sessionId });
-  }, [sendJSON, sessionId]);
+
+    console.log('[SOCKET-CLIENT] 📤 Evaluating exercise:', exerciseType, userAnswer);
+
+    socket.emit('evaluate_exercise', {
+      session_id: currentSessionId || sessionId,
+      exercise,
+      userAnswer,
+      exerciseType,
+      language: locale
+    });
+  }, [sessionId, locale]);
 
   return {
     sendUserMessage,
@@ -225,6 +336,7 @@ export function useWs(sessionId: string | null) {
     clearHistory,
     setCourseContext: setCourse,
     clearCourse,
-    getCourse
+    getCourse,
+    evaluateExercise
   };
 }

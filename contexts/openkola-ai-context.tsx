@@ -102,14 +102,14 @@ function OpenKolaAIProvider({
     await languageCoach.clearHistory();
   }, [languageCoach]);
 
-  // Demo data for immediate visibility
+  // Demo data for immediate visibility (no specific language - user selects from 4 options)
   const demoProgressData = {
-    currentLevel: 'A1',
-    targetLanguage: 'lingala',
-    completedExercises: 12,
+    currentLevel: 'A0',
+    targetLanguage: '', // Empty - user chooses: Lingala, Swahili, Tshiluba, or Yoruba
+    completedExercises: 0,
     totalExercises: 20,
-    accuracy: 0.85,
-    streakDays: 5,
+    accuracy: 0,
+    streakDays: 0,
     lastActivity: new Date()
   };
 
