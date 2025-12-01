@@ -1,13 +1,21 @@
-'use client';
-import { useEffect, useRef, useState } from 'react';
-import { useChatStore } from '@/lib/openkola-ai/store';
-import { User, ChevronDown, ChevronUp, Brain, Target, TrendingUp, Lightbulb } from 'lucide-react';
-import Image from 'next/image';
-import IntelligentInsights from './IntelligentInsights';
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { useChatStore } from "@/lib/openkola-ai/store";
+import {
+  User,
+  ChevronDown,
+  ChevronUp,
+  Brain,
+  Target,
+  TrendingUp,
+  Lightbulb,
+} from "lucide-react";
+import Image from "next/image";
+import IntelligentInsights from "./IntelligentInsights";
 
 export default function ChatMessages() {
-  const conv = useChatStore(s => s.getActive());
-  const wsStatus = useChatStore(s => s.wsStatus);
+  const conv = useChatStore((s) => s.getActive());
+  const wsStatus = useChatStore((s) => s.wsStatus);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [expandedInsights, setExpandedInsights] = useState<string | null>(null);
 
@@ -27,9 +35,22 @@ export default function ChatMessages() {
   const getInsightPreview = (coachJSON: any) => {
     if (!coachJSON) return null;
     const insights = [];
-    if (coachJSON.levelGuess) insights.push({ icon: Target, text: `Level: ${coachJSON.levelGuess}` });
-    if (coachJSON.emotion) insights.push({ icon: Brain, text: coachJSON.emotion });
-    if (coachJSON.topicsDetected?.length) insights.push({ icon: Lightbulb, text: coachJSON.topicsDetected[0] });
+    if (coachJSON.levelGuess)
+      insights.push({ icon: Target, text: `Level: ${coachJSON.levelGuess}` });
+    if (coachJSON.language)
+      insights.push({ icon: Brain, text: coachJSON.language });
+    if (coachJSON.culturalNote)
+      insights.push({
+        icon: Lightbulb,
+        text:
+          coachJSON.culturalNote.substring(0, 30) +
+          (coachJSON.culturalNote.length > 30 ? "..." : ""),
+      });
+    if (coachJSON.confidence && insights.length < 3)
+      insights.push({
+        icon: TrendingUp,
+        text: `${Math.round(coachJSON.confidence * 100)}% conf.`,
+      });
     return insights.length > 0 ? insights.slice(0, 3) : null;
   };
 
@@ -55,20 +76,28 @@ export default function ChatMessages() {
                   Start a conversation
                 </h3>
                 <p className="text-sm text-gray-500 dark:text-[#71717A] max-w-sm">
-                  Ask me anything about African languages, get lessons, or practice pronunciation.
+                  Ask me anything about African languages, get lessons, or
+                  practice pronunciation.
                 </p>
               </div>
             )}
-            
-            {conv.messages.map(m => {
-              const insightPreview = m.role === 'assistant' ? getInsightPreview(m.payload?.coachJSON) : null;
-              const hasInsights = m.payload?.coachJSON || m.payload?.stateDelta?.learningProgress;
+
+            {conv.messages.map((m) => {
+              const insightPreview =
+                m.role === "assistant"
+                  ? getInsightPreview(m.payload?.coachJSON)
+                  : null;
+              const hasInsights =
+                m.payload?.coachJSON || m.payload?.stateDelta?.learningProgress;
 
               return (
-                <div key={m.id} className={`flex gap-3 ${m.role === 'user' ? 'flex-row-reverse' : ''}`}>
+                <div
+                  key={m.id}
+                  className={`flex gap-3 ${m.role === "user" ? "flex-row-reverse" : ""}`}
+                >
                   {/* Avatar */}
                   <div className="w-7 h-7 flex-shrink-0 rounded-full overflow-hidden">
-                    {m.role === 'user' ? (
+                    {m.role === "user" ? (
                       <div className="w-full h-full bg-gray-200 dark:bg-[#27272A] flex items-center justify-center">
                         <User className="w-3.5 h-3.5 text-gray-600 dark:text-gray-300" />
                       </div>
@@ -86,19 +115,23 @@ export default function ChatMessages() {
                   </div>
 
                   {/* Message Content */}
-                  <div className={`flex-1 max-w-[80%] sm:max-w-[75%] ${m.role === 'user' ? 'text-right' : ''}`}>
-                    <div className={`inline-block rounded-2xl px-3.5 py-2.5 ${
-                      m.role === 'user'
-                        ? 'bg-black dark:bg-white text-white dark:text-black'
-                        : 'bg-gray-100 dark:bg-[#1F1F23] text-black dark:text-white'
-                    }`}>
+                  <div
+                    className={`flex-1 max-w-[80%] sm:max-w-[75%] ${m.role === "user" ? "text-right" : ""}`}
+                  >
+                    <div
+                      className={`inline-block rounded-2xl px-3.5 py-2.5 ${
+                        m.role === "user"
+                          ? "bg-black dark:bg-white text-white dark:text-black"
+                          : "bg-gray-100 dark:bg-[#1F1F23] text-black dark:text-white"
+                      }`}
+                    >
                       <p className="text-sm leading-relaxed whitespace-pre-wrap">
                         {m.text}
                       </p>
                     </div>
 
                     {/* Inline Insight Preview Chips */}
-                    {m.role === 'assistant' && insightPreview && (
+                    {m.role === "assistant" && insightPreview && (
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {insightPreview.map((insight, idx) => (
                           <span
@@ -113,10 +146,14 @@ export default function ChatMessages() {
                     )}
 
                     {/* Expandable Full Insights */}
-                    {m.role === 'assistant' && hasInsights && (
+                    {m.role === "assistant" && hasInsights && (
                       <div className="mt-2">
                         <button
-                          onClick={() => setExpandedInsights(expandedInsights === m.id ? null : m.id)}
+                          onClick={() =>
+                            setExpandedInsights(
+                              expandedInsights === m.id ? null : m.id,
+                            )
+                          }
                           className="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors"
                         >
                           {expandedInsights === m.id ? (
@@ -136,8 +173,12 @@ export default function ChatMessages() {
                           <div className="mt-2 p-3 rounded-xl bg-gray-50 dark:bg-[#18181B] border border-gray-200 dark:border-[#27272A]">
                             <IntelligentInsights
                               coachJSON={m.payload?.coachJSON}
-                              learningProgress={m.payload?.stateDelta?.learningProgress}
-                              onExerciseStart={(exercise) => console.log('Starting:', exercise)}
+                              learningProgress={
+                                m.payload?.stateDelta?.learningProgress
+                              }
+                              onExerciseStart={(exercise) =>
+                                console.log("Starting:", exercise)
+                              }
                             />
                           </div>
                         )}
@@ -147,16 +188,16 @@ export default function ChatMessages() {
                     <p className="text-[10px] text-gray-400 dark:text-[#52525B] mt-1 px-1">
                       {new Date(m.createdAt).toLocaleTimeString("en-US", {
                         hour: "2-digit",
-                        minute: "2-digit"
+                        minute: "2-digit",
                       })}
                     </p>
                   </div>
                 </div>
               );
             })}
-            
+
             {/* Thinking indicator */}
-            {wsStatus === 'thinking' && (
+            {wsStatus === "thinking" && (
               <div className="flex gap-3">
                 <div className="w-7 h-7 flex-shrink-0 bg-yellow-400 rounded-full p-0.5">
                   <Image
@@ -169,9 +210,18 @@ export default function ChatMessages() {
                 </div>
                 <div className="bg-gray-100 dark:bg-[#1F1F23] rounded-2xl px-4 py-2.5">
                   <div className="flex gap-1">
-                    <div className="w-1.5 h-1.5 bg-gray-400 dark:bg-[#71717A] rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                    <div className="w-1.5 h-1.5 bg-gray-400 dark:bg-[#71717A] rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                    <div className="w-1.5 h-1.5 bg-gray-400 dark:bg-[#71717A] rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                    <div
+                      className="w-1.5 h-1.5 bg-gray-400 dark:bg-[#71717A] rounded-full animate-bounce"
+                      style={{ animationDelay: "0ms" }}
+                    />
+                    <div
+                      className="w-1.5 h-1.5 bg-gray-400 dark:bg-[#71717A] rounded-full animate-bounce"
+                      style={{ animationDelay: "150ms" }}
+                    />
+                    <div
+                      className="w-1.5 h-1.5 bg-gray-400 dark:bg-[#71717A] rounded-full animate-bounce"
+                      style={{ animationDelay: "300ms" }}
+                    />
                   </div>
                 </div>
               </div>
