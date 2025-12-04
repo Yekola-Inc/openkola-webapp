@@ -1,4 +1,6 @@
-// Service WebSocket natif pour l'API Language Coach
+// Service Socket.io pour l'API Language Coach
+import { io, Socket } from 'socket.io-client';
+
 interface ChatMessage {
   id: string;
   role: "user" | "assistant" | "system";
@@ -26,12 +28,12 @@ interface AudioQualityWarning {
 }
 
 class LanguageCoachWebSocket {
-  private ws: WebSocket | null = null;
+  private socket: Socket | null = null;
   private isConnected = false;
   private context: ChatContext;
-  private reconnectTimer: NodeJS.Timeout | null = null;
   private reconnectAttempts = 0;
   private maxReconnectAttempts = 3;
+  private sessionId: string = '';
 
   private messageCallbacks: ((message: ChatMessage) => void)[] = [];
   private connectionCallbacks: ((status: ConnectionStatus) => void)[] = [];
@@ -40,82 +42,73 @@ class LanguageCoachWebSocket {
 
   constructor(context: ChatContext) {
     this.context = context;
+    this.sessionId = `${context.userId}_${context.courseId || 'general'}`;
   }
 
   async connect(): Promise<boolean> {
     return new Promise((resolve) => {
       try {
-        // URL du WebSocket Language Coach API
-        const wsUrl = process.env.NEXT_PUBLIC_LANGUAGE_COACH_URL || 'ws://localhost:8080';
-        
-        console.log('🔗 Connecting to Language Coach API:', wsUrl);
-        
-        this.ws = new WebSocket(wsUrl);
+        // URL du serveur Socket.io
+        const socketUrl = process.env.NEXT_PUBLIC_LANGUAGE_COACH_URL || 'http://localhost:8080';
 
-        this.ws.onopen = () => {
-          console.log('✅ Connected to Language Coach API');
+        console.log('🔗 Connecting to Language Coach API (Socket.io):', socketUrl);
+
+        this.socket = io(socketUrl, {
+          transports: ['websocket'],
+          reconnection: true,
+          reconnectionAttempts: this.maxReconnectAttempts,
+          reconnectionDelay: 2000,
+        });
+
+        this.socket.on('connect', () => {
+          console.log('✅ Socket.io connected to Language Coach API');
           this.isConnected = true;
           this.reconnectAttempts = 0;
+
+          // Envoyer l'événement de login
+          this.socket?.emit('login', { sessionId: this.sessionId });
+        });
+
+        this.socket.on('login_success', (data: any) => {
+          console.log('✅ Login success:', data);
+          this.sessionId = data.sessionId || this.sessionId;
           this.notifyConnectionChange();
           resolve(true);
-        };
+        });
 
-        this.ws.onmessage = (event) => {
-          try {
-            const data = JSON.parse(event.data);
-            console.log('📨 Received message:', data.type);
-            
-            switch (data.type) {
-              case 'assistant_message':
-                this.handleAssistantMessage(data);
-                break;
-              case 'status':
-                // Status updates (thinking, done)
-                console.log('📊 Status:', data.value);
-                break;
-              case 'error':
-                this.handleError(data.error || 'Unknown error');
-                break;
-              case 'history_snapshot':
-              case 'course_snapshot':
-              case 'course_set_ok':
-              case 'history_cleared':
-              case 'course_cleared':
-                // Ces messages sont des réponses à des commandes, on peut les ignorer pour l'instant
-                console.log('📋 Command response:', data.type);
-                break;
-              default:
-                console.log('Unknown message type:', data.type);
-            }
-          } catch (error) {
-            console.error('Error parsing message:', error);
-          }
-        };
+        this.socket.on('message_response', (data: any) => {
+          console.log('📨 Received message_response:', data);
+          this.handleAssistantMessage(data);
+        });
 
-        this.ws.onclose = (event) => {
-          console.log('🔴 WebSocket closed:', event.code, event.reason);
+        this.socket.on('status', (data: any) => {
+          console.log('📊 Status:', data.value || data);
+        });
+
+        this.socket.on('error', (data: any) => {
+          console.error('❌ Server error:', data);
+          this.handleError(data.error || data.message || 'Unknown error');
+        });
+
+        this.socket.on('disconnect', (reason: string) => {
+          console.log('🔴 Socket.io disconnected:', reason);
           this.isConnected = false;
           this.notifyConnectionChange();
-          
-          // Tentative de reconnexion automatique
-          if (this.reconnectAttempts < this.maxReconnectAttempts) {
-            this.reconnectAttempts++;
-            console.log(`🔄 Attempting reconnection ${this.reconnectAttempts}/${this.maxReconnectAttempts}`);
-            this.reconnectTimer = setTimeout(() => {
-              this.connect();
-            }, 2000 * this.reconnectAttempts);
-          }
-          
-          if (this.reconnectAttempts === 1) {
+
+          if (this.reconnectAttempts === 0) {
             resolve(false);
           }
-        };
+        });
 
-        this.ws.onerror = (error) => {
-          console.error('❌ WebSocket error:', error);
-          this.handleError('Connection failed');
-          resolve(false);
-        };
+        this.socket.on('connect_error', (error: Error) => {
+          console.error('❌ Socket.io connection error:', error.message);
+          this.handleError('Connection failed: ' + error.message);
+
+          this.reconnectAttempts++;
+          if (this.reconnectAttempts >= this.maxReconnectAttempts) {
+            resolve(false);
+          }
+        });
 
         // Timeout pour la connexion
         setTimeout(() => {
@@ -126,7 +119,7 @@ class LanguageCoachWebSocket {
         }, 10000);
 
       } catch (error) {
-        console.error('Error creating WebSocket:', error);
+        console.error('Error creating Socket.io connection:', error);
         resolve(false);
       }
     });
@@ -134,45 +127,35 @@ class LanguageCoachWebSocket {
 
   private handleAssistantMessage(data: any) {
     console.log('🤖 Processing assistant message:', data);
-    
-    // Le serveur envoie { type: 'assistant_message', sessionId, data: coach }
-    // où coach contient { say, quickReplies, coachJSON: {...}, stateDelta: {...} }
-    const coachResponse = data.data;
-    
-    if (!coachResponse || !coachResponse.say) {
-      console.warn('Invalid coach response:', coachResponse);
+
+    // Le serveur envoie { session_id, response, quickReplies, coachJSON, stateDelta }
+    // "response" contient le texte de la réponse (ou "say" pour compatibilité)
+    const content = data.response || data.say || (data.data && (data.data.response || data.data.say));
+
+    if (!content) {
+      console.warn('Invalid coach response - no content found:', data);
       return;
     }
 
     const message: ChatMessage = {
       id: `assistant_${Date.now()}_${Math.random()}`,
       role: 'assistant',
-      content: coachResponse.say,
+      content: content,
       timestamp: new Date(),
       metadata: {
         isStreaming: true, // Pour l'effet typewriter
-        quickReplies: coachResponse.quickReplies || [],
-        coachJSON: coachResponse.coachJSON,
-        stateDelta: coachResponse.stateDelta,
-        language: coachResponse.coachJSON?.language,
-        exercises: coachResponse.coachJSON?.exercises,
-        culturalNote: coachResponse.coachJSON?.culturalNote,
-        examples: coachResponse.coachJSON?.examples
+        quickReplies: data.quickReplies || data.data?.quickReplies || [],
+        coachJSON: data.coachJSON || data.data?.coachJSON,
+        stateDelta: data.stateDelta || data.data?.stateDelta,
+        language: data.coachJSON?.language || data.data?.coachJSON?.language,
+        exercises: data.coachJSON?.exercises || data.data?.coachJSON?.exercises,
+        culturalNote: data.coachJSON?.culturalNote || data.data?.coachJSON?.culturalNote,
+        examples: data.coachJSON?.examples || data.data?.coachJSON?.examples
       }
     };
-    
+
     console.log('✅ Sending assistant message to UI:', message.content.substring(0, 100));
     this.messageCallbacks.forEach(callback => callback(message));
-  }
-
-  private handleAudioQualityWarning(data: any) {
-    const warning: AudioQualityWarning = {
-      quality: data.quality || 'poor',
-      feedback: data.feedback || 'Audio quality is insufficient',
-      suggestions: data.suggestions || ['Speak louder', 'Get closer to microphone']
-    };
-    
-    this.warningCallbacks.forEach(callback => callback(warning));
   }
 
   private handleError(error: string) {
@@ -182,32 +165,31 @@ class LanguageCoachWebSocket {
   private notifyConnectionChange() {
     const status: ConnectionStatus = {
       isConnected: this.isConnected,
-      sessionId: this.context.userId
+      sessionId: this.sessionId
     };
-    
+
     this.connectionCallbacks.forEach(callback => callback(status));
   }
 
-  sendMessage(text: string, conversationHistory?: any[]): boolean {
-    if (!this.isConnected || !this.ws) {
+  sendMessage(text: string, conversationHistory?: any[], ragContext?: string): boolean {
+    if (!this.isConnected || !this.socket) {
       console.warn('❌ Cannot send message: not connected');
       return false;
     }
 
     console.log('📤 Sending text message:', text.substring(0, 50));
-
-    // Générer un sessionId basé sur le contexte utilisateur
-    const sessionId = `${this.context.userId}_${this.context.courseId || 'general'}`;
+    console.log('📚 RAG Context available:', ragContext ? 'Yes (' + ragContext.length + ' chars)' : 'No');
 
     const message = {
-      type: 'user_message',
-      sessionId: sessionId,
-      message: text, // Le serveur attend 'message' pas 'content'
-      ragContext: '' // Optionnel, pour le RAG context
+      sessionId: this.sessionId,
+      message: text,
+      ragContext: ragContext || '',
+      courseId: this.context.courseId,
+      conversationId: this.context.conversationId
     };
 
     try {
-      this.ws.send(JSON.stringify(message));
+      this.socket.emit('message', message);
       return true;
     } catch (error) {
       console.error('Error sending message:', error);
@@ -216,7 +198,7 @@ class LanguageCoachWebSocket {
   }
 
   sendVoiceMessage(audioBase64: string, language: string = 'fr', responseLanguage: string = 'fr', conversationHistory?: any[]): boolean {
-    if (!this.isConnected || !this.ws) {
+    if (!this.isConnected || !this.socket) {
       console.warn('❌ Cannot send voice message: not connected');
       return false;
     }
@@ -224,7 +206,6 @@ class LanguageCoachWebSocket {
     console.log('🎤 Sending voice message');
 
     const message = {
-      type: 'voice_message',
       audioData: audioBase64,
       language: language,
       responseLanguage: responseLanguage,
@@ -236,7 +217,7 @@ class LanguageCoachWebSocket {
     };
 
     try {
-      this.ws.send(JSON.stringify(message));
+      this.socket.emit('voice_message', message);
       return true;
     } catch (error) {
       console.error('Error sending voice message:', error);
@@ -246,17 +227,16 @@ class LanguageCoachWebSocket {
 
   updateContext(newContext: Partial<ChatContext>) {
     this.context = { ...this.context, ...newContext };
+    this.sessionId = `${this.context.userId}_${this.context.courseId || 'general'}`;
     console.log('🔄 Context updated:', this.context);
 
-    if (this.isConnected && this.ws) {
-      const updateMessage = {
-        type: 'update_context',
-        context: this.context,
-        timestamp: new Date().toISOString()
-      };
-
+    if (this.isConnected && this.socket) {
       try {
-        this.ws.send(JSON.stringify(updateMessage));
+        this.socket.emit('update_context', {
+          context: this.context,
+          sessionId: this.sessionId,
+          timestamp: new Date().toISOString()
+        });
       } catch (error) {
         console.error('Error updating context:', error);
       }
@@ -299,20 +279,15 @@ class LanguageCoachWebSocket {
   get connectionStatus(): ConnectionStatus {
     return {
       isConnected: this.isConnected,
-      sessionId: this.context.userId
+      sessionId: this.sessionId
     };
   }
 
   disconnect() {
-    if (this.reconnectTimer) {
-      clearTimeout(this.reconnectTimer);
-      this.reconnectTimer = null;
-    }
-
-    if (this.ws) {
+    if (this.socket) {
       console.log('🔌 Disconnecting from Language Coach API');
-      this.ws.close();
-      this.ws = null;
+      this.socket.disconnect();
+      this.socket = null;
     }
 
     this.isConnected = false;

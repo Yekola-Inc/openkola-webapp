@@ -3,26 +3,29 @@
 import { Conversation, Message, ChatContext } from '../types';
 
 export class ConversationManager {
-  private static instance: ConversationManager;
+  private static instances: Map<string, ConversationManager> = new Map();
   private conversations: Map<string, Conversation> = new Map();
   private conversationMessages: Map<string, Message[]> = new Map();
   private activeConversationId: string | null = null;
   private userId: string;
+  private courseId: string;
 
-  private constructor(userId: string) {
+  private constructor(userId: string, courseId: string = 'general') {
     this.userId = userId;
+    this.courseId = courseId;
     this.loadFromStorage();
   }
 
-  static getInstance(userId: string): ConversationManager {
-    if (!ConversationManager.instance || ConversationManager.instance.userId !== userId) {
-      ConversationManager.instance = new ConversationManager(userId);
+  static getInstance(userId: string, courseId: string = 'general'): ConversationManager {
+    const key = `${userId}_${courseId}`;
+    if (!ConversationManager.instances.has(key)) {
+      ConversationManager.instances.set(key, new ConversationManager(userId, courseId));
     }
-    return ConversationManager.instance;
+    return ConversationManager.instances.get(key)!;
   }
 
   private getStorageKey(suffix: string): string {
-    return `openkola_conversations_${this.userId}_${suffix}`;
+    return `openkola_conversations_${this.userId}_${this.courseId}_${suffix}`;
   }
 
   private loadFromStorage(): void {

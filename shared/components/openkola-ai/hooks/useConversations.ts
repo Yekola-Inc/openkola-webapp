@@ -4,12 +4,12 @@ import { useState, useEffect, useCallback } from 'react';
 import { ConversationManager } from '../utils/conversationManager';
 import { Conversation, Message, ChatContext } from '../types';
 
-export function useConversations(userId: string) {
+export function useConversations(userId: string, courseId: string = 'general') {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const manager = ConversationManager.getInstance(userId);
+  const manager = ConversationManager.getInstance(userId, courseId);
 
   // Load initial data
   useEffect(() => {

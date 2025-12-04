@@ -31,14 +31,41 @@ export function setExerciseResultCallback(callback: ExerciseResultCallback | nul
 const WS_URL = process.env.NEXT_PUBLIC_WS_URL?.replace('ws://', 'http://').replace('wss://', 'https://')
   || 'http://localhost:8080';
 
+// Configuration
+const RESPONSE_TIMEOUT_MS = 30000; // 30 seconds timeout for AI response
+const RECONNECT_MAX_ATTEMPTS = 15;
+const CONNECTION_TIMEOUT_MS = 10000; // 10 seconds to establish connection
+
 // Singleton Socket.io connection
 let socketInstance: Socket | null = null;
 let wsStatus: 'idle' | 'connecting' | 'connected' | 'error' = 'idle';
 let activeHookCount = 0; // Track how many hooks are using the socket
 let currentSessionId: string | null = null;
+let responseTimeoutId: NodeJS.Timeout | null = null;
+let connectionAttempts = 0;
+
+// Clear response timeout
+function clearResponseTimeout() {
+  if (responseTimeoutId) {
+    clearTimeout(responseTimeoutId);
+    responseTimeoutId = null;
+  }
+}
+
+// Set response timeout
+function setResponseTimeout(onTimeout: () => void) {
+  clearResponseTimeout();
+  responseTimeoutId = setTimeout(() => {
+    console.warn('[SOCKET-CLIENT] Response timeout - AI took too long');
+    onTimeout();
+  }, RESPONSE_TIMEOUT_MS);
+}
 
 // Handle Socket.io message_response (from backend)
 function handleMessageResponse(data: any) {
+  // Clear timeout since we got a response
+  clearResponseTimeout();
+
   const store = useChatStore.getState();
   const active = store.getActive();
 
@@ -127,12 +154,14 @@ function getSocket(): Socket | null {
       reconnection: true,
       reconnectionDelay: 1000,
       reconnectionDelayMax: 5000,
-      reconnectionAttempts: 10
+      reconnectionAttempts: RECONNECT_MAX_ATTEMPTS,
+      timeout: CONNECTION_TIMEOUT_MS
     });
 
     socketInstance.on('connect', () => {
       console.log('[SOCKET-CLIENT] ✅ Connected, socket id:', socketInstance?.id);
       wsStatus = 'connected';
+      connectionAttempts = 0; // Reset on successful connection
       useChatStore.getState().updateWsStatus('connected');
 
       // Login with session info
@@ -145,11 +174,30 @@ function getSocket(): Socket | null {
     });
 
     socketInstance.on('connect_error', (error) => {
-      console.error('[SOCKET-CLIENT] ❌ Connection error:', error.message);
+      connectionAttempts++;
+      console.error('[SOCKET-CLIENT] ❌ Connection error (attempt', connectionAttempts, '):', error.message);
       wsStatus = 'error';
       const store = useChatStore.getState();
       store.updateWsStatus('error');
-      store.addToast('error', 'Connection failed. Retrying...', 4000);
+
+      // Only show toast on first few attempts to avoid spam
+      if (connectionAttempts <= 3) {
+        store.addToast('error', 'Connection failed. Retrying...', 4000);
+      } else if (connectionAttempts === RECONNECT_MAX_ATTEMPTS) {
+        store.addToast('error', 'Unable to connect to AI server. Please try again later.', 6000);
+      }
+    });
+
+    socketInstance.on('reconnect', (attemptNumber: number) => {
+      console.log('[SOCKET-CLIENT] ♻️ Reconnected after', attemptNumber, 'attempts');
+      connectionAttempts = 0;
+      useChatStore.getState().addToast('info', 'Reconnected to AI server', 2000);
+    });
+
+    socketInstance.on('reconnect_failed', () => {
+      console.error('[SOCKET-CLIENT] ❌ Reconnection failed after max attempts');
+      wsStatus = 'error';
+      useChatStore.getState().addToast('error', 'Connection lost. Please refresh the page.', 0);
     });
 
     socketInstance.on('disconnect', (reason) => {
@@ -247,8 +295,16 @@ export function useWs(sessionId: string | null) {
 
     console.log('[SOCKET-CLIENT] 📤 Sending message:', message.substring(0, 50));
 
+    const store = useChatStore.getState();
+
     // Update status to thinking
-    useChatStore.getState().updateWsStatus('thinking');
+    store.updateWsStatus('thinking');
+
+    // Set response timeout
+    setResponseTimeout(() => {
+      store.updateWsStatus('error');
+      store.addToast('warning', 'Response taking longer than expected. Please try again.', 5000);
+    });
 
     // Send message using Socket.io event format expected by backend
     socket.emit('message', {

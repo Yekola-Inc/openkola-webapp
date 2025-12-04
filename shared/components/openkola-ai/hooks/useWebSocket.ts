@@ -163,15 +163,16 @@ export function useWebSocket({
     setConnectionStatus({ isConnected: false, isConnecting: false });
   }, []);
 
-  const sendMessage = useCallback((content: string, conversationHistory?: any[]) => {
+  const sendMessage = useCallback((content: string, conversationHistory?: any[], ragContext?: string) => {
     if (!wsClientRef.current?.connectionStatus.isConnected) {
       onError?.('Not connected to server');
       return false;
     }
 
     console.log('📤 Sending message:', content);
-    
-    return wsClientRef.current.sendMessage(content, conversationHistory);
+    console.log('📚 RAG Context provided:', ragContext ? 'Yes (' + ragContext.length + ' chars)' : 'No');
+
+    return wsClientRef.current.sendMessage(content, conversationHistory, ragContext);
   }, [onError]);
 
   const sendVoiceMessage = useCallback((audioBase64: string, language: string = 'fr', responseLanguage: string = 'fr', conversationHistory?: any[]) => {

@@ -13,7 +13,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { QuizPlayer } from "@/shared/components/quiz/quiz-player";
 import { InteractiveContent } from "@/shared/components/interactive/interactive-content";
-import { OpenKolaAI } from "@/shared/components/openkola-ai";
+import { OpenKolaAIErgonomic } from "@/shared/components/openkola-ai";
 
 // ========================================
 // TYPES
@@ -1099,28 +1099,43 @@ export default function ModernLearningPage() {
           {renderNotesPanel()}
         </div>
           
-        {/* OpenKola AI Sidebar */}
+        {/* OpenKola AI Sidebar - Ergonomic with Course Context */}
         {course && user && (
-          <OpenKolaAI
+          <OpenKolaAIErgonomic
             context={{
               courseId: courseId,
-              userId: user.id
+              userId: user.id,
+              metadata: {
+                lessonId: currentLesson?.id,
+                lessonTitle: currentLesson?.title,
+                lessonContent: currentLesson?.content?.substring(0, 3000), // Limit context size
+                lessonType: currentLesson?.type,
+                moduleTitle: currentModule?.title,
+                courseTitle: course.title,
+                languageTaught: (course as any).languageTaught
+              }
             }}
             config={{
-              welcomeMessage: `Hello! I'm your AI learning assistant for "${course.title}".
+              welcomeMessage: currentLesson
+                ? `Bonjour! Je suis votre assistant IA pour le cours "${course.title}".
 
-I'm here to help you learn ${(course as any).languageTaught || 'this subject'} effectively. I can:
+Vous etes actuellement sur la lecon: **${currentLesson.title}**
+${currentModule ? `Module: ${currentModule.title}` : ''}
 
-• Answer questions about lessons and vocabulary
-• Help with pronunciation and grammar  
-• Provide cultural context and insights
-• Suggest additional practice exercises
-• Explain difficult concepts
+Je peux vous aider a:
+• Comprendre le contenu de cette lecon
+• Repondre a vos questions
+• Expliquer les concepts difficiles
+• Suggerer des exercices pratiques
 
-What would you like to learn about today?`,
-              placeholder: "Ask about this lesson, vocabulary, or concepts..."
+Posez-moi vos questions!`
+                : `Bonjour! Je suis votre assistant IA pour "${course.title}".
+
+Selectionnez une lecon pour que je puisse vous aider de maniere plus precise.`,
+              placeholder: currentLesson
+                ? `Question sur "${currentLesson.title}"...`
+                : "Posez une question sur ce cours..."
             }}
-            position="sidebar"
           />
         )}
       </div>

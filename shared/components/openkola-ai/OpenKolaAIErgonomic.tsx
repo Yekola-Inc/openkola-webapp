@@ -40,6 +40,8 @@ export function OpenKolaAIErgonomic({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const lastErrorRef = useRef<string>('');
   const errorTimeoutRef = useRef<NodeJS.Timeout>();
+  const activeConversationIdRef = useRef<string | null>(null);
+  const addMessageRef = useRef<typeof addMessage | null>(null);
 
   const finalConfig = useMemo<ChatConfig>(() => ({
     maxMessages: 50,
@@ -50,7 +52,7 @@ export function OpenKolaAIErgonomic({
     ...config
   }), [config]);
 
-  // Conversations management
+  // Conversations management - scoped by courseId for separate conversations per course
   const {
     conversations,
     activeConversationId,
@@ -63,7 +65,16 @@ export function OpenKolaAIErgonomic({
     getConversationMessages,
     addMessage,
     clearConversationMessages
-  } = useConversations(context.userId);
+  } = useConversations(context.userId, context.courseId || 'general');
+
+  // Keep refs updated for use in callbacks (prevents stale closure issues)
+  useEffect(() => {
+    activeConversationIdRef.current = activeConversationId;
+  }, [activeConversationId]);
+
+  useEffect(() => {
+    addMessageRef.current = addMessage;
+  }, [addMessage]);
 
   // Load messages for active conversation
   useEffect(() => {
@@ -87,11 +98,21 @@ export function OpenKolaAIErgonomic({
       conversationId: activeConversationId || undefined
     },
     onMessage: (message: Message) => {
+      console.log('📥 [OpenKolaAI] Received message:', message.type, message.id);
       setMessages(prev => [...prev, message]);
       setIsLoading(false);
-      
-      if (activeConversationId) {
-        addMessage(activeConversationId, message);
+
+      // Use refs to always get current values (prevents stale closure issues)
+      const currentConversationId = activeConversationIdRef.current;
+      const currentAddMessage = addMessageRef.current;
+
+      console.log('📥 [OpenKolaAI] Current conversation ID (from ref):', currentConversationId);
+
+      if (currentConversationId && currentAddMessage) {
+        console.log('💾 [OpenKolaAI] Saving assistant message to conversation:', currentConversationId);
+        currentAddMessage(currentConversationId, message);
+      } else {
+        console.warn('⚠️ [OpenKolaAI] Cannot save message - no active conversation or addMessage not ready');
       }
     },
     onError: (error: string) => {
@@ -130,8 +151,42 @@ export function OpenKolaAIErgonomic({
     }
   });
 
+  // Build RAG context from lesson metadata
+  const buildRagContext = useCallback(() => {
+    const metadata = context.metadata;
+    if (!metadata) return '';
+
+    const parts: string[] = [];
+
+    if (metadata.courseTitle) {
+      parts.push(`Cours: ${metadata.courseTitle}`);
+    }
+    if (metadata.languageTaught) {
+      parts.push(`Langue enseignée: ${metadata.languageTaught}`);
+    }
+    if (metadata.moduleTitle) {
+      parts.push(`Module: ${metadata.moduleTitle}`);
+    }
+    if (metadata.lessonTitle) {
+      parts.push(`Leçon: ${metadata.lessonTitle}`);
+    }
+    if (metadata.lessonType) {
+      parts.push(`Type de leçon: ${metadata.lessonType}`);
+    }
+    if (metadata.lessonContent) {
+      parts.push(`\nContenu de la leçon:\n${metadata.lessonContent}`);
+    }
+
+    return parts.length > 0
+      ? `=== CONTEXTE DU COURS ===\n${parts.join('\n')}\n=== FIN DU CONTEXTE ===`
+      : '';
+  }, [context.metadata]);
+
   const handleSendMessage = useCallback((content: string) => {
-    if (!activeConversationId) return;
+    if (!activeConversationId) {
+      console.warn('⚠️ [OpenKolaAI] No active conversation, cannot send message');
+      return;
+    }
 
     const userMessage: Message = {
       id: `user_${Date.now()}`,
@@ -140,18 +195,25 @@ export function OpenKolaAIErgonomic({
       timestamp: new Date()
     };
 
+    console.log('📤 [OpenKolaAI] Sending user message:', userMessage.id, 'to conversation:', activeConversationId);
+
     setMessages(prev => [...prev, userMessage]);
     setIsLoading(true);
 
+    // Save user message to conversation
+    console.log('💾 [OpenKolaAI] Saving user message to conversation:', activeConversationId);
     addMessage(activeConversationId, userMessage);
 
-    const sent = socketSendMessage(content);
+    // Build RAG context from lesson metadata
+    const ragContext = buildRagContext();
+
+    const sent = socketSendMessage(content, undefined, ragContext);
     if (!sent) {
       setTimeout(() => {
         const errorMessage: Message = {
           id: `error_${Date.now()}`,
           type: 'system',
-          content: finalConfig.offlineMessage || 
+          content: finalConfig.offlineMessage ||
             'Sorry, I\'m currently unavailable. Please try again later.',
           timestamp: new Date()
         };
@@ -159,7 +221,7 @@ export function OpenKolaAIErgonomic({
         setIsLoading(false);
       }, 1000);
     }
-  }, [activeConversationId, addMessage, socketSendMessage, finalConfig.offlineMessage]);
+  }, [activeConversationId, addMessage, socketSendMessage, finalConfig.offlineMessage, buildRagContext]);
 
   const handleCreateNewChat = useCallback(() => {
     if (newChatTitle.trim()) {
