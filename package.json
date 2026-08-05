@@ -31,13 +31,11 @@
   ],
   "scripts": {
     "dev": "next dev --turbopack",
-    "dev:https": "node scripts/dev-https.js && next dev --turbopack --experimental-https",
     "build": "next build",
     "start": "next start",
     "lint": "eslint --fix",
     "security:audit": "npm audit && npm audit fix",
     "security:check": "npm audit --audit-level moderate",
-    "db:seed": "tsx scripts/seed.ts",
     "db:studio": "prisma studio",
     "test:e2e": "node tests/e2e/full-app-test.js",
     "test:e2e:interactive": "node tests/e2e/interactive-test.js",
